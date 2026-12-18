@@ -33,8 +33,8 @@ explicit approval.
 | Project structure, CI, docs | ✅ Done | Phase 1 |
 | App shell, theme, navigation, localisation (en/hi/mr) | 🚧 In progress | Phase 2 |
 | Train and station search, full timetable, offline save | 📋 Planned | Phase 3, needs the reference pack build |
-| Live running status | 🟡 Backend ready, screen pending | RailRadar free plan; Worker adapter written against its published schema |
-| PNR status | 🟡 Backend ready, screen pending | Same free plan, PNR included |
+| Live running status | ✅ Built | RailRadar free plan; screen shows current and next station, delay, progress and provenance |
+| PNR status | ✅ Built | Same free plan; per-passenger status, chart status, PNR never stored |
 | Seat availability, fare | 📋 Planned | Same plan; schema not wired yet |
 | Station arrival/departure boards | ⛔ Blocked on schema | Endpoint exists, public response schema not published, so it is not guessed |
 | Coach position | 📋 Planned | RailRadar returns it inside the live response |

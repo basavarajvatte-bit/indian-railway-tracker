@@ -56,17 +56,15 @@ void main() {
     expect(find.textContaining('enquiry.indianrail.gov.in'), findsOneWidget);
   });
 
-  testWidgets('pnr screen refuses a short number without a request',
+  testWidgets('pnr screen offers no input while no source is configured',
       (WidgetTester tester) async {
     await tester.pumpWidget(wrap(const PnrScreen()));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField), '12345');
-    await tester.pumpAndSettle();
-
-    // The submit button is disabled while no provider supports PNR, so the
-    // validation path is exercised directly instead.
-    expect(find.text('Check status'), findsOneWidget);
+    // With no provider there is nothing to submit to, so the screen must not
+    // invite a PNR at all: no field, no button, just the honest state.
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Check status'), findsNothing);
     expect(
         find.text('Not available from an authorised source'), findsOneWidget);
   });

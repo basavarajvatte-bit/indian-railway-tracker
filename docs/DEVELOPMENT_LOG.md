@@ -1,3 +1,38 @@
+## 2026-12-19 (later still) — live status and PNR screens wired to the backend
+
+**Phase:** 4 and 5, app side
+
+**Completed**
+
+- `ApiClient` — one network client for the app, talking only to our Worker. Parses the shared envelope, maps HTTP 429 to a rate-limit failure and 503 to "no authorised source", and refuses to send a request at all when the build has no backend configured.
+- `RemoteRailDataProvider` — implements the provider interface over the Worker. It claims live status and PNR, and deliberately does not claim the station board or seat availability, because the Worker does not implement them yet.
+- `JourneyRepository` — the seam the screens use.
+- Live status screen — train number input with local validation, then current station, next station, delay, progress and the provenance badge. A timetable-only answer shows a notice instead of pretending to be a position.
+- PNR screen — local 10-digit validation before any request, per-passenger status, chart status, booking-versus-current status, and a note that the PNR is not stored. With no source configured the screen shows the honest state and no input field at all.
+- 14 new localisation keys in English, Hindi and Marathi.
+- `http` added as a dependency; no other new packages.
+
+**Checks run**
+
+- `flutter analyze` — 0 issues.
+- `flutter test` — 28 of 28 pass, including: envelope parsing, a timetable-only response staying `SCHEDULED`, 503 and 429 mapping to the right failures, an unreadable body becoming a `ServerFailure` instead of a crash, and a build with no backend making no request at all.
+- `dart format --set-exit-if-changed` — clean.
+
+**Known issue fixed during the work**
+
+The old PNR widget test asserted that the screen shows a disabled button. That stopped being true once the screen began hiding the input entirely when no source is configured. The test was wrong, not the code, and it was updated to assert the new behaviour.
+
+**Not run**
+
+- No real RailRadar call: that needs the owner's free key.
+- No APK build: no Android SDK here; CI builds it.
+
+**Next**
+
+- Phase 3: the offline timetable pack and local search, so train search and timetables work with no network at all.
+
+---
+
 ## 2026-12-19 (later) — scope changed to personal use, free tier only
 
 **Phase:** 1, plus the parts of Phases 4 and 5 that the backend can carry

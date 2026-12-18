@@ -2,18 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/config/app_config.dart';
+import '../repositories/journey_repository.dart';
 import '../repositories/train_repository.dart';
+import '../services/api_client.dart';
 import '../services/rail_data_provider.dart';
+import '../services/remote_provider.dart';
 import '../services/sample_provider.dart';
 import '../services/unavailable_provider.dart';
 
+/// The only network client in the app. It talks to our Worker and nothing else,
+/// which is why no railway API key exists anywhere in this codebase.
+final Provider<ApiClient> apiClientProvider = Provider<ApiClient>((Ref ref) {
+  final ApiClient client = ApiClient();
+  ref.onDispose(client.close);
+  return client;
+});
+
 /// The railway data source in use.
 ///
-/// Defaults to "nothing configured". A build may opt into sample data with
-/// `--dart-define=USE_SAMPLE_DATA=true`; a real provider is added here once it
-/// exists, and nowhere else.
+/// Order of preference:
+///   1. our backend, when the build was given one with
+///      `--dart-define=BACKEND_BASE_URL=...`
+///   2. clearly labelled sample data, with `--dart-define=USE_SAMPLE_DATA=true`
+///   3. nothing configured, which is the honest default
 final Provider<RailDataProvider> railDataProviderProvider =
     Provider<RailDataProvider>((Ref ref) {
+  if (AppConfig.hasBackend) {
+    return RemoteRailDataProvider(ref.watch(apiClientProvider));
+  }
   if (AppConfig.usingSampleData) {
     return SampleRailDataProvider();
   }
@@ -23,6 +39,11 @@ final Provider<RailDataProvider> railDataProviderProvider =
 final Provider<TrainRepository> trainRepositoryProvider =
     Provider<TrainRepository>((Ref ref) {
   return TrainRepository(ref.watch(railDataProviderProvider));
+});
+
+final Provider<JourneyRepository> journeyRepositoryProvider =
+    Provider<JourneyRepository>((Ref ref) {
+  return JourneyRepository(ref.watch(railDataProviderProvider));
 });
 
 /// Null means "follow the device language".

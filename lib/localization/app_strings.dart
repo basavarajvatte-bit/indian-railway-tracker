@@ -78,7 +78,23 @@ class AppStrings {
   String get kindEstimated => _get('kindEstimated');
   String get kindUnavailable => _get('kindUnavailable');
 
+  // Live status
+  String get trainNumberLabel => _get('trainNumberLabel');
+  String get trainNumberInvalid => _get('trainNumberInvalid');
+  String get currentStation => _get('currentStation');
+  String get nextStation => _get('nextStation');
+  String get delay => _get('delay');
+  String get onTime => _get('onTime');
+  String get minutes => _get('minutes');
+  String get journeyProgress => _get('journeyProgress');
+  String get timetableOnlyNotice => _get('timetableOnlyNotice');
+  String get notAvailable => _get('notAvailable');
+
   // PNR
+  String get chartPrepared => _get('chartPrepared');
+  String get chartNotPrepared => _get('chartNotPrepared');
+  String get bookedAs => _get('bookedAs');
+  String get pnrPrivacyNote => _get('pnrPrivacyNote');
   String get pnrLabel => _get('pnrLabel');
   String get pnrInvalid => _get('pnrInvalid');
   String get checkStatus => _get('checkStatus');
@@ -131,6 +147,22 @@ const Map<String, String> _en = <String, String>{
   'kindScheduled': 'Scheduled',
   'kindEstimated': 'Estimated',
   'kindUnavailable': 'Unavailable',
+  'trainNumberLabel': 'Train number',
+  'trainNumberInvalid': 'A train number is 4 or 5 digits',
+  'currentStation': 'Current station',
+  'nextStation': 'Next station',
+  'delay': 'Delay',
+  'onTime': 'On time',
+  'minutes': 'min',
+  'journeyProgress': 'Journey progress',
+  'timetableOnlyNotice':
+      'The source could only answer from the timetable, so this is not a live position.',
+  'notAvailable': 'Not available',
+  'chartPrepared': 'Chart prepared',
+  'chartNotPrepared': 'Chart not prepared',
+  'bookedAs': 'Booked as',
+  'pnrPrivacyNote':
+      'This PNR is not saved on the phone, not cached and not logged.',
   'pnrLabel': '10-digit PNR number',
   'pnrInvalid': 'A PNR number is 10 digits',
   'checkStatus': 'Check status',
@@ -183,6 +215,22 @@ const Map<String, String> _hi = <String, String>{
   'kindScheduled': 'निर्धारित',
   'kindEstimated': 'अनुमानित',
   'kindUnavailable': 'उपलब्ध नहीं',
+  'trainNumberLabel': 'ट्रेन नंबर',
+  'trainNumberInvalid': 'ट्रेन नंबर 4 या 5 अंकों का होता है',
+  'currentStation': 'वर्तमान स्टेशन',
+  'nextStation': 'अगला स्टेशन',
+  'delay': 'देरी',
+  'onTime': 'समय पर',
+  'minutes': 'मिनट',
+  'journeyProgress': 'यात्रा प्रगति',
+  'timetableOnlyNotice':
+      'स्रोत केवल समय सारणी से जवाब दे सका, इसलिए यह लाइव स्थिति नहीं है।',
+  'notAvailable': 'उपलब्ध नहीं',
+  'chartPrepared': 'चार्ट तैयार',
+  'chartNotPrepared': 'चार्ट तैयार नहीं',
+  'bookedAs': 'बुकिंग स्थिति',
+  'pnrPrivacyNote':
+      'यह पीएनआर फोन में सहेजा नहीं जाता, कैश नहीं होता और लॉग नहीं होता।',
   'pnrLabel': '10 अंकों का पीएनआर नंबर',
   'pnrInvalid': 'पीएनआर नंबर 10 अंकों का होता है',
   'checkStatus': 'स्थिति देखें',
@@ -235,6 +283,22 @@ const Map<String, String> _mr = <String, String>{
   'kindScheduled': 'नियोजित',
   'kindEstimated': 'अंदाजित',
   'kindUnavailable': 'उपलब्ध नाही',
+  'trainNumberLabel': 'ट्रेन क्रमांक',
+  'trainNumberInvalid': 'ट्रेन क्रमांक 4 किंवा 5 अंकांचा असतो',
+  'currentStation': 'सध्याचे स्थानक',
+  'nextStation': 'पुढील स्थानक',
+  'delay': 'उशीर',
+  'onTime': 'वेळेवर',
+  'minutes': 'मिनिटे',
+  'journeyProgress': 'प्रवास प्रगती',
+  'timetableOnlyNotice':
+      'स्रोत फक्त वेळापत्रकावरून उत्तर देऊ शकला, त्यामुळे ही थेट स्थिती नाही.',
+  'notAvailable': 'उपलब्ध नाही',
+  'chartPrepared': 'चार्ट तयार',
+  'chartNotPrepared': 'चार्ट तयार नाही',
+  'bookedAs': 'बुकिंग स्थिती',
+  'pnrPrivacyNote':
+      'हा पीएनआर फोनमध्ये साठवला जात नाही, कॅश होत नाही आणि लॉग होत नाही.',
   'pnrLabel': '10 अंकी पीएनआर क्रमांक',
   'pnrInvalid': 'पीएनआर क्रमांक 10 अंकांचा असतो',
   'checkStatus': 'स्थिती पहा',
