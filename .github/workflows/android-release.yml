@@ -1,0 +1,80 @@
+name: Android release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android platform scaffolding
+        run: |
+          if [ -d android ]; then
+            exit 0
+          fi
+          tmp="$(mktemp -d)"
+          flutter create --platforms=android --org in.railpath --project-name railpath "$tmp/app"
+          cp -r "$tmp/app/android" ./android
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Tests must pass before a release
+        run: |
+          flutter analyze
+          flutter test
+
+      # Release signing is wired in Phase 10. Until the keystore secrets exist,
+      # the APK is signed with Flutter's default debug key and the release notes
+      # say so — the build never pretends to be properly signed.
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Build app bundle
+        run: flutter build appbundle --release
+
+      - name: Name the artifacts
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/railpath-${version}.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "dist/railpath-${version}.aab"
+          ls -lh dist
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          body: |
+            ## Install on your phone
+
+            1. Download `railpath-<version>.apk` below.
+            2. Open the downloaded file and allow installs from this source.
+            3. Tap **Install**. If Play Protect warns about an unknown developer, choose **Install anyway**.
+
+            ## What this build contains
+
+            See the status table in `README.md`. Live running status, PNR and seat
+            availability are shown only when an authorised data source is
+            configured; otherwise the app says so on screen instead of guessing.
+
+            ## Signing
+
+            This APK is signed with Flutter's default debug key. Proper release
+            signing is Phase 10 work and needs the keystore secrets.

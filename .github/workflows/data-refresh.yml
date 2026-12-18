@@ -1,0 +1,78 @@
+name: Data refresh (railpack)
+
+on:
+  schedule:
+    # Weekly check for a newer published snapshot. Does nothing if no source
+    # URLs are configured.
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      timetable_url:
+        description: "Direct CSV URL for the timetable (data.gov.in resource)"
+        required: false
+      stations_url:
+        description: "Direct CSV URL for the station catalogue (optional)"
+        required: false
+      snapshot_date:
+        description: "Snapshot date of the source data, YYYY-MM-DD"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-pack:
+    name: Build railpack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve source URLs
+        id: sources
+        run: |
+          timetable="${{ github.event.inputs.timetable_url || vars.RAILPACK_TIMETABLE_URL }}"
+          stations="${{ github.event.inputs.stations_url || vars.RAILPACK_STATIONS_URL }}"
+          snapshot="${{ github.event.inputs.snapshot_date || vars.RAILPACK_SNAPSHOT_DATE }}"
+          if [ -z "$timetable" ]; then
+            echo "::error::No timetable source configured. Set the RAILPACK_TIMETABLE_URL repository variable, or run this workflow manually with timetable_url."
+            exit 1
+          fi
+          echo "timetable=$timetable" >> "$GITHUB_OUTPUT"
+          echo "stations=$stations" >> "$GITHUB_OUTPUT"
+          echo "snapshot=${snapshot:-unknown}" >> "$GITHUB_OUTPUT"
+
+      - name: Download source data
+        run: |
+          mkdir -p data/raw
+          curl -sSL --fail --retry 3 -o data/raw/timetable.csv "${{ steps.sources.outputs.timetable }}"
+          if [ -n "${{ steps.sources.outputs.stations }}" ]; then
+            curl -sSL --fail --retry 3 -o data/raw/stations.csv "${{ steps.sources.outputs.stations }}"
+          fi
+          wc -l data/raw/*.csv
+
+      - name: Build the pack
+        run: |
+          args=()
+          if [ -f data/raw/stations.csv ]; then
+            args+=(--stations-csv data/raw/stations.csv)
+          fi
+          python scripts/build_railpack.py \
+            --timetable-csv data/raw/timetable.csv \
+            "${args[@]}" \
+            --snapshot-date "${{ steps.sources.outputs.snapshot }}" \
+            --out build/railpack.sqlite
+
+      - name: Upload the pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: railpack
+          path: |
+            build/railpack.sqlite
+            build/railpack.manifest.json
+          if-no-files-found: error
+          retention-days: 30

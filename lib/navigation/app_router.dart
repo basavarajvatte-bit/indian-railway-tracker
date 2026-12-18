@@ -1,0 +1,62 @@
+import 'package:go_router/go_router.dart';
+
+import '../screens/about/about_screen.dart';
+import '../screens/home/home_screen.dart';
+import '../screens/live/live_status_screen.dart';
+import '../screens/pnr/pnr_screen.dart';
+import '../screens/search/train_search_screen.dart';
+import '../screens/settings/settings_screen.dart';
+import '../screens/station/station_screen.dart';
+import '../screens/train/train_detail_screen.dart';
+
+class Routes {
+  const Routes._();
+
+  static const String home = '/';
+  static const String search = '/search';
+  static const String live = '/live';
+  static const String pnr = '/pnr';
+  static const String station = '/station';
+  static const String settings = '/settings';
+  static const String about = '/about';
+  static String train(String number) => '/train/$number';
+}
+
+final GoRouter appRouter = GoRouter(
+  initialLocation: Routes.home,
+  routes: <RouteBase>[
+    GoRoute(
+      path: Routes.home,
+      builder: (_, __) => const HomeScreen(),
+    ),
+    GoRoute(
+      path: Routes.search,
+      builder: (_, __) => const TrainSearchScreen(),
+    ),
+    GoRoute(
+      path: '/train/:number',
+      builder: (_, GoRouterState state) =>
+          TrainDetailScreen(trainNumber: state.pathParameters['number'] ?? ''),
+    ),
+    GoRoute(
+      path: Routes.live,
+      builder: (_, __) => const LiveStatusScreen(),
+    ),
+    GoRoute(
+      path: Routes.pnr,
+      builder: (_, __) => const PnrScreen(),
+    ),
+    GoRoute(
+      path: Routes.station,
+      builder: (_, __) => const StationScreen(),
+    ),
+    GoRoute(
+      path: Routes.settings,
+      builder: (_, __) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: Routes.about,
+      builder: (_, __) => const AboutScreen(),
+    ),
+  ],
+);

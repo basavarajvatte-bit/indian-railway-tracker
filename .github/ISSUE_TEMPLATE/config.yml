@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Data source question
+    url: https://github.com/basavarajvatte-bit/indian-railway-tracker/blob/main/docs/API_SOURCES.md
+    about: Read what is available, licensed and affordable before asking for a new data source.
+  - name: Official railway enquiry
+    url: https://enquiry.indianrail.gov.in/ntes/
+    about: For an actual journey, check the official source. This app is not affiliated with Indian Railways.

@@ -1,0 +1,20 @@
+name = "railpath-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Non-secret configuration only. Secrets go in with `wrangler secret put`.
+[vars]
+PROVIDER_NAME = "railcore"
+MONTHLY_QUOTA = "450"
+ENABLE_PNR = "false"
+DEPLOY_VERSION = "0.1.0"
+
+# Caching and the quota counter. Create the namespace, then paste its id here.
+#   npx wrangler kv namespace create CACHE
+[[kv_namespaces]]
+binding = "CACHE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[observability]
+enabled = true

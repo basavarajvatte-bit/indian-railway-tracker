@@ -1,0 +1,38 @@
+name: railpath
+description: >-
+  Independent Indian Railways companion: train and station search, full
+  timetables, offline schedules and journey reminders. Every value shown
+  carries its source and timestamp.
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  flutter_riverpod: ^2.5.1
+  go_router: ^14.2.0
+  shared_preferences: ^2.2.3
+
+  # Added in Phase 3 (offline timetable database):
+  #   drift, sqlite3_flutter_libs, path_provider, path
+  # Added in Phase 4 (live module):
+  #   dio, flutter_map, latlong2
+  # Added in Phase 6 (notifications):
+  #   flutter_local_notifications, firebase_messaging
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/branding/
