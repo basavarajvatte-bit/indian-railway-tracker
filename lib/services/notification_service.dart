@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -27,13 +26,11 @@ class NotificationService {
       return;
     }
     tz_data.initializeTimeZones();
-    try {
-      final String zone = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(zone));
-    } on Exception {
-      // Without a zone name the schedule falls back to UTC, which only shifts a
-      // reminder; it never invents one.
-    }
+    // The IANA zone name would need another plugin, and the one that provides it
+    // does not build with the current Flutter Gradle setup. Picking a location
+    // whose current offset matches the device's is enough: it only decides how a
+    // wall-clock time maps to an instant, and India has no daylight saving.
+    tz.setLocalLocation(_locationForOffset(DateTime.now().timeZoneOffset));
 
     const AndroidInitializationSettings android =
         AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -68,6 +65,18 @@ class NotificationService {
         _plugin.resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>();
     return await android?.areNotificationsEnabled() ?? false;
+  }
+
+  /// A timezone location whose current offset matches [offset], so a wall-clock
+  /// reminder lands at the right instant on this device.
+  static tz.Location _locationForOffset(Duration offset) {
+    final int target = offset.inMilliseconds;
+    for (final tz.Location location in tz.timeZoneDatabase.locations.values) {
+      if (location.currentTimeZone.offset == target) {
+        return location;
+      }
+    }
+    return tz.UTC;
   }
 
   Future<void> schedule({
