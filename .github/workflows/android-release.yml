@@ -44,11 +44,32 @@ jobs:
       # Release signing is wired in Phase 10. Until the keystore secrets exist,
       # the APK is signed with Flutter's default debug key and the release notes
       # say so — the build never pretends to be properly signed.
+      # Gradle downloads its distribution on the first build, and a refused
+      # connection on the runner is a transient failure, not a code problem.
+      # Three attempts, then fail honestly.
       - name: Build release APK
-        run: flutter build apk --release --dart-define=BACKEND_BASE_URL="$BACKEND_BASE_URL"
+        run: |
+          for attempt in 1 2 3; do
+            if flutter build apk --release --dart-define=BACKEND_BASE_URL="$BACKEND_BASE_URL"; then
+              exit 0
+            fi
+            echo "Attempt ${attempt} failed. Retrying in 20s."
+            sleep 20
+          done
+          echo "::error::Release APK failed after 3 attempts."
+          exit 1
 
       - name: Build app bundle
-        run: flutter build appbundle --release --dart-define=BACKEND_BASE_URL="$BACKEND_BASE_URL"
+        run: |
+          for attempt in 1 2 3; do
+            if flutter build appbundle --release --dart-define=BACKEND_BASE_URL="$BACKEND_BASE_URL"; then
+              exit 0
+            fi
+            echo "Attempt ${attempt} failed. Retrying in 20s."
+            sleep 20
+          done
+          echo "::error::App bundle failed after 3 attempts."
+          exit 1
 
       - name: Name the artifacts
         run: |
