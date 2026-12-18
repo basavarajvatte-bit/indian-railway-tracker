@@ -18,6 +18,7 @@ analyzer:
     - "**/*.freezed.dart"
     - "lib/localization/generated/**"
     - build/**
+    - android/**
 
 linter:
   rules:

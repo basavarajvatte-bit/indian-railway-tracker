@@ -47,6 +47,29 @@ jobs:
       # Gradle downloads its distribution on the first build, and a refused
       # connection on the runner is a transient failure, not a code problem.
       # Three attempts, then fail honestly.
+      # Optional. Without these secrets the APK is signed with the runner's debug
+      # key: it installs, but a later version cannot update over it because the
+      # signature changes each run.
+      - name: Set up release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "${KEYSTORE_BASE64:-}" ]; then
+            echo "::warning::No KEYSTORE_BASE64 secret. This APK is debug-signed and will not update over a previous install."
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/app/railpath-release.jks
+          cat > android/key.properties <<EOF
+          storePassword=${KEYSTORE_PASSWORD}
+          keyPassword=${KEY_PASSWORD}
+          keyAlias=${KEY_ALIAS}
+          storeFile=railpath-release.jks
+          EOF
+          echo "Release keystore configured."
+
       - name: Build release APK
         run: |
           for attempt in 1 2 3; do

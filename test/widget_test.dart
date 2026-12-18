@@ -35,29 +35,31 @@ void main() {
     expect(find.text('Station board'), findsOneWidget);
   });
 
-  testWidgets('home says live data is not connected',
-      (WidgetTester tester) async {
+  testWidgets('home says live data is not connected', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const ProviderScope(child: RailPathApp()));
     await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining('not connected yet'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('not connected yet'), findsOneWidget);
   });
 
-  testWidgets('live status screen shows the honest unavailable state',
-      (WidgetTester tester) async {
+  testWidgets('live status screen shows the honest unavailable state', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(wrap(const LiveStatusScreen()));
     await tester.pumpAndSettle();
 
     expect(
-        find.text('Not available from an authorised source'), findsOneWidget);
+      find.text('Not available from an authorised source'),
+      findsOneWidget,
+    );
     expect(find.textContaining('enquiry.indianrail.gov.in'), findsOneWidget);
   });
 
-  testWidgets('pnr screen offers no input while no source is configured',
-      (WidgetTester tester) async {
+  testWidgets('pnr screen offers no input while no source is configured', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(wrap(const PnrScreen()));
     await tester.pumpAndSettle();
 
@@ -66,12 +68,15 @@ void main() {
     expect(find.byType(TextField), findsNothing);
     expect(find.text('Check status'), findsNothing);
     expect(
-        find.text('Not available from an authorised source'), findsOneWidget);
+      find.text('Not available from an authorised source'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the app renders in Hindi', (WidgetTester tester) async {
-    await tester
-        .pumpWidget(wrap(const LiveStatusScreen(), locale: const Locale('hi')));
+    await tester.pumpWidget(
+      wrap(const LiveStatusScreen(), locale: const Locale('hi')),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('किसी अधिकृत स्रोत से उपलब्ध नहीं'), findsOneWidget);

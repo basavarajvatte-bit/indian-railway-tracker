@@ -17,8 +17,11 @@ class LoadingView extends StatelessWidget {
 }
 
 class EmptyView extends StatelessWidget {
-  const EmptyView(
-      {required this.message, this.icon = Icons.inbox_outlined, super.key});
+  const EmptyView({
+    required this.message,
+    this.icon = Icons.inbox_outlined,
+    super.key,
+  });
 
   final String message;
   final IconData icon;
@@ -36,8 +39,9 @@ class EmptyView extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -59,8 +63,11 @@ class ErrorView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          Icon(Icons.error_outline,
-              size: 40, color: Theme.of(context).colorScheme.error),
+          Icon(
+            Icons.error_outline,
+            size: 40,
+            color: Theme.of(context).colorScheme.error,
+          ),
           const SizedBox(height: 12),
           Text(message, textAlign: TextAlign.center),
           if (onRetry != null) ...<Widget>[
@@ -102,8 +109,9 @@ class UnavailableView extends StatelessWidget {
               Expanded(
                 child: Text(
                   s.unavailableTitle,
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -113,14 +121,16 @@ class UnavailableView extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             s.officialLinkHint,
-            style: theme.textTheme.labelLarge
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 4),
           SelectableText(
             officialHint,
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: theme.colorScheme.primary),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.primary,
+            ),
           ),
         ],
       ),

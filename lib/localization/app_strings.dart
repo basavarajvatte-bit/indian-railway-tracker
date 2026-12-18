@@ -15,18 +15,16 @@ class AppStrings {
   static const AppStrings english = AppStrings(Locale('en'), _en);
 
   static const Map<String, Map<String, String>> translations =
-      <String, Map<String, String>>{
-    'en': _en,
-    'hi': _hi,
-    'mr': _mr,
-  };
+      <String, Map<String, String>>{'en': _en, 'hi': _hi, 'mr': _mr};
 
   static const LocalizationsDelegate<AppStrings> delegate =
       _AppStringsDelegate();
 
   static AppStrings of(BuildContext context) {
-    final AppStrings? strings =
-        Localizations.of<AppStrings>(context, AppStrings);
+    final AppStrings? strings = Localizations.of<AppStrings>(
+      context,
+      AppStrings,
+    );
     return strings ?? english;
   }
 
@@ -133,11 +131,9 @@ const Map<String, String> _en = <String, String>{
   'themeDark': 'Dark',
   'followDevice': 'Follow device language',
   'unavailableTitle': 'Not available from an authorised source',
-  'unavailableBody':
-      'This app only shows railway information it can verify. No authorised data source is configured for this feature yet, so it shows nothing rather than a guess.',
+  'unavailableBody': 'This app only shows railway information it can verify. No authorised data source is configured for this feature yet, so it shows nothing rather than a guess.',
   'officialLinkHint': 'Check the official enquiry instead:',
-  'limitedDataNotice':
-      'Live running status, PNR and seat availability are not connected yet. Search and timetables work from reference data.',
+  'limitedDataNotice': 'Live running status, PNR and seat availability are not connected yet. Search and timetables work from reference data.',
   'sampleDataWarning': 'Sample data — development build only',
   'comingSoon': 'Being built in a later phase',
   'noResults': 'Nothing found',
@@ -161,8 +157,7 @@ const Map<String, String> _en = <String, String>{
   'onTime': 'On time',
   'minutes': 'min',
   'journeyProgress': 'Journey progress',
-  'timetableOnlyNotice':
-      'The source could only answer from the timetable, so this is not a live position.',
+  'timetableOnlyNotice': 'The source could only answer from the timetable, so this is not a live position.',
   'notAvailable': 'Not available',
   'chartPrepared': 'Chart prepared',
   'chartNotPrepared': 'Chart not prepared',
@@ -173,14 +168,11 @@ const Map<String, String> _en = <String, String>{
   'pnrInvalid': 'A PNR number is 10 digits',
   'checkStatus': 'Check status',
   'connectionCheck': 'Connection check',
-  'connectionCheckHint':
-      'Shows whether this phone can find the server, and what the built-in DNS fallback finds.',
+  'connectionCheckHint': 'Shows whether this phone can find the server, and what the built-in DNS fallback finds.',
   'runCheck': 'Run check',
   'checking': 'Checking',
-  'disclaimer':
-      'Not affiliated with Indian Railways, CRIS, NTES or IRCTC. Always confirm critical travel information with the official channels.',
-  'attribution':
-      'Timetable and station data: data.gov.in, Ministry of Railways (OGD License India). Station coordinates: DataMeet. Maps: OpenStreetMap contributors (ODbL).',
+  'disclaimer': 'Not affiliated with Indian Railways, CRIS, NTES or IRCTC. Always confirm critical travel information with the official channels.',
+  'attribution': 'Timetable and station data: data.gov.in, Ministry of Railways (OGD License India). Station coordinates: DataMeet. Maps: OpenStreetMap contributors (ODbL).',
 };
 
 const Map<String, String> _hi = <String, String>{
@@ -206,11 +198,9 @@ const Map<String, String> _hi = <String, String>{
   'themeDark': 'गहरा',
   'followDevice': 'डिवाइस की भाषा अपनाएं',
   'unavailableTitle': 'किसी अधिकृत स्रोत से उपलब्ध नहीं',
-  'unavailableBody':
-      'यह ऐप केवल वही रेल जानकारी दिखाता है जिसे वह सत्यापित कर सकता है। इस सुविधा के लिए अभी कोई अधिकृत डेटा स्रोत जुड़ा नहीं है, इसलिए अनुमान के बजाय कुछ नहीं दिखाया गया है।',
+  'unavailableBody': 'यह ऐप केवल वही रेल जानकारी दिखाता है जिसे वह सत्यापित कर सकता है। इस सुविधा के लिए अभी कोई अधिकृत डेटा स्रोत जुड़ा नहीं है, इसलिए अनुमान के बजाय कुछ नहीं दिखाया गया है।',
   'officialLinkHint': 'इसके बजाय आधिकारिक पूछताछ देखें:',
-  'limitedDataNotice':
-      'लाइव स्थिति, पीएनआर और सीट उपलब्धता अभी जुड़ी नहीं हैं। खोज और समय सारणी संदर्भ डेटा से काम करती हैं।',
+  'limitedDataNotice': 'लाइव स्थिति, पीएनआर और सीट उपलब्धता अभी जुड़ी नहीं हैं। खोज और समय सारणी संदर्भ डेटा से काम करती हैं।',
   'sampleDataWarning': 'नमूना डेटा — केवल विकास बिल्ड',
   'comingSoon': 'आगे के चरण में बन रहा है',
   'noResults': 'कुछ नहीं मिला',
@@ -246,14 +236,11 @@ const Map<String, String> _hi = <String, String>{
   'pnrInvalid': 'पीएनआर नंबर 10 अंकों का होता है',
   'checkStatus': 'स्थिति देखें',
   'connectionCheck': 'कनेक्शन जांच',
-  'connectionCheckHint':
-      'दिखाता है कि यह फोन सर्वर तक पहुंच पा रहा है या नहीं, और ऐप का अपना DNS फ़ॉलबैक क्या पाता है।',
+  'connectionCheckHint': 'दिखाता है कि यह फोन सर्वर तक पहुंच पा रहा है या नहीं, और ऐप का अपना DNS फ़ॉलबैक क्या पाता है।',
   'runCheck': 'जांच चलाएं',
   'checking': 'जांच हो रही है',
-  'disclaimer':
-      'भारतीय रेल, सीआरआईएस, एनटीईएस या आईआरसीटीसी से संबद्ध नहीं। यात्रा की महत्वपूर्ण जानकारी आधिकारिक माध्यमों से जरूर जांचें।',
-  'attribution':
-      'समय सारणी और स्टेशन डेटा: data.gov.in, रेल मंत्रालय (OGD लाइसेंस इंडिया)। स्टेशन निर्देशांक: DataMeet। मानचित्र: OpenStreetMap contributors (ODbL)।',
+  'disclaimer': 'भारतीय रेल, सीआरआईएस, एनटीईएस या आईआरसीटीसी से संबद्ध नहीं। यात्रा की महत्वपूर्ण जानकारी आधिकारिक माध्यमों से जरूर जांचें।',
+  'attribution': 'समय सारणी और स्टेशन डेटा: data.gov.in, रेल मंत्रालय (OGD लाइसेंस इंडिया)। स्टेशन निर्देशांक: DataMeet। मानचित्र: OpenStreetMap contributors (ODbL)।',
 };
 
 const Map<String, String> _mr = <String, String>{
@@ -279,11 +266,9 @@ const Map<String, String> _mr = <String, String>{
   'themeDark': 'गडद',
   'followDevice': 'डिव्हाइसची भाषा वापरा',
   'unavailableTitle': 'अधिकृत स्रोताकडून उपलब्ध नाही',
-  'unavailableBody':
-      'हे अ‍ॅप फक्त तीच रेल्वे माहिती दाखवते जी ते पडताळू शकते. या सुविधेसाठी अद्याप कोणतेही अधिकृत डेटा स्रोत जोडलेले नाही, म्हणून अंदाजाऐवजी काहीही दाखवले जात नाही.',
+  'unavailableBody': 'हे अ‍ॅप फक्त तीच रेल्वे माहिती दाखवते जी ते पडताळू शकते. या सुविधेसाठी अद्याप कोणतेही अधिकृत डेटा स्रोत जोडलेले नाही, म्हणून अंदाजाऐवजी काहीही दाखवले जात नाही.',
   'officialLinkHint': 'त्याऐवजी अधिकृत चौकशी पहा:',
-  'limitedDataNotice':
-      'थेट स्थिती, पीएनआर आणि जागा उपलब्धता अद्याप जोडलेली नाही. शोध आणि वेळापत्रक संदर्भ डेटावरून चालतात.',
+  'limitedDataNotice': 'थेट स्थिती, पीएनआर आणि जागा उपलब्धता अद्याप जोडलेली नाही. शोध आणि वेळापत्रक संदर्भ डेटावरून चालतात.',
   'sampleDataWarning': 'नमुना डेटा — फक्त विकास बिल्ड',
   'comingSoon': 'पुढील टप्प्यात तयार होत आहे',
   'noResults': 'काहीही सापडले नाही',
@@ -319,14 +304,11 @@ const Map<String, String> _mr = <String, String>{
   'pnrInvalid': 'पीएनआर क्रमांक 10 अंकांचा असतो',
   'checkStatus': 'स्थिती पहा',
   'connectionCheck': 'कनेक्शन तपासणी',
-  'connectionCheckHint':
-      'हा फोन सर्व्हरपर्यंत पोहोचतो का, आणि अ‍ॅपचा स्वतःचा DNS फॉलबॅक काय सापडतो हे दाखवते.',
+  'connectionCheckHint': 'हा फोन सर्व्हरपर्यंत पोहोचतो का, आणि अ‍ॅपचा स्वतःचा DNS फॉलबॅक काय सापडतो हे दाखवते.',
   'runCheck': 'तपासणी चालवा',
   'checking': 'तपासत आहे',
-  'disclaimer':
-      'भारतीय रेल्वे, सीआरआयएस, एनटीईएस किंवा आयआरसीटीसीशी संलग्न नाही. प्रवासाची महत्त्वाची माहिती अधिकृत माध्यमांकडून तपासा.',
-  'attribution':
-      'वेळापत्रक आणि स्थानक डेटा: data.gov.in, रेल्वे मंत्रालय (OGD लायसन्स इंडिया). स्थानक निर्देशांक: DataMeet. नकाशे: OpenStreetMap contributors (ODbL).',
+  'disclaimer': 'भारतीय रेल्वे, सीआरआयएस, एनटीईएस किंवा आयआरसीटीसीशी संलग्न नाही. प्रवासाची महत्त्वाची माहिती अधिकृत माध्यमांकडून तपासा.',
+  'attribution': 'वेळापत्रक आणि स्थानक डेटा: data.gov.in, रेल्वे मंत्रालय (OGD लायसन्स इंडिया). स्थानक निर्देशांक: DataMeet. नकाशे: OpenStreetMap contributors (ODbL).',
 };
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

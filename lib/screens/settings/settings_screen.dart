@@ -45,25 +45,25 @@ class SettingsScreen extends ConsumerWidget {
             value: ThemeMode.system,
             groupValue: mode,
             title: Text(s.themeSystem),
-            onChanged: (ThemeMode? v) => ref
-                .read(themeModeProvider.notifier)
-                .state = v ?? ThemeMode.system,
+            onChanged: (ThemeMode? v) =>
+                ref.read(themeModeProvider.notifier).state =
+                    v ?? ThemeMode.system,
           ),
           RadioListTile<ThemeMode>(
             value: ThemeMode.light,
             groupValue: mode,
             title: Text(s.themeLight),
-            onChanged: (ThemeMode? v) => ref
-                .read(themeModeProvider.notifier)
-                .state = v ?? ThemeMode.system,
+            onChanged: (ThemeMode? v) =>
+                ref.read(themeModeProvider.notifier).state =
+                    v ?? ThemeMode.system,
           ),
           RadioListTile<ThemeMode>(
             value: ThemeMode.dark,
             groupValue: mode,
             title: Text(s.themeDark),
-            onChanged: (ThemeMode? v) => ref
-                .read(themeModeProvider.notifier)
-                .state = v ?? ThemeMode.system,
+            onChanged: (ThemeMode? v) =>
+                ref.read(themeModeProvider.notifier).state =
+                    v ?? ThemeMode.system,
           ),
           const Divider(),
           ListTile(
@@ -89,9 +89,7 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
       child: Text(
         title,
-        style: Theme.of(context)
-            .textTheme
-            .labelLarge
+        style: Theme.of(context).textTheme.labelLarge
             ?.copyWith(color: Theme.of(context).colorScheme.primary),
       ),
     );

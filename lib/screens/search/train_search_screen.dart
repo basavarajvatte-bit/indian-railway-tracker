@@ -79,8 +79,9 @@ class _TrainSearchScreenState extends ConsumerState<TrainSearchScreen> {
         }
         if (snapshot.hasError) {
           final Object error = snapshot.error!;
-          final String message =
-              error is AppFailure ? error.message : s.errorGeneric;
+          final String message = error is AppFailure
+              ? error.message
+              : s.errorGeneric;
           return ErrorView(
             message: message,
             onRetry: () => _search(_controller.text),
@@ -120,8 +121,10 @@ class _TrainSearchScreenState extends ConsumerState<TrainSearchScreen> {
                         ],
                       ),
                       const SizedBox(height: 6),
-                      Text('${train.fromCode} ${train.departure} → '
-                          '${train.toCode} ${train.arrival}'),
+                      Text(
+                        '${train.fromCode} ${train.departure} → '
+                        '${train.toCode} ${train.arrival}',
+                      ),
                       const SizedBox(height: 10),
                       ProvenanceBadge(meta: train.meta),
                     ],

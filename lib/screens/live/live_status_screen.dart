@@ -51,8 +51,9 @@ class _LiveStatusScreenState extends ConsumerState<LiveStatusScreen> {
     });
 
     try {
-      final TrainStatus status =
-          await ref.read(journeyRepositoryProvider).statusFor(value);
+      final TrainStatus status = await ref
+          .read(journeyRepositoryProvider)
+          .statusFor(value);
       if (!mounted) {
         return;
       }
@@ -181,8 +182,9 @@ class _StatusCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             s.timetableOnlyNotice,
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
         const SizedBox(height: 14),

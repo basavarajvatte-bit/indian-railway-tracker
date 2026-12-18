@@ -14,9 +14,11 @@ ApiClient clientReturning(
 }) {
   final MockClient mock = MockClient((http.Request request) async {
     final String payload = body is String ? body : jsonEncode(body);
-    return http.Response(payload, status, headers: <String, String>{
-      'content-type': 'application/json',
-    });
+    return http.Response(
+      payload,
+      status,
+      headers: <String, String>{'content-type': 'application/json'},
+    );
   });
   return ApiClient(client: mock, baseUrl: baseUrl);
 }
@@ -57,10 +59,10 @@ void main() {
     expect(response.meta.effectiveKind(), DataKind.scheduled);
   });
 
-  test('503 becomes DataUnavailableFailure, which is not retried as an error',
-      () async {
-    final ApiClient api = clientReturning(
-      <String, dynamic>{
+  test(
+    '503 becomes DataUnavailableFailure, which is not retried as an error',
+    () async {
+      final ApiClient api = clientReturning(<String, dynamic>{
         'data': null,
         'meta': <String, dynamic>{
           'source': 'none',
@@ -69,29 +71,25 @@ void main() {
           'message':
               'No authorised data provider is configured on this deployment.',
         },
-      },
-      status: 503,
-    );
+      }, status: 503);
 
-    expect(
-      () => api.get('/v1/live/12951'),
-      throwsA(isA<DataUnavailableFailure>()),
-    );
-  });
+      expect(
+        () => api.get('/v1/live/12951'),
+        throwsA(isA<DataUnavailableFailure>()),
+      );
+    },
+  );
 
   test('429 becomes RateLimitedFailure with the server message', () async {
-    final ApiClient api = clientReturning(
-      <String, dynamic>{
-        'data': null,
-        'meta': <String, dynamic>{
-          'source': 'none',
-          'kind': 'unavailable',
-          'error': 'quota_exceeded',
-          'message': 'The daily request budget for the free plan is used up.',
-        },
+    final ApiClient api = clientReturning(<String, dynamic>{
+      'data': null,
+      'meta': <String, dynamic>{
+        'source': 'none',
+        'kind': 'unavailable',
+        'error': 'quota_exceeded',
+        'message': 'The daily request budget for the free plan is used up.',
       },
-      status: 429,
-    );
+    }, status: 429);
 
     await expectLater(
       api.get('/v1/live/12951'),
@@ -106,8 +104,10 @@ void main() {
   });
 
   test('unreadable body becomes ServerFailure, not a crash', () async {
-    final ApiClient api =
-        clientReturning('<html>502 Bad Gateway</html>', status: 502);
+    final ApiClient api = clientReturning(
+      '<html>502 Bad Gateway</html>',
+      status: 502,
+    );
     expect(() => api.get('/v1/live/12951'), throwsA(isA<ServerFailure>()));
   });
 
@@ -124,7 +124,10 @@ void main() {
       api.get('/v1/live/12951'),
       throwsA(isA<DataUnavailableFailure>()),
     );
-    expect(called, isFalse,
-        reason: 'no request may leave a build with no backend');
+    expect(
+      called,
+      isFalse,
+      reason: 'no request may leave a build with no backend',
+    );
   });
 }

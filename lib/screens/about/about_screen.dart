@@ -77,8 +77,9 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
           Text(
             'Every railway value in this app carries its source and timestamp. '
             'If a value has no authorised source, it is not shown.',
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),

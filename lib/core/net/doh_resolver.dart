@@ -64,10 +64,12 @@ class DohResolver {
       for (final String base in endpoints) {
         try {
           final Uri uri = Uri.parse('$base?name=$host&type=A');
-          final http.Response response = await httpClient.get(uri,
-              headers: <String, String>{
-                'accept': 'application/dns-json'
-              }).timeout(_timeout);
+          final http.Response response = await httpClient
+              .get(
+                uri,
+                headers: <String, String>{'accept': 'application/dns-json'},
+              )
+              .timeout(_timeout);
 
           if (response.statusCode != 200) {
             lastError = '$base answered ${response.statusCode}';
@@ -95,8 +97,9 @@ class DohResolver {
             }
             final Object? data = answer['data'];
             if (data is String && data.isNotEmpty) {
-              final int ttl =
-                  answer['TTL'] is num ? (answer['TTL'] as num).toInt() : 300;
+              final int ttl = answer['TTL'] is num
+                  ? (answer['TTL'] as num).toInt()
+                  : 300;
               _cache[host] = _CacheEntry(
                 data,
                 DateTime.now().add(Duration(seconds: ttl.clamp(30, 3600))),
@@ -124,8 +127,11 @@ class DohResolver {
       ..connectionTimeout = const Duration(seconds: 15);
     io.connectionFactory = (Uri uri, String? proxyHost, int? proxyPort) async {
       final String target = uri.host == host ? address : uri.host;
-      final Socket socket = await Socket.connect(target, uri.port,
-          timeout: const Duration(seconds: 15));
+      final Socket socket = await Socket.connect(
+        target,
+        uri.port,
+        timeout: const Duration(seconds: 15),
+      );
       return ConnectionTask.fromSocket(
         Future<Socket>.value(socket),
         socket.destroy,
@@ -146,8 +152,8 @@ class DohResolver {
 
   static Future<String> _systemLookup(String host) async {
     try {
-      final List<InternetAddress> addresses =
-          await InternetAddress.lookup(host).timeout(_timeout);
+      final List<InternetAddress> addresses = await InternetAddress.lookup(host)
+          .timeout(_timeout);
       if (addresses.isEmpty) {
         return 'no addresses';
       }

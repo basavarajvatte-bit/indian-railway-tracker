@@ -27,28 +27,30 @@ final Provider<ApiClient> apiClientProvider = Provider<ApiClient>((Ref ref) {
 ///   3. nothing configured, which is the honest default
 final Provider<RailDataProvider> railDataProviderProvider =
     Provider<RailDataProvider>((Ref ref) {
-  if (AppConfig.hasBackend) {
-    return RemoteRailDataProvider(ref.watch(apiClientProvider));
-  }
-  if (AppConfig.usingSampleData) {
-    return SampleRailDataProvider();
-  }
-  return const UnavailableRailDataProvider();
-});
+      if (AppConfig.hasBackend) {
+        return RemoteRailDataProvider(ref.watch(apiClientProvider));
+      }
+      if (AppConfig.usingSampleData) {
+        return SampleRailDataProvider();
+      }
+      return const UnavailableRailDataProvider();
+    });
 
 final Provider<TrainRepository> trainRepositoryProvider =
     Provider<TrainRepository>((Ref ref) {
-  return TrainRepository(ref.watch(railDataProviderProvider));
-});
+      return TrainRepository(ref.watch(railDataProviderProvider));
+    });
 
 final Provider<JourneyRepository> journeyRepositoryProvider =
     Provider<JourneyRepository>((Ref ref) {
-  return JourneyRepository(ref.watch(railDataProviderProvider));
-});
+      return JourneyRepository(ref.watch(railDataProviderProvider));
+    });
 
 /// Null means "follow the device language".
-final StateProvider<Locale?> localeProvider =
-    StateProvider<Locale?>((Ref ref) => null);
+final StateProvider<Locale?> localeProvider = StateProvider<Locale?>(
+  (Ref ref) => null,
+);
 
-final StateProvider<ThemeMode> themeModeProvider =
-    StateProvider<ThemeMode>((Ref ref) => ThemeMode.system);
+final StateProvider<ThemeMode> themeModeProvider = StateProvider<ThemeMode>(
+  (Ref ref) => ThemeMode.system,
+);

@@ -21,9 +21,9 @@ class RemoteRailDataProvider extends RailDataProvider {
 
   @override
   Set<RailCapability> get capabilities => const <RailCapability>{
-        RailCapability.liveStatus,
-        RailCapability.pnr,
-      };
+    RailCapability.liveStatus,
+    RailCapability.pnr,
+  };
 
   @override
   Future<List<Train>> searchTrains(String query) async {
@@ -54,8 +54,9 @@ class RemoteRailDataProvider extends RailDataProvider {
         'PNR lookup needs the backend, and this build has none configured.',
       );
     }
-    final ApiResponse response =
-        await _api.post('/v1/pnr', <String, dynamic>{'pnr': pnr});
+    final ApiResponse response = await _api.post('/v1/pnr', <String, dynamic>{
+      'pnr': pnr,
+    });
     return PnrStatus.fromJson(<String, dynamic>{
       ...response.data,
       'pnr': response.data['pnr'] ?? pnr,

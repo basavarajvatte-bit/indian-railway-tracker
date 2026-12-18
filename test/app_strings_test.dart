@@ -29,8 +29,11 @@ void main() {
     for (final MapEntry<String, Map<String, String>> entry
         in AppStrings.translations.entries) {
       entry.value.forEach((String key, String value) {
-        expect(value.trim(), isNotEmpty,
-            reason: 'empty value for $key in ${entry.key}');
+        expect(
+          value.trim(),
+          isNotEmpty,
+          reason: 'empty value for $key in ${entry.key}',
+        );
       });
     }
   });

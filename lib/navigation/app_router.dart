@@ -25,38 +25,17 @@ class Routes {
 final GoRouter appRouter = GoRouter(
   initialLocation: Routes.home,
   routes: <RouteBase>[
-    GoRoute(
-      path: Routes.home,
-      builder: (_, __) => const HomeScreen(),
-    ),
-    GoRoute(
-      path: Routes.search,
-      builder: (_, __) => const TrainSearchScreen(),
-    ),
+    GoRoute(path: Routes.home, builder: (_, __) => const HomeScreen()),
+    GoRoute(path: Routes.search, builder: (_, __) => const TrainSearchScreen()),
     GoRoute(
       path: '/train/:number',
       builder: (_, GoRouterState state) =>
           TrainDetailScreen(trainNumber: state.pathParameters['number'] ?? ''),
     ),
-    GoRoute(
-      path: Routes.live,
-      builder: (_, __) => const LiveStatusScreen(),
-    ),
-    GoRoute(
-      path: Routes.pnr,
-      builder: (_, __) => const PnrScreen(),
-    ),
-    GoRoute(
-      path: Routes.station,
-      builder: (_, __) => const StationScreen(),
-    ),
-    GoRoute(
-      path: Routes.settings,
-      builder: (_, __) => const SettingsScreen(),
-    ),
-    GoRoute(
-      path: Routes.about,
-      builder: (_, __) => const AboutScreen(),
-    ),
+    GoRoute(path: Routes.live, builder: (_, __) => const LiveStatusScreen()),
+    GoRoute(path: Routes.pnr, builder: (_, __) => const PnrScreen()),
+    GoRoute(path: Routes.station, builder: (_, __) => const StationScreen()),
+    GoRoute(path: Routes.settings, builder: (_, __) => const SettingsScreen()),
+    GoRoute(path: Routes.about, builder: (_, __) => const AboutScreen()),
   ],
 );

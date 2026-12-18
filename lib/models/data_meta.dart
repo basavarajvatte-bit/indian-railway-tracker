@@ -33,13 +33,15 @@ class DataMeta {
     this.confidence = Confidence.none,
     this.cached = false,
     this.estimateMethod,
-  })  : assert(source.trim().isNotEmpty,
-            'DataMeta.source must name a real source'),
-        assert(
-          kind != DataKind.estimated ||
-              (estimateMethod != null && estimateMethod.trim().isNotEmpty),
-          'estimated data must name the method used to estimate it',
-        );
+  }) : assert(
+         source.trim().isNotEmpty,
+         'DataMeta.source must name a real source',
+       ),
+       assert(
+         kind != DataKind.estimated ||
+             (estimateMethod != null && estimateMethod.trim().isNotEmpty),
+         'estimated data must name the method used to estimate it',
+       );
 
   final String source;
   final DataKind kind;
@@ -69,38 +71,38 @@ class DataMeta {
   }
 
   factory DataMeta.fromJson(Map<String, dynamic> json) => DataMeta(
-        source: json['source'] as String? ?? '',
-        kind: DataKind.values.firstWhere(
-          (DataKind k) => k.name == json['kind'],
-          orElse: () => DataKind.unavailable,
-        ),
-        fetchedAt:
-            DateTime.tryParse(json['fetchedAt'] as String? ?? '')?.toUtc() ??
-                DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-        confidence: Confidence.values.firstWhere(
-          (Confidence c) => c.name == json['confidence'],
-          orElse: () => Confidence.none,
-        ),
-        cached: json['cached'] as bool? ?? false,
-        estimateMethod: json['estimateMethod'] as String?,
-      );
+    source: json['source'] as String? ?? '',
+    kind: DataKind.values.firstWhere(
+      (DataKind k) => k.name == json['kind'],
+      orElse: () => DataKind.unavailable,
+    ),
+    fetchedAt:
+        DateTime.tryParse(json['fetchedAt'] as String? ?? '')?.toUtc() ??
+        DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+    confidence: Confidence.values.firstWhere(
+      (Confidence c) => c.name == json['confidence'],
+      orElse: () => Confidence.none,
+    ),
+    cached: json['cached'] as bool? ?? false,
+    estimateMethod: json['estimateMethod'] as String?,
+  );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'source': source,
-        'kind': kind.name,
-        'fetchedAt': fetchedAt.toUtc().toIso8601String(),
-        'confidence': confidence.name,
-        'cached': cached,
-        if (estimateMethod != null) 'estimateMethod': estimateMethod,
-      };
+    'source': source,
+    'kind': kind.name,
+    'fetchedAt': fetchedAt.toUtc().toIso8601String(),
+    'confidence': confidence.name,
+    'cached': cached,
+    if (estimateMethod != null) 'estimateMethod': estimateMethod,
+  };
 
   /// The provenance of "we do not have this".
   static DataMeta unavailable() => DataMeta(
-        source: 'none',
-        kind: DataKind.unavailable,
-        fetchedAt: DateTime.now().toUtc(),
-        confidence: Confidence.none,
-      );
+    source: 'none',
+    kind: DataKind.unavailable,
+    fetchedAt: DateTime.now().toUtc(),
+    confidence: Confidence.none,
+  );
 
   @override
   String toString() => 'DataMeta($source, ${kind.name}, $fetchedAt)';

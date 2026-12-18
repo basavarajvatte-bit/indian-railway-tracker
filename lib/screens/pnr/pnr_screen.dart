@@ -53,8 +53,9 @@ class _PnrScreenState extends ConsumerState<PnrScreen> {
     });
 
     try {
-      final PnrStatus result =
-          await ref.read(journeyRepositoryProvider).pnrFor(value);
+      final PnrStatus result = await ref
+          .read(journeyRepositoryProvider)
+          .pnrFor(value);
       if (!mounted) {
         return;
       }
@@ -143,8 +144,10 @@ class _PnrScreenState extends ConsumerState<PnrScreen> {
                     children: <Widget>[
                       SizedBox(
                         width: 28,
-                        child: Text('${passenger.index}',
-                            style: theme.textTheme.labelMedium),
+                        child: Text(
+                          '${passenger.index}',
+                          style: theme.textTheme.labelMedium,
+                        ),
                       ),
                       Expanded(
                         child: Column(
@@ -172,8 +175,9 @@ class _PnrScreenState extends ConsumerState<PnrScreen> {
         const SizedBox(height: 12),
         Text(
           s.pnrPrivacyNote,
-          style: theme.textTheme.bodySmall
-              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );

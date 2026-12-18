@@ -17,7 +17,7 @@ void main() {
               'name': 'example.test',
               'type': 1,
               'TTL': 300,
-              'data': '104.21.90.28'
+              'data': '104.21.90.28',
             },
           ],
         }),
@@ -25,8 +25,10 @@ void main() {
       );
     });
 
-    final DohResult result =
-        await DohResolver.resolve('example.test', client: mock);
+    final DohResult result = await DohResolver.resolve(
+      'example.test',
+      client: mock,
+    );
 
     expect(result.ok, isTrue);
     expect(result.address, '104.21.90.28');
@@ -41,13 +43,13 @@ void main() {
             <String, dynamic>{
               'name': 'example.test',
               'type': 5,
-              'data': 'alias.test'
+              'data': 'alias.test',
             },
             <String, dynamic>{
               'name': 'alias.test',
               'type': 1,
               'TTL': 60,
-              'data': '1.2.3.4'
+              'data': '1.2.3.4',
             },
           ],
         }),
@@ -55,8 +57,10 @@ void main() {
       );
     });
 
-    final DohResult result =
-        await DohResolver.resolve('alias-check.test', client: mock);
+    final DohResult result = await DohResolver.resolve(
+      'alias-check.test',
+      client: mock,
+    );
     expect(result.address, '1.2.3.4');
   });
 
@@ -77,8 +81,10 @@ void main() {
       );
     });
 
-    final DohResult result =
-        await DohResolver.resolve('second-endpoint.test', client: mock);
+    final DohResult result = await DohResolver.resolve(
+      'second-endpoint.test',
+      client: mock,
+    );
 
     expect(calls, greaterThan(1));
     expect(result.address, '172.67.193.195');
@@ -93,8 +99,10 @@ void main() {
       );
     });
 
-    final DohResult result =
-        await DohResolver.resolve('missing.test', client: mock);
+    final DohResult result = await DohResolver.resolve(
+      'missing.test',
+      client: mock,
+    );
 
     expect(result.ok, isFalse);
     expect(result.address, isNull);
@@ -106,8 +114,10 @@ void main() {
       return http.Response('<html>blocked</html>', 200);
     });
 
-    final DohResult result =
-        await DohResolver.resolve('garbage.test', client: mock);
+    final DohResult result = await DohResolver.resolve(
+      'garbage.test',
+      client: mock,
+    );
     expect(result.ok, isFalse);
   });
 }

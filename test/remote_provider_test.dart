@@ -25,46 +25,51 @@ RemoteRailDataProvider providerReturning(Object body, {int status = 200}) {
 
 void main() {
   test('claims live status and PNR, and nothing it cannot deliver', () {
-    final RemoteRailDataProvider provider =
-        providerReturning(<String, dynamic>{});
+    final RemoteRailDataProvider provider = providerReturning(
+      <String, dynamic>{},
+    );
     expect(provider.supports(RailCapability.liveStatus), isTrue);
     expect(provider.supports(RailCapability.pnr), isTrue);
     expect(provider.supports(RailCapability.stationBoard), isFalse);
     expect(provider.supports(RailCapability.seatAvailability), isFalse);
   });
 
-  test('maps a live response into a TrainStatus that carries its source',
-      () async {
-    final RemoteRailDataProvider provider = providerReturning(<String, dynamic>{
-      'data': <String, dynamic>{
-        'trainNumber': '12951',
-        'trainName': 'Mumbai Rajdhani Express',
-        'currentStationCode': 'UJN',
-        'nextStationCode': 'MKC',
-        'delayMinutes': 4,
-        'progress': 0.42,
-        'isLive': true,
-      },
-      'meta': <String, dynamic>{
-        'source': 'railradar',
-        'kind': 'live',
-        'fetchedAt': '2026-12-19T09:41:00Z',
-        'confidence': 'high',
-      },
-    });
+  test(
+    'maps a live response into a TrainStatus that carries its source',
+    () async {
+      final RemoteRailDataProvider provider = providerReturning(
+        <String, dynamic>{
+          'data': <String, dynamic>{
+            'trainNumber': '12951',
+            'trainName': 'Mumbai Rajdhani Express',
+            'currentStationCode': 'UJN',
+            'nextStationCode': 'MKC',
+            'delayMinutes': 4,
+            'progress': 0.42,
+            'isLive': true,
+          },
+          'meta': <String, dynamic>{
+            'source': 'railradar',
+            'kind': 'live',
+            'fetchedAt': '2026-12-19T09:41:00Z',
+            'confidence': 'high',
+          },
+        },
+      );
 
-    final TrainStatus status = await provider.statusFor('12951');
+      final TrainStatus status = await provider.statusFor('12951');
 
-    expect(status.trainNumber, '12951');
-    expect(status.currentStationCode, 'UJN');
-    expect(status.nextStationCode, 'MKC');
-    expect(status.delayMinutes, 4);
-    expect(status.progress, closeTo(0.42, 0.001));
-    expect(status.isAvailable, isTrue);
-    expect(status.isTimetableOnly, isFalse);
-    expect(status.meta.source, 'railradar');
-    expect(status.meta.kind, DataKind.live);
-  });
+      expect(status.trainNumber, '12951');
+      expect(status.currentStationCode, 'UJN');
+      expect(status.nextStationCode, 'MKC');
+      expect(status.delayMinutes, 4);
+      expect(status.progress, closeTo(0.42, 0.001));
+      expect(status.isAvailable, isTrue);
+      expect(status.isTimetableOnly, isFalse);
+      expect(status.meta.source, 'railradar');
+      expect(status.meta.kind, DataKind.live);
+    },
+  );
 
   test('a timetable-only response is not presented as a position', () async {
     final RemoteRailDataProvider provider = providerReturning(<String, dynamic>{
