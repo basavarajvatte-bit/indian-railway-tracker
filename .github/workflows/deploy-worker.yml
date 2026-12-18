@@ -1,0 +1,97 @@
+name: Deploy Worker
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "backend/worker/**"
+      - ".github/workflows/deploy-worker.yml"
+
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy railpath-api
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend/worker
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck before deploying
+        run: npx tsc --noEmit
+
+      # The KV namespace holds the response cache and the quota counters. If the
+      # owner has not supplied an id, reuse an existing "CACHE" namespace or
+      # create one, then write the id into wrangler.toml for this run only.
+      - name: Resolve KV namespace
+        id: kv
+        env:
+          KV_ID: ${{ secrets.KV_NAMESPACE_ID }}
+        run: |
+          set -euo pipefail
+          id="${KV_ID:-}"
+          if [ -z "$id" ]; then
+            id="$(npx wrangler kv namespace list | python3 -c "
+          import json, sys
+          data = json.load(sys.stdin)
+          ids = [n['id'] for n in data if str(n.get('title', '')).endswith('CACHE')]
+          print(ids[0] if ids else '')
+          ")"
+          fi
+          if [ -z "$id" ]; then
+            echo "No CACHE namespace found, creating one"
+            npx wrangler kv namespace create CACHE || true
+            id="$(npx wrangler kv namespace list | python3 -c "
+          import json, sys
+          data = json.load(sys.stdin)
+          ids = [n['id'] for n in data if str(n.get('title', '')).endswith('CACHE')]
+          print(ids[0] if ids else '')
+          ")"
+          fi
+          if [ -z "$id" ]; then
+            echo "::error::Could not find or create a KV namespace. Create one named railpath-api-CACHE and add its id as the KV_NAMESPACE_ID secret."
+            exit 1
+          fi
+          sed -i "s/REPLACE_WITH_KV_NAMESPACE_ID/${id}/" wrangler.toml
+          echo "Using KV namespace ${id}"
+          echo "id=${id}" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy
+        run: npx wrangler deploy 2>&1 | tee deploy.log
+
+      # The provider key is a Worker secret, never a file in the repository. If
+      # the secret is absent the deploy still succeeds and the Worker answers
+      # provider_not_configured, which is the honest default.
+      - name: Set provider key
+        env:
+          PROVIDER_KEY: ${{ secrets.PROVIDER_KEY }}
+        run: |
+          if [ -z "${PROVIDER_KEY:-}" ]; then
+            echo "No PROVIDER_KEY secret set. The Worker will answer provider_not_configured."
+            exit 0
+          fi
+          printf '{"PROVIDER_KEY":"%s"}' "$PROVIDER_KEY" > /tmp/railpath-secrets.json
+          npx wrangler secret bulk /tmp/railpath-secrets.json
+          rm -f /tmp/railpath-secrets.json
+          echo "Provider key stored as a Worker secret."
+
+      - name: Show the deployed URL
+        run: |
+          grep -oE 'https://[a-zA-Z0-9._-]+\.workers\.dev' deploy.log | head -1 || true
+          echo "Open that URL with /v1/health to confirm it is live."
