@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/config/app_config.dart';
@@ -20,8 +19,9 @@ final Provider<ApiClient> apiClientProvider = Provider<ApiClient>((Ref ref) {
 });
 
 /// Owns the offline timetable file.
-final Provider<PackManager> packManagerProvider =
-    Provider<PackManager>((Ref ref) {
+final Provider<PackManager> packManagerProvider = Provider<PackManager>((
+  Ref ref,
+) {
   final PackManager manager = PackManager();
   ref.onDispose(manager.close);
   return manager;
@@ -55,10 +55,3 @@ final Provider<JourneyRepository> journeyRepositoryProvider =
     Provider<JourneyRepository>((Ref ref) {
   return JourneyRepository(ref.watch(railDataProviderProvider));
 });
-
-/// Null means "follow the device language".
-final StateProvider<Locale?> localeProvider =
-    StateProvider<Locale?>((Ref ref) => null);
-
-final StateProvider<ThemeMode> themeModeProvider =
-    StateProvider<ThemeMode>((Ref ref) => ThemeMode.system);

@@ -1,3 +1,31 @@
+## 2026-12-19 (latest) — Phase 7 part one: saved settings, station search
+
+**Phase:** 7
+
+**Completed**
+
+- `AppSettings` and `SettingsStore` — language and theme are saved on the device and read in `main()` before the first frame, so the app no longer flashes in English and then switches.
+- `SettingsController` — one place that changes and persists a setting.
+- Settings screen rewritten against the controller; the old in-memory providers are gone.
+- Station search now reads the offline pack: code or name, with coordinates when the pack has them, and the pack's snapshot date as the source.
+- 6 new tests (50 total).
+
+**Checks run**
+
+- `flutter analyze` — 0 issues.
+- `flutter test` — 50 of 50 pass, including: a fresh install follows the device theme, values survive a save and reload, choosing the device language clears the stored one, an unknown stored theme name falls back to system instead of crashing, and an untranslated language code still resolves to English strings.
+
+**Deliberately not done**
+
+Notifications (Phase 6) need `flutter_local_notifications`, which requires Android core-library desugaring in the Gradle build. That is a build-config change I cannot compile here, so it goes in its own change with a release build to verify it, rather than being bundled with this one.
+
+**Next**
+
+- Real timetable pack: the data.gov.in file needs a direct URL, which their site does not expose to a script.
+- Phase 6 notifications.
+
+---
+
 ## 2026-12-19 (latest) — Phase 3: offline timetable and search
 
 **Phase:** 3

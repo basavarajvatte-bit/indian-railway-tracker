@@ -82,13 +82,19 @@ void main() {
     final List<Stop> stops = pack!.stopsFor('12951');
     expect(stops, hasLength(5));
     expect(stops.first.stationCode, 'MMCT');
-    expect(stops.first.arrival, isNull,
-        reason: 'the origin has no arrival time');
+    expect(
+      stops.first.arrival,
+      isNull,
+      reason: 'the origin has no arrival time',
+    );
     expect(stops.first.departure, '17:00');
     expect(stops.last.stationCode, 'NDLS');
     expect(stops.last.arrival, '08:32');
-    expect(stops.last.departure, isNull,
-        reason: 'the terminus has no departure');
+    expect(
+      stops.last.departure,
+      isNull,
+      reason: 'the terminus has no departure',
+    );
     expect(stops.map((Stop s) => s.sequence).toList(), <int>[1, 2, 3, 4, 5]);
     expect(stops[2].stationCode, 'ST');
     expect(stops[2].distanceKm, 263);

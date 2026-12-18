@@ -1,6 +1,7 @@
 import '../core/config/app_config.dart';
 import '../core/db/railpack.dart';
 import '../core/errors/app_failure.dart';
+import '../models/station.dart';
 import '../models/stop.dart';
 import '../models/train.dart';
 import '../services/pack_manager.dart';
@@ -40,6 +41,16 @@ class TrainRepository {
     return pack.searchTrains(query);
   }
 
+  Future<List<Station>> searchStations(String query) async {
+    final RailPack? pack = await this.pack();
+    if (pack == null) {
+      throw const DataUnavailableFailure(
+        'The offline timetable has not been downloaded on this phone yet.',
+      );
+    }
+    return pack.searchStations(query);
+  }
+
   Future<List<Stop>> stops(String trainNumber) async {
     final RailPack? pack = await this.pack();
     if (pack == null) {
@@ -59,8 +70,10 @@ class TrainRepository {
         'No timetable pack source is configured for this build.',
       );
     }
-    final RailPack pack =
-        await _packs.download(AppConfig.railPackUrl, onProgress: onProgress);
+    final RailPack pack = await _packs.download(
+      AppConfig.railPackUrl,
+      onProgress: onProgress,
+    );
     _pack = pack;
     _tried = true;
     return pack.meta;

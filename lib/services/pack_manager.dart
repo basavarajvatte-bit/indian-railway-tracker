@@ -65,8 +65,9 @@ class PackManager {
     final File target = await packFile();
     final File temp = File('${target.path}.part');
 
-    final http.StreamedResponse response =
-        await _client.send(http.Request('GET', Uri.parse(url)));
+    final http.StreamedResponse response = await _client.send(
+      http.Request('GET', Uri.parse(url)),
+    );
     if (response.statusCode != 200) {
       throw PackException('The pack server answered ${response.statusCode}');
     }
@@ -98,7 +99,8 @@ class PackManager {
     if (!isSqlite) {
       await temp.delete();
       throw const PackException(
-          'The downloaded file is not a SQLite database.');
+        'The downloaded file is not a SQLite database.',
+      );
     }
 
     if (target.existsSync()) {

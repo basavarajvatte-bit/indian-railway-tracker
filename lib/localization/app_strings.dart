@@ -87,6 +87,7 @@ class AppStrings {
   String get journeyProgress => _get('journeyProgress');
   String get timetableOnlyNotice => _get('timetableOnlyNotice');
   String get notAvailable => _get('notAvailable');
+  String get stationSearchHint => _get('stationSearchHint');
   String get packNotDownloaded => _get('packNotDownloaded');
   String get downloadTimetable => _get('downloadTimetable');
   String get downloadingTimetable => _get('downloadingTimetable');
@@ -170,6 +171,7 @@ const Map<String, String> _en = <String, String>{
   'timetableOnlyNotice':
       'The source could only answer from the timetable, so this is not a live position.',
   'notAvailable': 'Not available',
+  'stationSearchHint': 'Station code or name',
   'packNotDownloaded':
       'The offline timetable is not on this phone yet. Download it once and search and timetables work without internet.',
   'downloadTimetable': 'Download timetable',
@@ -249,6 +251,7 @@ const Map<String, String> _hi = <String, String>{
   'timetableOnlyNotice':
       'स्रोत केवल समय सारणी से जवाब दे सका, इसलिए यह लाइव स्थिति नहीं है।',
   'notAvailable': 'उपलब्ध नहीं',
+  'stationSearchHint': 'स्टेशन कोड या नाम',
   'packNotDownloaded':
       'ऑफलाइन समय सारणी अभी इस फोन पर नहीं है। एक बार डाउनलोड करें, फिर खोज और समय सारणी बिना इंटरनेट चलेंगी।',
   'downloadTimetable': 'समय सारणी डाउनलोड करें',
@@ -328,6 +331,7 @@ const Map<String, String> _mr = <String, String>{
   'timetableOnlyNotice':
       'स्रोत फक्त वेळापत्रकावरून उत्तर देऊ शकला, त्यामुळे ही थेट स्थिती नाही.',
   'notAvailable': 'उपलब्ध नाही',
+  'stationSearchHint': 'स्थानक कोड किंवा नाव',
   'packNotDownloaded':
       'ऑफलाइन वेळापत्रक अद्याप या फोनवर नाही. एकदा डाउनलोड करा, मग शोध आणि वेळापत्रक इंटरनेटशिवाय चालतील.',
   'downloadTimetable': 'वेळापत्रक डाउनलोड करा',

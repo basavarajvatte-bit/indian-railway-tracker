@@ -37,7 +37,8 @@ class _TrainSearchScreenState extends ConsumerState<TrainSearchScreen> {
       return;
     }
     setState(
-        () => _results = ref.read(trainRepositoryProvider).search(trimmed));
+      () => _results = ref.read(trainRepositoryProvider).search(trimmed),
+    );
   }
 
   Future<void> _download() async {
@@ -151,8 +152,10 @@ class _TrainSearchScreenState extends ConsumerState<TrainSearchScreen> {
                         style: Theme.of(context).textTheme.bodyLarge,
                       ),
                       const SizedBox(height: 6),
-                      Text('${train.fromCode} ${train.departure}  →  '
-                          '${train.toCode} ${train.arrival}'),
+                      Text(
+                        '${train.fromCode} ${train.departure}  →  '
+                        '${train.toCode} ${train.arrival}',
+                      ),
                       const SizedBox(height: 10),
                       ProvenanceBadge(meta: train.meta),
                     ],
@@ -194,8 +197,11 @@ class _PackCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          Icon(Icons.download_outlined,
-              size: 40, color: theme.colorScheme.primary),
+          Icon(
+            Icons.download_outlined,
+            size: 40,
+            color: theme.colorScheme.primary,
+          ),
           const SizedBox(height: 12),
           Text(message, textAlign: TextAlign.center),
           const SizedBox(height: 16),

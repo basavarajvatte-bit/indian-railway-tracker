@@ -34,9 +34,11 @@ explicit approval.
 | App shell, theme, navigation, localisation (en/hi/mr) | 🚧 In progress | Phase 2 |
 | Train and station search, full timetable | ✅ Built | Reads the offline pack; needs a pack on the device |
 | Offline mode | ✅ Built for timetables | Search and timetables work in airplane mode once the pack is downloaded |
+| Saved language and theme | ✅ Built | Written to the device and restored before the first frame |
 | Live running status | ✅ Built | RailRadar free plan; screen shows current and next station, delay, progress and provenance |
 | PNR status | ✅ Built | Same free plan; per-passenger status, chart status, PNR never stored |
 | Seat availability, fare | 📋 Planned | Same plan; schema not wired yet |
+| Station search | ✅ Built | Searches the offline pack by code or name |
 | Station arrival/departure boards | ⛔ Blocked on schema | Endpoint exists, public response schema not published, so it is not guessed |
 | Coach position | 📋 Planned | RailRadar returns it inside the live response |
 | Notifications and journey reminders | 📋 Planned | Phase 6 |

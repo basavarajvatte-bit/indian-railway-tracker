@@ -76,7 +76,8 @@ class RailPack {
       }
       if (!values.containsKey('snapshot_date')) {
         throw const PackException(
-            'Pack has no snapshot date in its meta table');
+          'Pack has no snapshot date in its meta table',
+        );
       }
       return RailPack._(
         db,
