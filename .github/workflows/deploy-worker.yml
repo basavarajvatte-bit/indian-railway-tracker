@@ -30,46 +30,58 @@ jobs:
         with:
           node-version: "20"
 
+      # Fail with an instruction rather than a stack trace from inside wrangler.
+      - name: Check credentials
+        run: |
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is missing. Add it in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          if [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "::error::CLOUDFLARE_ACCOUNT_ID is missing. Add it in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          echo "Credentials present."
+
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
       - name: Typecheck before deploying
         run: npx tsc --noEmit
 
-      # The KV namespace holds the response cache and the quota counters. If the
-      # owner has not supplied an id, reuse an existing "CACHE" namespace or
-      # create one, then write the id into wrangler.toml for this run only.
+      # The KV namespace holds the response cache and the quota counters.
+      # Resolved through the Cloudflare REST API, because wrangler's CLI output
+      # carries log lines that break naive JSON parsing.
       - name: Resolve KV namespace
         id: kv
         env:
           KV_ID: ${{ secrets.KV_NAMESPACE_ID }}
         run: |
           set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/storage/kv/namespaces"
           id="${KV_ID:-}"
+
           if [ -z "$id" ]; then
-            id="$(npx wrangler kv namespace list | python3 -c "
-          import json, sys
-          data = json.load(sys.stdin)
-          ids = [n['id'] for n in data if str(n.get('title', '')).endswith('CACHE')]
-          print(ids[0] if ids else '')
-          ")"
+            id="$(curl -sS -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" "${api}?per_page=100" \
+              | jq -r '[.result[]? | select(.title | endswith("CACHE"))][0].id // ""')"
           fi
+
           if [ -z "$id" ]; then
-            echo "No CACHE namespace found, creating one"
-            npx wrangler kv namespace create CACHE || true
-            id="$(npx wrangler kv namespace list | python3 -c "
-          import json, sys
-          data = json.load(sys.stdin)
-          ids = [n['id'] for n in data if str(n.get('title', '')).endswith('CACHE')]
-          print(ids[0] if ids else '')
-          ")"
+            echo "No CACHE namespace yet, creating railpath-api-CACHE"
+            id="$(curl -sS -X POST \
+              -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+              -H "content-type: application/json" \
+              --data '{"title":"railpath-api-CACHE"}' \
+              "${api}" | jq -r '.result.id // ""')"
           fi
-          if [ -z "$id" ]; then
-            echo "::error::Could not find or create a KV namespace. Create one named railpath-api-CACHE and add its id as the KV_NAMESPACE_ID secret."
+
+          if [ -z "$id" ] || [ "$id" = "null" ]; then
+            echo "::error::Could not resolve a KV namespace. Check that the API token allows Workers KV Storage edit."
             exit 1
           fi
+
           sed -i "s/REPLACE_WITH_KV_NAMESPACE_ID/${id}/" wrangler.toml
-          echo "Using KV namespace ${id}"
+          echo "KV namespace: ${id}"
           echo "id=${id}" >> "$GITHUB_OUTPUT"
 
       - name: Deploy
@@ -93,5 +105,10 @@ jobs:
 
       - name: Show the deployed URL
         run: |
-          grep -oE 'https://[a-zA-Z0-9._-]+\.workers\.dev' deploy.log | head -1 || true
-          echo "Open that URL with /v1/health to confirm it is live."
+          url="$(grep -ohE 'https://[a-zA-Z0-9._-]+\.workers\.dev' deploy.log | head -1 || true)"
+          if [ -n "$url" ]; then
+            echo "### Worker URL: ${url}" >> "$GITHUB_STEP_SUMMARY"
+            echo "Open ${url}/v1/health to confirm it is live."
+          else
+            echo "Deployed, but the URL was not found in the log. Check the Cloudflare dashboard."
+          fi
