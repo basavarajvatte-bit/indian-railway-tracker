@@ -1,0 +1,13 @@
+Train No.,Train Name,SL No.,Station Code,Station Name,Arrival Time,Departure Time,Distance,Halt
+12951,Mumbai Rajdhani Express,1,MMCT,Mumbai Central,,17:00,0,
+12951,Mumbai Rajdhani Express,2,BVI,Borivali,17:24,17:26,29,2
+12951,Mumbai Rajdhani Express,3,ST,Surat,19:58,20:03,263,5
+12951,Mumbai Rajdhani Express,4,RTM,Ratlam,23:47,23:52,653,5
+12951,Mumbai Rajdhani Express,5,NDLS,New Delhi,08:32,,1384,
+12009,Shatabdi Express,1,MMCT,Mumbai Central,,06:25,0,
+12009,Shatabdi Express,2,ST,Surat,09:13,09:16,263,3
+12009,Shatabdi Express,3,BRC,Vadodara Jn,10:28,10:33,392,5
+12009,Shatabdi Express,4,ADI,Ahmedabad Jn,12:55,,493,
+22221,Vande Bharat Express,1,CSMT,Mumbai CSMT,,05:50,0,
+22221,Vande Bharat Express,2,PUNE,Pune Jn,09:25,09:30,192,5
+22221,Vande Bharat Express,3,NJP,New Jalpaiguri,21:20,,2034,

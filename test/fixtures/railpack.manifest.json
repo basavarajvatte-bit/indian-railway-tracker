@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "snapshotDate": "2017-11-01",
+  "generatedAt": "2026-12-18T20:58:08.051998Z",
+  "file": "railpack.sqlite",
+  "bytes": 49152,
+  "sha256": "2ee679f4085f09244318901073ea1d361c5be8b4bd76e927a6ea16d55aba8297",
+  "counts": {
+    "trains": 3,
+    "stops": 12,
+    "stations": 10
+  },
+  "licence": "OGD License India (data.gov.in, Ministry of Railways)",
+  "attribution": "Timetable and station data: data.gov.in, Ministry of Railways.",
+  "sourceUrl": "https://www.data.gov.in/catalog/indian-railways-train-time-table",
+  "warnings": []
+}

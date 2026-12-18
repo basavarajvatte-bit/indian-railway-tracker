@@ -37,6 +37,7 @@ google-services.json
 
 # Data artifacts (rebuilt by the pipeline, published as release assets)
 *.sqlite
+!test/fixtures/*.sqlite
 *.sqlite-journal
 *.sqlite-wal
 *.db

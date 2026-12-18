@@ -32,14 +32,14 @@ explicit approval.
 |---|---|---|
 | Project structure, CI, docs | ✅ Done | Phase 1 |
 | App shell, theme, navigation, localisation (en/hi/mr) | 🚧 In progress | Phase 2 |
-| Train and station search, full timetable, offline save | 📋 Planned | Phase 3, needs the reference pack build |
+| Train and station search, full timetable | ✅ Built | Reads the offline pack; needs a pack on the device |
+| Offline mode | ✅ Built for timetables | Search and timetables work in airplane mode once the pack is downloaded |
 | Live running status | ✅ Built | RailRadar free plan; screen shows current and next station, delay, progress and provenance |
 | PNR status | ✅ Built | Same free plan; per-passenger status, chart status, PNR never stored |
 | Seat availability, fare | 📋 Planned | Same plan; schema not wired yet |
 | Station arrival/departure boards | ⛔ Blocked on schema | Endpoint exists, public response schema not published, so it is not guessed |
 | Coach position | 📋 Planned | RailRadar returns it inside the live response |
 | Notifications and journey reminders | 📋 Planned | Phase 6 |
-| Offline mode | 📋 Planned | Phase 7 |
 
 The data situation, with sources and prices, is in [`docs/API_SOURCES.md`](docs/API_SOURCES.md)
 and [`docs/RESEARCH.md`](docs/RESEARCH.md). Short version: Indian Railways data is

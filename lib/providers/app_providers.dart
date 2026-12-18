@@ -5,6 +5,7 @@ import '../core/config/app_config.dart';
 import '../repositories/journey_repository.dart';
 import '../repositories/train_repository.dart';
 import '../services/api_client.dart';
+import '../services/pack_manager.dart';
 import '../services/rail_data_provider.dart';
 import '../services/remote_provider.dart';
 import '../services/sample_provider.dart';
@@ -18,6 +19,14 @@ final Provider<ApiClient> apiClientProvider = Provider<ApiClient>((Ref ref) {
   return client;
 });
 
+/// Owns the offline timetable file.
+final Provider<PackManager> packManagerProvider =
+    Provider<PackManager>((Ref ref) {
+  final PackManager manager = PackManager();
+  ref.onDispose(manager.close);
+  return manager;
+});
+
 /// The railway data source in use.
 ///
 /// Order of preference:
@@ -27,30 +36,29 @@ final Provider<ApiClient> apiClientProvider = Provider<ApiClient>((Ref ref) {
 ///   3. nothing configured, which is the honest default
 final Provider<RailDataProvider> railDataProviderProvider =
     Provider<RailDataProvider>((Ref ref) {
-      if (AppConfig.hasBackend) {
-        return RemoteRailDataProvider(ref.watch(apiClientProvider));
-      }
-      if (AppConfig.usingSampleData) {
-        return SampleRailDataProvider();
-      }
-      return const UnavailableRailDataProvider();
-    });
+  if (AppConfig.hasBackend) {
+    return RemoteRailDataProvider(ref.watch(apiClientProvider));
+  }
+  if (AppConfig.usingSampleData) {
+    return SampleRailDataProvider();
+  }
+  return const UnavailableRailDataProvider();
+});
 
+/// Search and timetables: offline, from the pack on the device.
 final Provider<TrainRepository> trainRepositoryProvider =
     Provider<TrainRepository>((Ref ref) {
-      return TrainRepository(ref.watch(railDataProviderProvider));
-    });
+  return TrainRepository(ref.watch(packManagerProvider));
+});
 
 final Provider<JourneyRepository> journeyRepositoryProvider =
     Provider<JourneyRepository>((Ref ref) {
-      return JourneyRepository(ref.watch(railDataProviderProvider));
-    });
+  return JourneyRepository(ref.watch(railDataProviderProvider));
+});
 
 /// Null means "follow the device language".
-final StateProvider<Locale?> localeProvider = StateProvider<Locale?>(
-  (Ref ref) => null,
-);
+final StateProvider<Locale?> localeProvider =
+    StateProvider<Locale?>((Ref ref) => null);
 
-final StateProvider<ThemeMode> themeModeProvider = StateProvider<ThemeMode>(
-  (Ref ref) => ThemeMode.system,
-);
+final StateProvider<ThemeMode> themeModeProvider =
+    StateProvider<ThemeMode>((Ref ref) => ThemeMode.system);

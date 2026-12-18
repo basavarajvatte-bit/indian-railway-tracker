@@ -5,7 +5,7 @@
 class AppConfig {
   const AppConfig._();
 
-  static const String appVersion = '0.1.3+4';
+  static const String appVersion = '0.2.0+5';
 
   /// Base URL of our own backend. Empty means "no backend configured", and the
   /// app must then behave exactly as if every remote capability were absent.
@@ -15,6 +15,10 @@ class AppConfig {
 
   /// True while the app is showing sample data instead of a real source.
   static const bool usingSampleData = bool.fromEnvironment('USE_SAMPLE_DATA');
+
+  /// Where the offline timetable pack is downloaded from. Empty means the app
+  /// has no pack source and will say so instead of pretending to search.
+  static const String railPackUrl = String.fromEnvironment('RAILPACK_URL');
 
   /// Age after which cached reference data is shown as stale.
   static const Duration referenceDataMaxAge = Duration(days: 180);

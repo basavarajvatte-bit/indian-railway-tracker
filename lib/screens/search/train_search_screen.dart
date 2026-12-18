@@ -20,6 +20,9 @@ class TrainSearchScreen extends ConsumerStatefulWidget {
 class _TrainSearchScreenState extends ConsumerState<TrainSearchScreen> {
   final TextEditingController _controller = TextEditingController();
   Future<List<Train>>? _results;
+  bool _downloading = false;
+  int _received = 0;
+  int? _total;
 
   @override
   void dispose() {
@@ -33,14 +36,48 @@ class _TrainSearchScreenState extends ConsumerState<TrainSearchScreen> {
       setState(() => _results = null);
       return;
     }
-    final repository = ref.read(trainRepositoryProvider);
-    setState(() => _results = repository.search(trimmed));
+    setState(
+        () => _results = ref.read(trainRepositoryProvider).search(trimmed));
+  }
+
+  Future<void> _download() async {
+    setState(() {
+      _downloading = true;
+      _received = 0;
+      _total = null;
+    });
+    try {
+      await ref.read(trainRepositoryProvider).downloadPack(
+        onProgress: (int received, int? total) {
+          if (mounted) {
+            setState(() {
+              _received = received;
+              _total = total;
+            });
+          }
+        },
+      );
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _downloading = false;
+        _results = null;
+      });
+      _search(_controller.text);
+    } on AppFailure catch (failure) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _downloading = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(failure.message)));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final AppStrings s = AppStrings.of(context);
-    final bool canSearch = ref.watch(trainRepositoryProvider).canSearch;
 
     return Scaffold(
       appBar: AppBar(title: Text(s.searchTrain)),
@@ -58,16 +95,13 @@ class _TrainSearchScreenState extends ConsumerState<TrainSearchScreen> {
               ),
             ),
           ),
-          Expanded(child: _body(s, canSearch)),
+          Expanded(child: _body(s)),
         ],
       ),
     );
   }
 
-  Widget _body(AppStrings s, bool canSearch) {
-    if (!canSearch) {
-      return const UnavailableView();
-    }
+  Widget _body(AppStrings s) {
     if (_results == null) {
       return EmptyView(message: s.emptySearchHint, icon: Icons.train_outlined);
     }
@@ -79,11 +113,17 @@ class _TrainSearchScreenState extends ConsumerState<TrainSearchScreen> {
         }
         if (snapshot.hasError) {
           final Object error = snapshot.error!;
-          final String message = error is AppFailure
-              ? error.message
-              : s.errorGeneric;
+          if (error is DataUnavailableFailure) {
+            return _PackCard(
+              message: s.packNotDownloaded,
+              downloading: _downloading,
+              received: _received,
+              total: _total,
+              onDownload: _download,
+            );
+          }
           return ErrorView(
-            message: message,
+            message: error is AppFailure ? error.message : s.errorGeneric,
             onRetry: () => _search(_controller.text),
           );
         }
@@ -106,25 +146,13 @@ class _TrainSearchScreenState extends ConsumerState<TrainSearchScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: Text(
-                              '${train.number} · ${train.name}',
-                              style: Theme.of(context).textTheme.bodyLarge,
-                            ),
-                          ),
-                          Text(
-                            train.category,
-                            style: Theme.of(context).textTheme.labelSmall,
-                          ),
-                        ],
+                      Text(
+                        '${train.number} · ${train.name}',
+                        style: Theme.of(context).textTheme.bodyLarge,
                       ),
                       const SizedBox(height: 6),
-                      Text(
-                        '${train.fromCode} ${train.departure} → '
-                        '${train.toCode} ${train.arrival}',
-                      ),
+                      Text('${train.fromCode} ${train.departure}  →  '
+                          '${train.toCode} ${train.arrival}'),
                       const SizedBox(height: 10),
                       ProvenanceBadge(meta: train.meta),
                     ],
@@ -135,6 +163,56 @@ class _TrainSearchScreenState extends ConsumerState<TrainSearchScreen> {
           },
         );
       },
+    );
+  }
+}
+
+class _PackCard extends StatelessWidget {
+  const _PackCard({
+    required this.message,
+    required this.downloading,
+    required this.received,
+    required this.total,
+    required this.onDownload,
+  });
+
+  final String message;
+  final bool downloading;
+  final int received;
+  final int? total;
+  final Future<void> Function() onDownload;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppStrings s = AppStrings.of(context);
+    final ThemeData theme = Theme.of(context);
+    final double? progress =
+        total != null && total! > 0 ? received / total! : null;
+
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          Icon(Icons.download_outlined,
+              size: 40, color: theme.colorScheme.primary),
+          const SizedBox(height: 12),
+          Text(message, textAlign: TextAlign.center),
+          const SizedBox(height: 16),
+          if (downloading) ...<Widget>[
+            LinearProgressIndicator(value: progress),
+            const SizedBox(height: 8),
+            Text(
+              '${s.downloadingTimetable}  ${(received / 1024 / 1024).toStringAsFixed(1)} MB',
+              style: theme.textTheme.labelSmall,
+            ),
+          ] else
+            FilledButton(
+              onPressed: () => onDownload(),
+              child: Text(s.downloadTimetable),
+            ),
+        ],
+      ),
     );
   }
 }

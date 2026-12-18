@@ -20,7 +20,7 @@ enum RailCapability {
 /// explanation plus a link to the official channel — never into a guess.
 class CapabilityNotSupported extends AppFailure {
   CapabilityNotSupported(this.capability)
-    : super('No authorised source is configured for ${capability.name}');
+      : super('No authorised source is configured for ${capability.name}');
 
   final RailCapability capability;
 }

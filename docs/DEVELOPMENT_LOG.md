@@ -1,3 +1,32 @@
+## 2026-12-19 (latest) — Phase 3: offline timetable and search
+
+**Phase:** 3
+
+**Completed**
+
+- `RailPack` — read-only access to the offline SQLite pack: train search by number or name, the full stop list in order, and station search. Provenance comes from the pack's own meta table, so every result carries the snapshot date as its source and is marked `SCHEDULED`, never `LIVE`.
+- `PackManager` — owns the file on the device: where it lives, whether it is usable, and a download that writes to a temporary file, refuses anything that is not really SQLite, and only then swaps it in. A half-written download can never replace a working pack.
+- Search screen wired to the pack, with a one-tap "Download timetable" card when the phone has none, and a progress line while it downloads.
+- Timetable screen: every stop in order, arrival and departure left blank where the source leaves them blank, distance and halt, with the snapshot date at the top.
+- Fixture pack built by our own pipeline from a small CSV, committed under `test/fixtures/`, so the database code is tested against a real SQLite file rather than a mock.
+- 11 new tests (44 total).
+
+**Checks run**
+
+- `flutter analyze` — 0 issues.
+- `flutter test` — 44 of 44 pass, including: search by number and by name, empty query returns nothing, unknown train returns an empty list rather than throwing, the origin has no arrival time and the terminus no departure, station search by code and by name, and a non-SQLite file rejected with a clear message.
+- `scripts/build_railpack.py` built the fixture pack (3 trains, 12 stops, 10 stations).
+
+**Not done**
+
+- No real pack is published yet: the data.gov.in download link sits behind their JavaScript app and could not be fetched from here. The pipeline, the workflow and the app-side download are ready; it needs the resource URL set as the `RAILPACK_TIMETABLE_URL` repository variable, then the data-refresh workflow produces the asset.
+
+**Next**
+
+- Publish a real pack, then Phase 6 notifications.
+
+---
+
 ## 2026-12-19 (later still) — live status and PNR screens wired to the backend
 
 **Phase:** 4 and 5, app side
