@@ -99,6 +99,12 @@ class AppStrings {
   String get pnrInvalid => _get('pnrInvalid');
   String get checkStatus => _get('checkStatus');
 
+  // Diagnostics
+  String get connectionCheck => _get('connectionCheck');
+  String get connectionCheckHint => _get('connectionCheckHint');
+  String get runCheck => _get('runCheck');
+  String get checking => _get('checking');
+
   // Legal
   String get disclaimer => _get('disclaimer');
   String get attribution => _get('attribution');
@@ -166,6 +172,11 @@ const Map<String, String> _en = <String, String>{
   'pnrLabel': '10-digit PNR number',
   'pnrInvalid': 'A PNR number is 10 digits',
   'checkStatus': 'Check status',
+  'connectionCheck': 'Connection check',
+  'connectionCheckHint':
+      'Shows whether this phone can find the server, and what the built-in DNS fallback finds.',
+  'runCheck': 'Run check',
+  'checking': 'Checking',
   'disclaimer':
       'Not affiliated with Indian Railways, CRIS, NTES or IRCTC. Always confirm critical travel information with the official channels.',
   'attribution':
@@ -234,6 +245,11 @@ const Map<String, String> _hi = <String, String>{
   'pnrLabel': '10 अंकों का पीएनआर नंबर',
   'pnrInvalid': 'पीएनआर नंबर 10 अंकों का होता है',
   'checkStatus': 'स्थिति देखें',
+  'connectionCheck': 'कनेक्शन जांच',
+  'connectionCheckHint':
+      'दिखाता है कि यह फोन सर्वर तक पहुंच पा रहा है या नहीं, और ऐप का अपना DNS फ़ॉलबैक क्या पाता है।',
+  'runCheck': 'जांच चलाएं',
+  'checking': 'जांच हो रही है',
   'disclaimer':
       'भारतीय रेल, सीआरआईएस, एनटीईएस या आईआरसीटीसी से संबद्ध नहीं। यात्रा की महत्वपूर्ण जानकारी आधिकारिक माध्यमों से जरूर जांचें।',
   'attribution':
@@ -302,6 +318,11 @@ const Map<String, String> _mr = <String, String>{
   'pnrLabel': '10 अंकी पीएनआर क्रमांक',
   'pnrInvalid': 'पीएनआर क्रमांक 10 अंकांचा असतो',
   'checkStatus': 'स्थिती पहा',
+  'connectionCheck': 'कनेक्शन तपासणी',
+  'connectionCheckHint':
+      'हा फोन सर्व्हरपर्यंत पोहोचतो का, आणि अ‍ॅपचा स्वतःचा DNS फॉलबॅक काय सापडतो हे दाखवते.',
+  'runCheck': 'तपासणी चालवा',
+  'checking': 'तपासत आहे',
   'disclaimer':
       'भारतीय रेल्वे, सीआरआयएस, एनटीईएस किंवा आयआरसीटीसीशी संलग्न नाही. प्रवासाची महत्त्वाची माहिती अधिकृत माध्यमांकडून तपासा.',
   'attribution':

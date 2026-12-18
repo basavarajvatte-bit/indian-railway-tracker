@@ -1,11 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/app_config.dart';
 import '../../localization/app_strings.dart';
+import '../../providers/app_providers.dart';
 import '../../widgets/section_card.dart';
 
-class AboutScreen extends StatelessWidget {
+class AboutScreen extends ConsumerStatefulWidget {
   const AboutScreen({super.key});
+
+  @override
+  ConsumerState<AboutScreen> createState() => _AboutScreenState();
+}
+
+class _AboutScreenState extends ConsumerState<AboutScreen> {
+  bool _running = false;
+  String? _report;
+
+  Future<void> _runCheck() async {
+    setState(() {
+      _running = true;
+      _report = null;
+    });
+    final String report = await ref.read(apiClientProvider).diagnose();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _report = report;
+      _running = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,19 +47,36 @@ class AboutScreen extends StatelessWidget {
           Text('v${AppConfig.appVersion}', style: theme.textTheme.bodySmall),
           const SizedBox(height: 20),
           SectionCard(
-            title: s.disclaimer,
-            child: const SizedBox.shrink(),
+            title: s.connectionCheck,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(s.connectionCheckHint, style: theme.textTheme.bodySmall),
+                const SizedBox(height: 10),
+                FilledButton.tonal(
+                  onPressed: _running ? null : _runCheck,
+                  child: Text(_running ? s.checking : s.runCheck),
+                ),
+                if (_report != null) ...<Widget>[
+                  const SizedBox(height: 12),
+                  SelectableText(
+                    _report!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontFamily: 'monospace',
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
           const SizedBox(height: 12),
-          SectionCard(
-            title: s.attribution,
-            child: const SizedBox.shrink(),
-          ),
+          SectionCard(title: s.disclaimer, child: const SizedBox.shrink()),
+          const SizedBox(height: 12),
+          SectionCard(title: s.attribution, child: const SizedBox.shrink()),
           const SizedBox(height: 24),
           Text(
-            'This app is built to show the source and timestamp of every railway '
-            'value it displays. If a value has no authorised source, it is not '
-            'shown.',
+            'Every railway value in this app carries its source and timestamp. '
+            'If a value has no authorised source, it is not shown.',
             style: theme.textTheme.bodySmall
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
