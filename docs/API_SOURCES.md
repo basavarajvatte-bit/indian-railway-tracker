@@ -4,6 +4,12 @@ Last reviewed: **19 December 2026**. Every row was checked against the provider'
 
 Status legend: `AVAILABLE` (usable today) · `APPLY` (needs approval/registration) · `PAID` (costs money) · `BLOCKED` (terms forbid it) · `PLANNED` (built but not wired)
 
+**Chosen for this project (personal use, free tier only): S6 RailRadar free plan.**
+500 requests/month, every endpoint included, no card. The Worker enforces 450/month
+and 15/day so the quota is never spent by accident. S5 RailCore free is the
+fallback if RailRadar's free tier changes: it still covers live status and
+schedules, but not PNR or seat availability.
+
 ---
 
 ## 1. Master table
@@ -14,8 +20,8 @@ Status legend: `AVAILABLE` (usable today) · `APPLY` (needs approval/registratio
 | S2 | **NTES public site** | Live status, station boards, PNR | Web only, no documented public API | Personal use only; no systematic database building; no commercial use; written permission needed for any redistribution | Undocumented | Free | `BLOCKED` |
 | S3 | **NTES vendor API** (LiveStation 951, IPIS) | Station arrival/departure boards | `custID`/`custPass` issued privately by CRIS to station vendors | Specification marked confidential and restricted | Designed for 3-minute polling by station display software | Not offered to app developers | `BLOCKED` |
 | S4 | **IRCTC** | PNR, availability, booking | No public self-serve API for independent developers | Booking automation explicitly prohibited | — | — | `BLOCKED` |
-| S5 | **RailCore** | 31 endpoints: stations, trains, schedules, routes, coach position, live status, trains between stations, PNR, seat availability, fares | Self-serve API key | Independent, not affiliated with IRCTC/Indian Railways; read-only | Free: 500/month, 60/min, 100/day. Starter: 40,000/month, 120/min | Free tier; ₹699/month Starter | `PAID` |
-| S6 | **RailRadar** | Live status, schedules, PNR, availability, fare, station boards, coach position | Self-serve API key | Independent, not affiliated; live positions are crowd-sourced GPS from its own users; reservation data aggregated and marked non-authoritative | Free: 500/month | Free tier; ₹999 + 18% GST/month Developer (30,000 req) | `PAID` |
+| S5 | **RailCore** | 31 endpoints: stations, trains, schedules, routes, coach position, live status, trains between stations, PNR, seat availability, fares | Self-serve API key | Independent, not affiliated with IRCTC/Indian Railways; read-only | Free: 500/month, 60/min, 100/day. Starter: 40,000/month, 120/min | Free tier; ₹699/month Starter | `PLANNED` (fallback) |
+| S6 | **RailRadar** | 28 endpoints: live status, schedules, trains between stations, delay report, route geometry, coach layout, PNR, availability, fare, station boards, lookup | Self-serve API key, `Authorization: Bearer` | Independent, not affiliated; live positions are anonymised GPS from its own users; reservation data aggregated from third parties and marked not authoritative | Free: 500/month, every endpoint included | Free tier; ₹999 + 18% GST/month Developer (30,000 req) | **`AVAILABLE` — chosen** |
 | S7 | **data.gov.in — Indian Railways Train Time Table** | Train-wise arrival/departure at each station, route, distance, source, destination | Direct download; catalogue also advertises APIs | NDSAP; OGD License India (≈ CC BY 4.0), attribution required | None for file download | Free | `AVAILABLE` |
 | S8 | **DataMeet station catalogue** | ~8,990 station codes with coordinates | Download from the repository | Open; verify per file | None | Free | `AVAILABLE` |
 | S9 | **OpenStreetMap** | Railway line geometry, station nodes, base map | Tiles + data download | Data: ODbL (attribution + share-alike on derived databases). Tiles: usage policy, no heavy use of the community server | Community tile server: for light/dev use only | Free | `AVAILABLE` |
@@ -57,7 +63,27 @@ Both are honest, well-documented, self-serve APIs and both are usable **today** 
 - Free plans exclude exactly the features users care most about (RailCore removed PNR and availability from Free on 14 Dec 2026).
 - Paid plans start at ₹699–999/month and cap at 30,000–40,000 requests — roughly 1,000 requests/day, which is a pilot, not a product.
 
-**Plan:** implement one adapter (RailCore, because it exposes a stable documented schema and an explicit capability list) behind the provider interface. Use it in a debug build with the owner's own key to prove the live module works end to end. Do not ship a key in a release APK; the Worker holds it.
+**Decision:** RailRadar free, because it is the only free tier that still includes
+PNR and availability. The adapter is implemented in `backend/worker/src/providers.ts`
+using only field names published in its response schemas:
+
+- `GET /v1/trains/{number}/live` → `data.currentLocation.stationCode`, `data.nextHalt.stationCode`, `data.delayMinutes`, `data.isLive`, `data.lastUpdatedAt`, `data.train.distance`, `data.currentLocation.distanceFromOriginKm`
+- `GET /v1/pnr/{pnr}` → `data.pnrNumber`, `data.train.number`, `data.charting.isPrepared`, `data.passengers[].bookingStatus` / `currentStatus` / `coach` / `berthNumber` / `berthCode`
+
+Two rules taken straight from their documentation:
+
+1. `isLive: false` means the answer came from a timetable. The Worker labels that
+   response `SCHEDULED`, not `LIVE`.
+2. Live positions are GPS shared by RailRadar's own users, so the source string
+   always says RailRadar. It is never described as Indian Railways data.
+
+The station board (`GET /v1/stations/{code}/live`) is **not** implemented: its
+response schema is not on the public page, and guessing field names would produce
+a silently empty board. It returns a clear `adapter_not_implemented` error until the
+schema is confirmed.
+
+The key lives only in the Worker (`wrangler secret put PROVIDER_KEY`). It is never
+in the app, never in this repository.
 
 ### S7 / S8 — the free reference dataset
 

@@ -7,6 +7,27 @@
 
 ---
 
+## 0. Scope decision (19 December 2026)
+
+The owner clarified the project is **for personal use only: one user, no public
+release, no commercial use, very few requests.**
+
+That changes the cost answer completely, and this is the decision the rest of the
+document is read against:
+
+| Question | Answer now |
+|---|---|
+| Do we need a paid plan? | **No.** A provider's free tier is enough: 500 requests a month is about 16 lookups a day for one person |
+| Which provider? | **RailRadar free plan** — it includes every endpoint on the free tier, PNR included, which RailCore's free plan no longer does |
+| What does the app cost? | **₹0.** No paid API, no paid hosting, no paid database |
+| Does personal use make NTES scraping acceptable? | **No.** The NTES terms forbid systematic downloading and building a database from the site regardless of who is doing it. A licensed provider is still the only clean route |
+| What still needs care? | Spending 500 requests in one evening. The Worker therefore has a monthly ceiling of 450 and a daily ceiling of 15 |
+
+Caching does most of the work: a live status response is cached for 120 seconds,
+so refreshing the same screen five times in two minutes costs one request.
+
+---
+
 ## 1. The one question this document answers
 
 > Which of the app's features can actually be built, legally and for free, today?
@@ -145,9 +166,13 @@ The app that can be built today, for free, and sold honestly:
 - Dark/light mode, Material 3
 - Journey reminders and local notifications
 
-**Possible, but needs a decision and probably money:**
-- Live running status, station boards, coach position — needs Pravah approval or a paid provider
-- PNR status, seat availability — needs Pravah approval or a paid provider
+**Possible on a free tier, for one user:**
+- Live running status and PNR status through RailRadar's free plan (500 requests/month, every endpoint included)
+- Station boards and seat availability once their response schemas are wired — same free plan, same quota
+- Coach position, which RailRadar returns inside its live response as a coach string
+
+The free tier is the whole reason the answer changed: 500 requests a month is
+nothing for a public app and plenty for one person who checks a train twice a day.
 
 **Never, under this project's rules:**
 - Fabricated live positions or estimated GPS

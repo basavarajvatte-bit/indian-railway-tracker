@@ -6,13 +6,20 @@ Scoring: likelihood × impact, each 1–5. Anything scoring ≥ 12 needs an owne
 
 ## A. Data and legal
 
-### R-01 — No authorised live-train data at any free tier
-**Likelihood 5 · Impact 5 · Score 25 · Owner: data integration**
+### R-01 — No authorised live-train data at any free *public-app* tier
+**Likelihood 2 · Impact 2 · Score 4 (was 25) · Owner: data integration**
 
-There is no free, authorised, production-scale source for live running status, PNR, availability, boards or coach position. Confirmed across CRIS, NTES, IRCTC, RailCore, RailRadar and the RapidAPI resellers.
+Downgraded on 19 December 2026: the app is for personal use, so a provider's free
+tier (500 requests/month) is sufficient. RailRadar's free plan includes live status
+and PNR, which removes the blocker that shaped the original design.
 
-*Mitigation:* every data feature sits behind a capability flag; unavailable features render an honest state with an official link. Pravah application submitted early. The app is designed to be genuinely useful without live data (search, timetable, offline, reminders).
-*Residual risk:* users who expect "Where Is My Train" behaviour will be disappointed. The store listing and README must say this plainly.
+*Mitigation:* the Worker caps usage at 450/month and 15/day so the quota cannot be
+spent by accident, and caches live responses for 120 seconds.
+*What has not changed:* free tiers can change without notice (RailCore removed PNR
+from its free plan in December 2026), so the provider stays swappable behind the
+adapter interface.
+*Still true:* if this ever becomes a public app, 500 requests/month is 16 lookups a
+day for everyone, and R-01 returns at full severity.
 
 ### R-02 — Pravah application refused or slow
 **Likelihood 4 · Impact 4 · Score 16 · Owner: owner (business decision)**

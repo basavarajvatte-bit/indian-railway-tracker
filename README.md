@@ -2,11 +2,29 @@
 
 An independent Android app for Indian Railways: train and station search, full timetables, offline schedules, and journey reminders. Built with Flutter, designed to run on free and open infrastructure, and built to say exactly where every piece of information came from.
 
-> **Status: early.** This repository is at the end of Phase 1 (project setup). There is no released APK yet. The timetable reference data is a published government snapshot from 2015/2017, and there is **no live-train, PNR or seat-availability data source configured**. Those screens show an honest "not available" state. Please read [What works today](#what-works-today) before expecting app-store behaviour.
+> **Status: early.** This repository is at the end of Phase 1 (project setup). There is no released APK yet.
+>
+> **Scope: personal use.** One user, no public release, zero budget. That is why a
+> free API tier is enough: 500 requests a month is about 16 lookups a day, and the
+> backend is capped at 450 a month and 15 a day so the quota cannot be spent by
+> accident. Cost of the whole stack: **₹0**.
 
 Not affiliated with Indian Railways, CRIS, NTES or IRCTC.
 
 ---
+
+## Cost
+
+| Item | Plan | Cost |
+|---|---|---|
+| Railway data | RailRadar free, 500 requests/month | ₹0 |
+| Backend | Cloudflare Workers free, 100,000 requests/day | ₹0 |
+| Timetable and stations | data.gov.in, OGD licence | ₹0 |
+| Maps | OpenStreetMap | ₹0 |
+| Build and releases | GitHub Actions and Releases | ₹0 |
+
+Nothing here needs a card. No subscription will be bought without the owner's
+explicit approval.
 
 ## What works today
 
@@ -15,15 +33,23 @@ Not affiliated with Indian Railways, CRIS, NTES or IRCTC.
 | Project structure, CI, docs | ✅ Done | Phase 1 |
 | App shell, theme, navigation, localisation (en/hi/mr) | 🚧 In progress | Phase 2 |
 | Train and station search, full timetable, offline save | 📋 Planned | Phase 3, needs the reference pack build |
-| Live running status | ⛔ Blocked on data | No free authorised source. Code ships with an unavailable state |
-| PNR status | ⛔ Blocked on data | No public self-serve API. Offers an official deep link |
-| Seat availability, fare | ⛔ Blocked on data | Same |
-| Station arrival/departure boards | ⛔ Blocked on data | Same |
-| Coach position | ⛔ Blocked on data | Same |
+| Live running status | 🟡 Backend ready, screen pending | RailRadar free plan; Worker adapter written against its published schema |
+| PNR status | 🟡 Backend ready, screen pending | Same free plan, PNR included |
+| Seat availability, fare | 📋 Planned | Same plan; schema not wired yet |
+| Station arrival/departure boards | ⛔ Blocked on schema | Endpoint exists, public response schema not published, so it is not guessed |
+| Coach position | 📋 Planned | RailRadar returns it inside the live response |
 | Notifications and journey reminders | 📋 Planned | Phase 6 |
 | Offline mode | 📋 Planned | Phase 7 |
 
-The reason for the blocked rows is documented, with sources and prices, in [`docs/API_SOURCES.md`](docs/API_SOURCES.md) and [`docs/RESEARCH.md`](docs/RESEARCH.md). Short version: Indian Railways data is owned by the Ministry of Railways and operated by CRIS; reuse beyond personal viewing needs permission; the official developer channel (Pravah) requires approval; commercial aggregators start at about ₹699–999/month for 30,000–40,000 requests, and their free tiers are 500 requests a month — enough for development, not for users.
+The data situation, with sources and prices, is in [`docs/API_SOURCES.md`](docs/API_SOURCES.md)
+and [`docs/RESEARCH.md`](docs/RESEARCH.md). Short version: Indian Railways data is
+owned by the Ministry of Railways and operated by CRIS; scraping NTES is forbidden
+by its terms whoever is doing it; the official channel (Pravah) needs approval; and
+independent providers offer a free tier of 500 requests a month. For one person
+that free tier is enough, so this project uses it and pays nothing.
+
+The provider key never enters the app. It lives in the Cloudflare Worker as a
+secret, and the app talks only to the Worker.
 
 ## How the app stays honest
 

@@ -1,3 +1,52 @@
+## 2026-12-19 (later) — scope changed to personal use, free tier only
+
+**Phase:** 1, plus the parts of Phases 4 and 5 that the backend can carry
+
+**What changed and why**
+
+The owner confirmed the app is for personal use: one user, no public release, very
+few requests. That removes the constraint the whole Phase 0 report was written
+around. A provider's free tier — 500 requests a month — is sufficient for one
+person, so no paid plan is needed and the cost stays at ₹0.
+
+**Decisions taken**
+
+- **Provider: RailRadar free plan.** It is the only free tier that still includes
+  PNR; RailCore removed PNR and seat availability from its free plan in December 2026.
+- **RailCore free kept as the fallback adapter**, in case RailRadar's free plan changes.
+- **Quota guard:** 450 requests a month and 15 a day, so 500 cannot be spent in one evening.
+- **Caching:** live responses cached 120 seconds, station boards 120 seconds.
+- **Pravah is no longer required** for personal use. It stays the right move only if
+  this ever becomes a public app.
+
+**Files changed**
+
+- `backend/worker/src/providers.ts` — real RailRadar adapter for live status and PNR, using only field names from its published schemas. Station board deliberately not implemented: its schema is not published, and guessing would give a silently empty board.
+- `backend/worker/src/routes.ts` — monthly plus daily quota ceilings; a response with `isLive: false` is labelled `SCHEDULED`, never `LIVE`; the provider's own `lastUpdatedAt` becomes the timestamp.
+- `backend/worker/src/env.ts`, `wrangler.toml` — provider defaults to railradar, quota 450/month and 15/day, PNR enabled.
+- `docs/RESEARCH.md` — new section 0 recording the scope decision and what it changes.
+- `docs/API_SOURCES.md` — RailRadar marked as chosen, with the exact fields the adapter reads.
+- `docs/ROADMAP.md` — Phases 4 and 5 moved from BLOCKED-DATA to unblocked, with the remaining app-side work named.
+- `docs/RISK_REGISTER.md` — R-01 rescored from 25 to 4, with a note that it returns at full severity if the app ever goes public.
+- `README.md` — cost table, and the status table now separates "backend ready" from "screen pending".
+
+**Checks run**
+
+- `npx tsc --noEmit` on the Worker, strict mode — clean.
+- `flutter analyze` — 0 issues. `flutter test` — 18 of 18 pass.
+
+**Not run**
+
+- No live call to RailRadar: that needs the owner's own free key, which does not exist yet.
+- No Worker deployment.
+
+**Next**
+
+- Owner creates a free RailRadar key and stores it with `wrangler secret put PROVIDER_KEY`.
+- Phase 4/5 app screens: live status, PNR, route view with provenance badges.
+
+---
+
 # Development log
 
 Newest entry first. Every session records what was done, what was checked, and what is still open.

@@ -51,25 +51,36 @@ Exit criteria: searching a real train number from the pack returns the correct r
 
 ---
 
-## Phase 4 — Live train tracking · BLOCKED-DATA
+## Phase 4 — Live train tracking · UNBLOCKED (free tier, personal use)
 
 Provider interface, normaliser, Worker endpoints, provenance model, route map, caching, rate limiting, quota guard.
 
-Ships in one of two states:
-- **With a provider** (Pravah approved, or an owner-funded key for a pilot): real live status, labelled `LIVE` or `LAST_REPORTED`.
-- **Without a provider:** the module renders the unavailable state with an official link. It is still real, tested, working code — it simply has no data to show.
+The provider question is settled for personal use: a RailRadar free key covers
+this, at ₹0. Ships in one of two states:
+- **With the free key configured:** real live status, labelled `LIVE` or
+  `LAST_REPORTED`, with `SCHEDULED` when the provider answers from a timetable.
+- **Without a key:** the module renders the unavailable state with an official link.
+
+Remaining work is the app side: the live status screen, the route view and the
+provenance display.
 
 Exit criteria: recorded-fixture tests pass for both states; no code path can render a position without `DataMeta`.
 
-**Action outside the codebase:** submit the Pravah application (Phase 0, question 1).
+**Action outside the codebase:** create a free RailRadar key and store it with
+`wrangler secret put PROVIDER_KEY`. The Pravah application is no longer required for
+personal use; it remains the right move only if this ever becomes a public app.
 
 ---
 
-## Phase 5 — PNR and seat availability · BLOCKED-DATA
+## Phase 5 — PNR and seat availability · UNBLOCKED (free tier, personal use)
 
 PNR input and validation, response model, per-passenger display, chart status, privacy controls; availability inputs and fare display.
 
-Exit criteria: PNR never touches disk or logs (test); unavailable state offers the official channel; fixtures pass when a provider is configured.
+The Worker already has a working PNR adapter on the free plan. Remaining work is
+the app screen: input, per-passenger status, chart status, and the privacy controls.
+
+Exit criteria: PNR never touches disk or logs (test); unavailable state offers the
+official channel; a recorded RailRadar response parses into the PNR model.
 
 ---
 

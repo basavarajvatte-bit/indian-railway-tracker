@@ -10,23 +10,45 @@ const JSON_HEADERS: Record<string, string> = {
   'cache-control': 'no-store',
 };
 
-async function quotaExceeded(env: Env): Promise<boolean> {
-  const limit = Number(env.MONTHLY_QUOTA ?? '0');
-  if (!Number.isFinite(limit) || limit <= 0) {
-    return false;
+function monthKey(): string {
+  return `quota:${new Date().toISOString().slice(0, 7)}`;
+}
+
+function dayKey(): string {
+  return `quota:${new Date().toISOString().slice(0, 10)}`;
+}
+
+/**
+ * Two ceilings, because the provider's free plan is 500 requests a month and a
+ * single evening of refreshing must not spend all of it.
+ */
+async function quotaExceeded(env: Env): Promise<string | null> {
+  const monthly = Number(env.MONTHLY_QUOTA ?? '0');
+  if (Number.isFinite(monthly) && monthly > 0) {
+    const used = Number((await env.CACHE.get(monthKey())) ?? '0');
+    if (used >= monthly) {
+      return 'monthly';
+    }
   }
-  const key = `quota:${new Date().toISOString().slice(0, 7)}`;
-  const raw = await env.CACHE.get(key);
-  return Number(raw ?? '0') >= limit;
+  const daily = Number(env.DAILY_QUOTA ?? '0');
+  if (Number.isFinite(daily) && daily > 0) {
+    const used = Number((await env.CACHE.get(dayKey())) ?? '0');
+    if (used >= daily) {
+      return 'daily';
+    }
+  }
+  return null;
 }
 
 async function countRequest(env: Env): Promise<void> {
-  const key = `quota:${new Date().toISOString().slice(0, 7)}`;
-  const raw = await env.CACHE.get(key);
-  // KV is eventually consistent: this counter is a guard rail, not billing.
-  await env.CACHE.put(key, String(Number(raw ?? '0') + 1), {
-    expirationTtl: 60 * 60 * 24 * 40,
-  });
+  // KV is eventually consistent: these counters are a guard rail, not billing.
+  for (const [key, ttl] of [
+    [monthKey(), 60 * 60 * 24 * 40],
+    [dayKey(), 60 * 60 * 24 * 3],
+  ] as const) {
+    const used = Number((await env.CACHE.get(key)) ?? '0');
+    await env.CACHE.put(key, String(used + 1), { expirationTtl: ttl });
+  }
 }
 
 function unavailable(status: number, error: string, message: string): Response {
@@ -54,11 +76,14 @@ export async function handleLive(
       'No authorised data provider is configured on this deployment.',
     );
   }
-  if (await quotaExceeded(env)) {
+  const ceiling = await quotaExceeded(env);
+  if (ceiling) {
     return unavailable(
       429,
       'quota_exceeded',
-      'This deployment has reached its monthly request quota.',
+      ceiling === 'daily'
+        ? 'The daily request budget for the free plan is used up. It resets at midnight UTC.'
+        : 'The monthly request budget for the free plan is used up.',
     );
   }
 
@@ -81,8 +106,19 @@ export async function handleLive(
     env.CACHE.put(cacheKey, JSON.stringify(status), { expirationTtl: LIVE_TTL_SECONDS }),
   );
 
+  // isLive === false means the provider answered from a timetable. Calling that
+  // "live" would be exactly the dishonesty this project exists to avoid.
+  const kind = status.isLive ? 'live' : 'scheduled';
+
   return new Response(
-    JSON.stringify(buildEnvelope(status, { source: adapter.name, kind: 'live', confidence: 'high' })),
+    JSON.stringify(
+      buildEnvelope(status, {
+        source: adapter.name,
+        kind,
+        confidence: status.isLive ? 'high' : 'low',
+        fetchedAt: status.lastUpdatedAt,
+      }),
+    ),
     { headers: JSON_HEADERS },
   );
 }
