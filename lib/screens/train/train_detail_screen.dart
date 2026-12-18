@@ -6,23 +6,107 @@ import '../../core/errors/app_failure.dart';
 import '../../localization/app_strings.dart';
 import '../../models/stop.dart';
 import '../../providers/app_providers.dart';
+import '../../providers/settings_controller.dart';
 import '../../repositories/train_repository.dart';
+import '../../services/notification_service.dart';
+import '../../services/reminder_planner.dart';
 import '../../widgets/state_views.dart';
 
-class TrainDetailScreen extends ConsumerWidget {
+class TrainDetailScreen extends ConsumerStatefulWidget {
   const TrainDetailScreen({required this.trainNumber, super.key});
 
   final String trainNumber;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TrainDetailScreen> createState() => _TrainDetailScreenState();
+}
+
+class _TrainDetailScreenState extends ConsumerState<TrainDetailScreen> {
+  late Future<List<Stop>> _stops;
+
+  @override
+  void initState() {
+    super.initState();
+    _stops = ref.read(trainRepositoryProvider).stops(widget.trainNumber);
+  }
+
+  Future<void> _remind(List<Stop> stops) async {
+    final AppStrings s = AppStrings.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final NotificationService notifications =
+        ref.read(notificationServiceProvider);
+    final int lead = ref.read(settingsControllerProvider).reminderLeadMinutes;
+
+    if (stops.isEmpty) {
+      return;
+    }
+    final Stop first = stops.first;
+    final DateTime now = DateTime.now();
+    DateTime journeyDate = DateTime(now.year, now.month, now.day);
+    DateTime? departure = ReminderPlanner.departureMoment(
+      departureTime: first.departure,
+      journeyDate: journeyDate,
+    );
+    if (departure == null) {
+      messenger.showSnackBar(SnackBar(content: Text(s.reminderTooLate)));
+      return;
+    }
+    if (departure.isBefore(now)) {
+      journeyDate = journeyDate.add(const Duration(days: 1));
+      departure = ReminderPlanner.departureMoment(
+        departureTime: first.departure,
+        journeyDate: journeyDate,
+      );
+    }
+    if (departure == null) {
+      messenger.showSnackBar(SnackBar(content: Text(s.reminderTooLate)));
+      return;
+    }
+
+    final DateTime? remindAt = ReminderPlanner.reminderTime(
+      departure: departure,
+      leadMinutes: lead,
+      now: now,
+    );
+    if (remindAt == null) {
+      messenger.showSnackBar(SnackBar(content: Text(s.reminderTooLate)));
+      return;
+    }
+
+    final bool granted = await notifications.requestPermission();
+    if (!granted) {
+      messenger
+          .showSnackBar(SnackBar(content: Text(s.reminderPermissionDenied)));
+      return;
+    }
+
+    await notifications.schedule(
+      id: widget.trainNumber.hashCode & 0x7fffffff,
+      title: '${widget.trainNumber} ${first.stationCode}',
+      body:
+          '${first.departure ?? ''} · ${first.stationName ?? first.stationCode}',
+      at: remindAt,
+    );
+
+    if (!mounted) {
+      return;
+    }
+    final String hh = remindAt.hour.toString().padLeft(2, '0');
+    final String mm = remindAt.minute.toString().padLeft(2, '0');
+    messenger.showSnackBar(
+      SnackBar(content: Text(s.reminderSetAt('$hh:$mm'))),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final AppStrings s = AppStrings.of(context);
     final TrainRepository repository = ref.watch(trainRepositoryProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(trainNumber)),
+      appBar: AppBar(title: Text(widget.trainNumber)),
       body: FutureBuilder<List<Stop>>(
-        future: repository.stops(trainNumber),
+        future: _stops,
         builder: (BuildContext context, AsyncSnapshot<List<Stop>> snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const LoadingView();
@@ -37,54 +121,51 @@ class TrainDetailScreen extends ConsumerWidget {
           if (stops.isEmpty) {
             return EmptyView(message: s.noResults);
           }
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            itemCount: stops.length + 1,
-            separatorBuilder: (_, int index) => index == 0
-                ? const SizedBox(height: 8)
-                : const Divider(height: 1),
-            itemBuilder: (BuildContext context, int index) {
-              if (index == 0) {
-                return _Header(repository: repository);
-              }
-              return _StopTile(stop: stops[index - 1]);
-            },
+          return Column(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: FutureBuilder<RailPackMeta?>(
+                        future: repository.meta(),
+                        builder: (BuildContext context,
+                            AsyncSnapshot<RailPackMeta?> meta) {
+                          if (meta.data == null) {
+                            return const SizedBox.shrink();
+                          }
+                          return Text(
+                            s.timetableFrom(meta.data!.snapshotDate),
+                            style: Theme.of(context).textTheme.bodySmall,
+                          );
+                        },
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => _remind(stops),
+                      icon: const Icon(Icons.notifications_active_outlined,
+                          size: 18),
+                      label: Text(s.remindMe),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  itemCount: stops.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (BuildContext context, int index) {
+                    return _StopTile(stop: stops[index]);
+                  },
+                ),
+              ),
+            ],
           );
         },
       ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.repository});
-
-  final TrainRepository repository;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppStrings s = AppStrings.of(context);
-    return FutureBuilder<RailPackMeta?>(
-      future: repository.meta(),
-      builder: (BuildContext context, AsyncSnapshot<RailPackMeta?> snapshot) {
-        final RailPackMeta? meta = snapshot.data;
-        if (meta == null) {
-          return const SizedBox.shrink();
-        }
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                s.timetableFrom(meta.snapshotDate),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 4),
-            ],
-          ),
-        );
-      },
     );
   }
 }

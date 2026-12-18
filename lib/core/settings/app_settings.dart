@@ -4,11 +4,18 @@ import 'package:flutter/material.dart';
 /// and restored as a unit.
 @immutable
 class AppSettings {
-  const AppSettings({this.languageCode, this.themeMode = ThemeMode.system});
+  const AppSettings({
+    this.languageCode,
+    this.themeMode = ThemeMode.system,
+    this.reminderLeadMinutes = 30,
+  });
 
   /// Null means "follow the device language".
   final String? languageCode;
   final ThemeMode themeMode;
+
+  /// How long before departure a journey reminder fires.
+  final int reminderLeadMinutes;
 
   Locale? get locale => languageCode == null ? null : Locale(languageCode!);
 
@@ -16,10 +23,12 @@ class AppSettings {
     String? languageCode,
     bool clearLanguage = false,
     ThemeMode? themeMode,
+    int? reminderLeadMinutes,
   }) {
     return AppSettings(
       languageCode: clearLanguage ? null : (languageCode ?? this.languageCode),
       themeMode: themeMode ?? this.themeMode,
+      reminderLeadMinutes: reminderLeadMinutes ?? this.reminderLeadMinutes,
     );
   }
 
@@ -27,8 +36,9 @@ class AppSettings {
   bool operator ==(Object other) =>
       other is AppSettings &&
       other.languageCode == languageCode &&
-      other.themeMode == themeMode;
+      other.themeMode == themeMode &&
+      other.reminderLeadMinutes == reminderLeadMinutes;
 
   @override
-  int get hashCode => Object.hash(languageCode, themeMode);
+  int get hashCode => Object.hash(languageCode, themeMode, reminderLeadMinutes);
 }

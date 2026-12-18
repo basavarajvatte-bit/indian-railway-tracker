@@ -13,6 +13,7 @@ class SettingsStore {
 
   static const String _languageKey = 'settings.languageCode';
   static const String _themeKey = 'settings.themeMode';
+  static const String _leadKey = 'settings.reminderLeadMinutes';
 
   Future<AppSettings> load() async {
     try {
@@ -22,6 +23,7 @@ class SettingsStore {
       return AppSettings(
         languageCode: language,
         themeMode: _themeFromName(themeName),
+        reminderLeadMinutes: prefs.getInt(_leadKey) ?? 30,
       );
     } on Exception {
       return const AppSettings();
@@ -37,6 +39,7 @@ class SettingsStore {
         await prefs.setString(_languageKey, settings.languageCode!);
       }
       await prefs.setString(_themeKey, settings.themeMode.name);
+      await prefs.setInt(_leadKey, settings.reminderLeadMinutes);
     } on Exception {
       // Saving is a convenience; failing it must not break the screen.
     }

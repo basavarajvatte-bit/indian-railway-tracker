@@ -7,6 +7,7 @@ import '../../localization/app_strings.dart';
 import '../../localization/locale_registry.dart';
 import '../../navigation/app_router.dart';
 import '../../providers/settings_controller.dart';
+import '../../services/reminder_planner.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -51,6 +52,19 @@ class SettingsScreen extends ConsumerWidget {
               onChanged: (ThemeMode? value) {
                 if (value != null) {
                   controller.setThemeMode(value);
+                }
+              },
+            ),
+          const Divider(),
+          _SectionHeader(title: s.reminderLeadTime),
+          for (final int minutes in ReminderPlanner.leadMinutesOptions)
+            RadioListTile<int>(
+              value: minutes,
+              groupValue: settings.reminderLeadMinutes,
+              title: Text(s.minutesBefore(minutes)),
+              onChanged: (int? value) {
+                if (value != null) {
+                  controller.setReminderLeadMinutes(value);
                 }
               },
             ),

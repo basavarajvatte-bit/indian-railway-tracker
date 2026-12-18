@@ -88,6 +88,19 @@ class AppStrings {
   String get timetableOnlyNotice => _get('timetableOnlyNotice');
   String get notAvailable => _get('notAvailable');
   String get stationSearchHint => _get('stationSearchHint');
+  String get remindMe => _get('remindMe');
+  String get reminderLeadTime => _get('reminderLeadTime');
+  String get reminderTooLate => _get('reminderTooLate');
+  String get reminderPermissionDenied => _get('reminderPermissionDenied');
+  String get reminderSetFor => _get('reminderSetFor');
+
+  /// "Reminder set for 16:45"
+  String reminderSetAt(String time) =>
+      _get('reminderSetFor').replaceAll('{time}', time);
+
+  /// "30 min before"
+  String minutesBefore(int minutes) =>
+      _get('minutesBefore').replaceAll('{n}', '$minutes');
   String get packNotDownloaded => _get('packNotDownloaded');
   String get downloadTimetable => _get('downloadTimetable');
   String get downloadingTimetable => _get('downloadingTimetable');
@@ -172,6 +185,12 @@ const Map<String, String> _en = <String, String>{
       'The source could only answer from the timetable, so this is not a live position.',
   'notAvailable': 'Not available',
   'stationSearchHint': 'Station code or name',
+  'remindMe': 'Remind me',
+  'reminderLeadTime': 'Reminder lead time',
+  'reminderTooLate': 'That departure is too soon to remind you',
+  'reminderPermissionDenied': 'Notifications are turned off for this app',
+  'reminderSetFor': 'Reminder set for {time}',
+  'minutesBefore': '{n} min before',
   'packNotDownloaded':
       'The offline timetable is not on this phone yet. Download it once and search and timetables work without internet.',
   'downloadTimetable': 'Download timetable',
@@ -252,6 +271,12 @@ const Map<String, String> _hi = <String, String>{
       'स्रोत केवल समय सारणी से जवाब दे सका, इसलिए यह लाइव स्थिति नहीं है।',
   'notAvailable': 'उपलब्ध नहीं',
   'stationSearchHint': 'स्टेशन कोड या नाम',
+  'remindMe': 'मुझे याद दिलाएं',
+  'reminderLeadTime': 'कितनी देर पहले याद दिलाएं',
+  'reminderTooLate': 'यह ट्रेन इतनी जल्दी है कि रिमाइंडर सेट नहीं हो सकता',
+  'reminderPermissionDenied': 'इस ऐप के लिए सूचनाएं बंद हैं',
+  'reminderSetFor': '{time} के लिए रिमाइंडर सेट',
+  'minutesBefore': '{n} मिनट पहले',
   'packNotDownloaded':
       'ऑफलाइन समय सारणी अभी इस फोन पर नहीं है। एक बार डाउनलोड करें, फिर खोज और समय सारणी बिना इंटरनेट चलेंगी।',
   'downloadTimetable': 'समय सारणी डाउनलोड करें',
@@ -332,6 +357,12 @@ const Map<String, String> _mr = <String, String>{
       'स्रोत फक्त वेळापत्रकावरून उत्तर देऊ शकला, त्यामुळे ही थेट स्थिती नाही.',
   'notAvailable': 'उपलब्ध नाही',
   'stationSearchHint': 'स्थानक कोड किंवा नाव',
+  'remindMe': 'मला आठवण करून द्या',
+  'reminderLeadTime': 'किती वेळ आधी आठवण करावी',
+  'reminderTooLate': 'ही ट्रेन इतक्या लवकर आहे की स्मरण सेट होऊ शकत नाही',
+  'reminderPermissionDenied': 'या अ‍ॅपसाठी सूचना बंद आहेत',
+  'reminderSetFor': '{time} साठी स्मरण सेट',
+  'minutesBefore': '{n} मिनिटे आधी',
   'packNotDownloaded':
       'ऑफलाइन वेळापत्रक अद्याप या फोनवर नाही. एकदा डाउनलोड करा, मग शोध आणि वेळापत्रक इंटरनेटशिवाय चालतील.',
   'downloadTimetable': 'वेळापत्रक डाउनलोड करा',

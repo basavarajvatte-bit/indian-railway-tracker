@@ -21,6 +21,11 @@ class SettingsController extends StateNotifier<AppSettings> {
     state = state.copyWith(themeMode: mode);
     await _store.save(state);
   }
+
+  Future<void> setReminderLeadMinutes(int minutes) async {
+    state = state.copyWith(reminderLeadMinutes: minutes);
+    await _store.save(state);
+  }
 }
 
 final Provider<SettingsStore> settingsStoreProvider = Provider<SettingsStore>(

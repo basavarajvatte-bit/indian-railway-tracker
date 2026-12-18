@@ -4,6 +4,7 @@ import '../core/config/app_config.dart';
 import '../repositories/journey_repository.dart';
 import '../repositories/train_repository.dart';
 import '../services/api_client.dart';
+import '../services/notification_service.dart';
 import '../services/pack_manager.dart';
 import '../services/rail_data_provider.dart';
 import '../services/remote_provider.dart';
@@ -17,6 +18,11 @@ final Provider<ApiClient> apiClientProvider = Provider<ApiClient>((Ref ref) {
   ref.onDispose(client.close);
   return client;
 });
+
+/// Journey reminders. Wrapped so a test can supply a fake, and so a refused
+/// permission never throws at the UI.
+final Provider<NotificationService> notificationServiceProvider =
+    Provider<NotificationService>((Ref ref) => NotificationService());
 
 /// Owns the offline timetable file.
 final Provider<PackManager> packManagerProvider = Provider<PackManager>((
