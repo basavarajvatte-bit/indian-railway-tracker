@@ -1,4 +1,4 @@
-package `in`.railpath.railpath
+package app.railpath
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -42,7 +42,7 @@ jobs:
             exit 0
           fi
           tmp="$(mktemp -d)"
-          flutter create --platforms=android --org in.railpath --project-name railpath "$tmp/app"
+          flutter create --platforms=android --org app.railpath --project-name railpath "$tmp/app"
           cp -r "$tmp/app/android" ./android
 
       - name: Install dependencies
