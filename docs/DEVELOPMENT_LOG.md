@@ -19,11 +19,20 @@ Newest entry first. Every session records what was done, what was checked, and w
 - Added CI: Flutter analyse/test/build, backend typecheck, secret scan, release workflow, weekly data refresh.
 - Issue templates, PR template, Dependabot.
 
-**Checks run**
+**Checks run (all on Flutter 3.50.3 / Dart 3.14.3)**
 
-- `scripts/build_railpack.py`: happy path with `Train No.`-style headers, semicolon-delimited input, and four failure paths (missing column, unknown column, duplicate stop, unreadable time). One real bug found and fixed: header normalisation left a trailing underscore, so the real data.gov.in column names were rejected.
-- Flutter: `flutter analyze` and `flutter test` run locally on Flutter 3.50.3.
-- Backend: TypeScript typecheck; Python byte-compile.
+- `flutter analyze` — 0 issues.
+- `flutter test` — 18 of 18 pass (provenance model, provider honesty, en/hi/mr key parity, home, unavailable state, Hindi render).
+- `dart format --set-exit-if-changed lib test` — clean, which is what CI enforces.
+- `flutter create --platforms=android` — verified it produces a working `android/` folder, so the CI scaffolding step is sound.
+- `npx tsc --noEmit` on the Worker under `strict` + `noUncheckedIndexedAccess` — clean.
+- FastAPI fallback smoke test — `/v1/health` ok; `/v1/sources` reports every capability false; `/v1/live`, `/v1/board`, `/v1/pnr` all return `503 provider_not_configured`. Exactly the intended behaviour with no key.
+- `scripts/build_railpack.py` — happy path with real `Train No.`-style headers and semicolon-delimited input; four failure paths (missing column, unknown column, duplicate stop, unreadable time) all rejected with clear messages. One real bug found and fixed: header normalisation left a trailing underscore, so the actual data.gov.in column names were rejected.
+
+**Not run here**
+
+- `flutter build apk`: the sandbox has no Android SDK. The first CI run is the first real APK build.
+- Worker deployment: no Cloudflare account is connected, and nothing should be deployed before the owner decides.
 
 **Known issues**
 
