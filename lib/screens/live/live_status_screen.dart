@@ -26,6 +26,6 @@ class _NotBuiltYet extends StatelessWidget {
   const _NotBuiltYet();
 
   @override
-  Widget build(BuildContext context) =>
-      EmptyView(message: AppStrings.of(context).comingSoon, icon: Icons.sensors);
+  Widget build(BuildContext context) => EmptyView(
+      message: AppStrings.of(context).comingSoon, icon: Icons.sensors);
 }

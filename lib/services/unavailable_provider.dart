@@ -18,13 +18,13 @@ class UnavailableRailDataProvider extends RailDataProvider {
 
   @override
   Future<List<Train>> searchTrains(String query) async =>
-      throw const CapabilityNotSupported(RailCapability.trainSearch);
+      throw CapabilityNotSupported(RailCapability.trainSearch);
 
   @override
   Future<TrainStatus> statusFor(String trainNumber) async =>
-      throw const CapabilityNotSupported(RailCapability.liveStatus);
+      throw CapabilityNotSupported(RailCapability.liveStatus);
 
   @override
   Future<PnrStatus> pnrFor(String pnr) async =>
-      throw const CapabilityNotSupported(RailCapability.pnr);
+      throw CapabilityNotSupported(RailCapability.pnr);
 }

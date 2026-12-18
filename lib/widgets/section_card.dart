@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 class SectionCard extends StatelessWidget {
-  const SectionCard({required this.child, this.title, this.trailing, super.key});
+  const SectionCard(
+      {required this.child, this.title, this.trailing, super.key});
 
   final String? title;
   final Widget? trailing;
@@ -73,7 +74,8 @@ class ModuleTile extends StatelessWidget {
                 color: theme.colorScheme.primaryContainer,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, size: 20, color: theme.colorScheme.onPrimaryContainer),
+              child: Icon(icon,
+                  size: 20, color: theme.colorScheme.onPrimaryContainer),
             ),
             const SizedBox(width: 12),
             Expanded(

@@ -14,11 +14,10 @@ class TrainDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings s = AppStrings.of(context);
-    final bool canShowTimetable =
-        ref.watch(trainRepositoryProvider).canSearch;
+    final bool canShowTimetable = ref.watch(trainRepositoryProvider).canSearch;
 
     return Scaffold(
-      appBar: AppBar(title: Text('$trainNumber')),
+      appBar: AppBar(title: Text(trainNumber)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[

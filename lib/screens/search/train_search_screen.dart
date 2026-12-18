@@ -7,7 +7,6 @@ import '../../localization/app_strings.dart';
 import '../../models/train.dart';
 import '../../navigation/app_router.dart';
 import '../../providers/app_providers.dart';
-import '../../services/rail_data_provider.dart';
 import '../../widgets/provenance_badge.dart';
 import '../../widgets/state_views.dart';
 

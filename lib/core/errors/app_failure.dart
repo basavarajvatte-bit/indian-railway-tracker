@@ -1,6 +1,6 @@
 /// Typed failures. Screens map these to human messages; nothing user-facing is
 /// built by concatenating exception text.
-sealed class AppFailure implements Exception {
+abstract class AppFailure implements Exception {
   const AppFailure(this.message);
 
   final String message;

@@ -17,7 +17,8 @@ class LoadingView extends StatelessWidget {
 }
 
 class EmptyView extends StatelessWidget {
-  const EmptyView({required this.message, this.icon = Icons.inbox_outlined, super.key});
+  const EmptyView(
+      {required this.message, this.icon = Icons.inbox_outlined, super.key});
 
   final String message;
   final IconData icon;
@@ -58,7 +59,8 @@ class ErrorView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          Icon(Icons.error_outline, size: 40, color: Theme.of(context).colorScheme.error),
+          Icon(Icons.error_outline,
+              size: 40, color: Theme.of(context).colorScheme.error),
           const SizedBox(height: 12),
           Text(message, textAlign: TextAlign.center),
           if (onRetry != null) ...<Widget>[

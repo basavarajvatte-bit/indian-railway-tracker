@@ -19,7 +19,7 @@ enum RailCapability {
 /// Raised when a feature has no authorised source. Screens turn this into an
 /// explanation plus a link to the official channel — never into a guess.
 class CapabilityNotSupported extends AppFailure {
-  const CapabilityNotSupported(this.capability)
+  CapabilityNotSupported(this.capability)
       : super('No authorised source is configured for ${capability.name}');
 
   final RailCapability capability;

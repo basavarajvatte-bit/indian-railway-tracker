@@ -21,7 +21,8 @@ class AppStrings {
     'mr': _mr,
   };
 
-  static const LocalizationsDelegate<AppStrings> delegate = _AppStringsDelegate();
+  static const LocalizationsDelegate<AppStrings> delegate =
+      _AppStringsDelegate();
 
   static AppStrings of(BuildContext context) {
     final AppStrings? strings =
@@ -29,8 +30,7 @@ class AppStrings {
     return strings ?? english;
   }
 
-  String _get(String key) =>
-      _values[key] ?? _en[key] ?? key;
+  String _get(String key) => _values[key] ?? _en[key] ?? key;
 
   // General
   String get appTitle => _get('appTitle');

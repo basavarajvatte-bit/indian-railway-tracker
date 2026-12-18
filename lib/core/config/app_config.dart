@@ -9,7 +9,8 @@ class AppConfig {
 
   /// Base URL of our own backend. Empty means "no backend configured", and the
   /// app must then behave exactly as if every remote capability were absent.
-  static const String backendBaseUrl = String.fromEnvironment('BACKEND_BASE_URL');
+  static const String backendBaseUrl =
+      String.fromEnvironment('BACKEND_BASE_URL');
 
   /// True while the app is showing sample data instead of a real source.
   static const bool usingSampleData = bool.fromEnvironment('USE_SAMPLE_DATA');

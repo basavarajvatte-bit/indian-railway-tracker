@@ -21,8 +21,6 @@ class SampleRailDataProvider extends RailDataProvider {
 
   final DataMeta _meta;
 
-  static const List<Train> _sampleTrains = <Train>[];
-
   @override
   String get name => 'sample';
 
@@ -87,9 +85,9 @@ class SampleRailDataProvider extends RailDataProvider {
 
   @override
   Future<TrainStatus> statusFor(String trainNumber) async =>
-      throw const CapabilityNotSupported(RailCapability.liveStatus);
+      throw CapabilityNotSupported(RailCapability.liveStatus);
 
   @override
   Future<PnrStatus> pnrFor(String pnr) async =>
-      throw const CapabilityNotSupported(RailCapability.pnr);
+      throw CapabilityNotSupported(RailCapability.pnr);
 }

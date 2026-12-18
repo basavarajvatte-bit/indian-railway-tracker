@@ -15,7 +15,7 @@ class TrainRepository {
 
   Future<List<Train>> search(String query) async {
     if (!canSearch) {
-      throw const CapabilityNotSupported(RailCapability.trainSearch);
+      throw CapabilityNotSupported(RailCapability.trainSearch);
     }
     try {
       return await _provider.searchTrains(query);

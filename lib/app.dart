@@ -17,7 +17,8 @@ class RailPathApp extends ConsumerWidget {
     final ThemeMode themeMode = ref.watch(themeModeProvider);
 
     return MaterialApp.router(
-      onGenerateTitle: (BuildContext context) => AppStrings.of(context).appTitle,
+      onGenerateTitle: (BuildContext context) =>
+          AppStrings.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

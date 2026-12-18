@@ -5,7 +5,7 @@ import 'data_meta.dart';
 /// There is no constructor that omits [DataMeta]: a position can never be shown
 /// without saying who reported it and when.
 class TrainStatus {
-  const TrainStatus({
+  TrainStatus({
     required this.trainNumber,
     required this.meta,
     this.currentStationCode,
@@ -44,7 +44,8 @@ class TrainStatus {
         nextStationCode: json['nextStationCode'] as String?,
         delayMinutes: (json['delayMinutes'] as num?)?.toInt() ?? 0,
         progress: (json['progress'] as num?)?.toDouble() ?? 0,
-        expectedArrival: DateTime.tryParse(json['expectedArrival'] as String? ?? ''),
+        expectedArrival:
+            DateTime.tryParse(json['expectedArrival'] as String? ?? ''),
         meta: DataMeta.fromJson(json['meta'] as Map<String, dynamic>),
       );
 }

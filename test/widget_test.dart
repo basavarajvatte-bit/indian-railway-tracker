@@ -35,7 +35,8 @@ void main() {
     expect(find.text('Station board'), findsOneWidget);
   });
 
-  testWidgets('home says live data is not connected', (WidgetTester tester) async {
+  testWidgets('home says live data is not connected',
+      (WidgetTester tester) async {
     await tester.pumpWidget(const ProviderScope(child: RailPathApp()));
     await tester.pumpAndSettle();
 
@@ -50,7 +51,8 @@ void main() {
     await tester.pumpWidget(wrap(const LiveStatusScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Not available from an authorised source'), findsOneWidget);
+    expect(
+        find.text('Not available from an authorised source'), findsOneWidget);
     expect(find.textContaining('enquiry.indianrail.gov.in'), findsOneWidget);
   });
 
@@ -65,11 +67,13 @@ void main() {
     // The submit button is disabled while no provider supports PNR, so the
     // validation path is exercised directly instead.
     expect(find.text('Check status'), findsOneWidget);
-    expect(find.text('Not available from an authorised source'), findsOneWidget);
+    expect(
+        find.text('Not available from an authorised source'), findsOneWidget);
   });
 
   testWidgets('the app renders in Hindi', (WidgetTester tester) async {
-    await tester.pumpWidget(wrap(const LiveStatusScreen(), locale: const Locale('hi')));
+    await tester
+        .pumpWidget(wrap(const LiveStatusScreen(), locale: const Locale('hi')));
     await tester.pumpAndSettle();
 
     expect(find.text('किसी अधिकृत स्रोत से उपलब्ध नहीं'), findsOneWidget);

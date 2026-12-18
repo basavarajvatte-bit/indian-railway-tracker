@@ -33,9 +33,11 @@ class SettingsScreen extends ConsumerWidget {
               value: locale.languageCode,
               groupValue: current?.languageCode,
               title: Text(
-                LocaleRegistry.nativeNames[locale.languageCode] ?? locale.languageCode,
+                LocaleRegistry.nativeNames[locale.languageCode] ??
+                    locale.languageCode,
               ),
-              onChanged: (_) => ref.read(localeProvider.notifier).state = locale,
+              onChanged: (_) =>
+                  ref.read(localeProvider.notifier).state = locale,
             ),
           const Divider(),
           _SectionHeader(title: s.theme),
@@ -43,22 +45,25 @@ class SettingsScreen extends ConsumerWidget {
             value: ThemeMode.system,
             groupValue: mode,
             title: Text(s.themeSystem),
-            onChanged: (ThemeMode? v) =>
-                ref.read(themeModeProvider.notifier).state = v ?? ThemeMode.system,
+            onChanged: (ThemeMode? v) => ref
+                .read(themeModeProvider.notifier)
+                .state = v ?? ThemeMode.system,
           ),
           RadioListTile<ThemeMode>(
             value: ThemeMode.light,
             groupValue: mode,
             title: Text(s.themeLight),
-            onChanged: (ThemeMode? v) =>
-                ref.read(themeModeProvider.notifier).state = v ?? ThemeMode.system,
+            onChanged: (ThemeMode? v) => ref
+                .read(themeModeProvider.notifier)
+                .state = v ?? ThemeMode.system,
           ),
           RadioListTile<ThemeMode>(
             value: ThemeMode.dark,
             groupValue: mode,
             title: Text(s.themeDark),
-            onChanged: (ThemeMode? v) =>
-                ref.read(themeModeProvider.notifier).state = v ?? ThemeMode.system,
+            onChanged: (ThemeMode? v) => ref
+                .read(themeModeProvider.notifier)
+                .state = v ?? ThemeMode.system,
           ),
           const Divider(),
           ListTile(

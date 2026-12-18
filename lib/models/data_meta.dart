@@ -33,7 +33,8 @@ class DataMeta {
     this.confidence = Confidence.none,
     this.cached = false,
     this.estimateMethod,
-  })  : assert(source.trim().isNotEmpty, 'DataMeta.source must name a real source'),
+  })  : assert(source.trim().isNotEmpty,
+            'DataMeta.source must name a real source'),
         assert(
           kind != DataKind.estimated ||
               (estimateMethod != null && estimateMethod.trim().isNotEmpty),
@@ -73,8 +74,9 @@ class DataMeta {
           (DataKind k) => k.name == json['kind'],
           orElse: () => DataKind.unavailable,
         ),
-        fetchedAt: DateTime.tryParse(json['fetchedAt'] as String? ?? '')?.toUtc() ??
-            DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+        fetchedAt:
+            DateTime.tryParse(json['fetchedAt'] as String? ?? '')?.toUtc() ??
+                DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
         confidence: Confidence.values.firstWhere(
           (Confidence c) => c.name == json['confidence'],
           orElse: () => Confidence.none,

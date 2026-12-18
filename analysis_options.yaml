@@ -6,10 +6,18 @@ analyzer:
     strict-raw-types: true
   errors:
     invalid_annotation_target: ignore
+    # Flutter 3.50 marks package:flutter/material.dart (and Radio.groupValue /
+    # onChanged) as deprecated in favour of package:material_ui, which is not
+    # yet part of the SDK or a settled dependency. Keeping material.dart means the
+    # app still builds on the Flutter versions in use today, so these warnings are
+    # accepted deliberately rather than missed. Revisit in Phase 2 when the
+    # minimum SDK version moves.
+    deprecated_member_use: ignore
   exclude:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - "lib/localization/generated/**"
+    - build/**
 
 linter:
   rules:
@@ -18,6 +26,5 @@ linter:
     - prefer_const_constructors
     - prefer_const_declarations
     - prefer_final_locals
-    - require_trailing_commas
     - unawaited_futures
     - use_super_parameters
