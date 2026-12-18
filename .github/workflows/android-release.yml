@@ -14,6 +14,8 @@ jobs:
     name: Build and publish APK
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      BACKEND_BASE_URL: ${{ vars.BACKEND_BASE_URL || 'https://railpath-api.basavarajvatte.workers.dev' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -43,10 +45,10 @@ jobs:
       # the APK is signed with Flutter's default debug key and the release notes
       # say so — the build never pretends to be properly signed.
       - name: Build release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=BACKEND_BASE_URL="$BACKEND_BASE_URL"
 
       - name: Build app bundle
-        run: flutter build appbundle --release
+        run: flutter build appbundle --release --dart-define=BACKEND_BASE_URL="$BACKEND_BASE_URL"
 
       - name: Name the artifacts
         run: |

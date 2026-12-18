@@ -15,6 +15,10 @@ jobs:
     name: Analyse, test, build debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # The app needs to know where its backend is. Override with a repository
+      # variable if the Worker moves; the default is the deployed one.
+      BACKEND_BASE_URL: ${{ vars.BACKEND_BASE_URL || 'https://railpath-api.basavarajvatte.workers.dev' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -54,7 +58,7 @@ jobs:
         run: flutter test --reporter expanded
 
       - name: Build debug APK
-        run: flutter build apk --debug
+        run: flutter build apk --debug --dart-define=BACKEND_BASE_URL="$BACKEND_BASE_URL"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
