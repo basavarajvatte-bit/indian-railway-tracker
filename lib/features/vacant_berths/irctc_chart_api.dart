@@ -28,6 +28,7 @@ class IrctcChartApi {
     required String path,
     required Map<String, Object?> body,
     required String channel,
+    String requestId = '',
   }) {
     final String payload = _jsonLiteral(body);
     return '''
@@ -40,9 +41,9 @@ class IrctcChartApi {
             body: JSON.stringify($payload)
           });
           const t = await r.text();
-          $channel.postMessage(JSON.stringify({path: '$path', status: r.status, body: t}));
+          $channel.postMessage(JSON.stringify({id: '$requestId', path: '$path', status: r.status, body: t}));
         } catch (e) {
-          $channel.postMessage(JSON.stringify({path: '$path', status: 0, body: ''}));
+          $channel.postMessage(JSON.stringify({id: '$requestId', path: '$path', status: 0, body: ''}));
         }
       })();
     ''';

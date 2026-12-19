@@ -117,9 +117,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
 
     // Not in the pack: ask the Worker for the provider's schedule.
     try {
-      final ApiResponse response = await ref
-          .read(apiClientProvider)
-          .get('/v1/schedule/$train');
+      final ApiResponse response =
+          await ref.read(apiClientProvider).get('/v1/schedule/$train');
       final List<StopTime>? parsed = ScheduleParser.parse(response.data);
       if (parsed != null) {
         return parsed;
@@ -160,8 +159,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     if (stops.length < 2) {
       setState(() {
         _running = false;
-        _error =
-            'Is train ka schedule nahi mila. Pack me bhi nahi hai aur '
+        _error = 'Is train ka schedule nahi mila. Pack me bhi nahi hai aur '
             'provider se bhi nahi aaya.';
         _debugReport = _captureText();
       });
@@ -226,8 +224,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
         _status = status;
         _coaches = coaches;
         _progress = '';
-        _error =
-            'Is train ka chart abhi bana nahi hai. Chart aam taur pe '
+        _error = 'Is train ka chart abhi bana nahi hai. Chart aam taur pe '
             'gaadi chalne se 8-10 ghante pehle banta hai.';
       });
       return;
@@ -262,8 +259,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       _progress = '';
       // Honest: the berth-level fields are still not verified, so no plan is
       // invented from the coach summary alone.
-      _error =
-          'Chart ke andar berth-level fields abhi verify nahi hue. '
+      _error = 'Chart ke andar berth-level fields abhi verify nahi hue. '
           'Neeche se debug report copy karke bhejein, phir main plan banaunga.';
       _debugReport = _captureText();
       if (originFromResponse != null && originFromResponse != origin) {
@@ -287,7 +283,63 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     for (final String line in _runner?.log ?? const <String>[]) {
       buffer.writeln('  $line');
     }
+
+    final List<ChartAnswer> answers = _runner?.answers ?? const <ChartAnswer>[];
+    final int ok = answers.where((ChartAnswer a) => a.isOk).length;
+    final List<String> timeouts = answers
+        .where((ChartAnswer a) => a.timedOut)
+        .map((ChartAnswer a) => a.path)
+        .toList();
+    buffer
+      ..writeln('coaches answered: $ok of ${_coaches.length}')
+      ..writeln('timeouts: ${timeouts.isEmpty ? 'none' : timeouts.join(', ')}');
+
+    // Field names and counts from the first successful coach answer. No values.
+    for (final ChartAnswer answer in answers) {
+      if (!answer.isOk) {
+        continue;
+      }
+      final Object? json = answer.json;
+      if (json is Map<String, dynamic>) {
+        buffer.writeln('first good coach: ${answer.path}');
+        buffer.writeln('  top fields: ${json.keys.join(', ')}');
+        for (final MapEntry<String, dynamic> entry in json.entries) {
+          final Object? value = entry.value;
+          if (value is List<dynamic>) {
+            buffer.writeln('  ${entry.key}: ${value.length} items');
+            _writeShape(
+                buffer, value.isNotEmpty ? value.first : null, entry.key, 0);
+          }
+        }
+      }
+      break;
+    }
     return buffer.toString();
+  }
+
+  /// Field names only, five levels down the first item of each array.
+  void _writeShape(
+      StringBuffer buffer, Object? node, String prefix, int depth) {
+    if (node == null || depth > 5) {
+      return;
+    }
+    if (node is List<dynamic>) {
+      if (node.isNotEmpty) {
+        _writeShape(buffer, node.first, '$prefix[0]', depth + 1);
+      }
+      return;
+    }
+    if (node is! Map<String, dynamic>) {
+      return;
+    }
+    for (final MapEntry<String, dynamic> entry in node.entries) {
+      final String path = '$prefix.${entry.key}';
+      buffer.writeln('    $path');
+      final Object? value = entry.value;
+      if (value is List<dynamic> || value is Map<String, dynamic>) {
+        _writeShape(buffer, value, path, depth + 1);
+      }
+    }
   }
 
   Future<void> _copyDebug() async {
