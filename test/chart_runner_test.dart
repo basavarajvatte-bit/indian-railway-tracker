@@ -97,6 +97,24 @@ void main() {
     expect(report, isNot(contains('false')));
   });
 
+  test('the report header carries the first seven characters of the build', () {
+    expect(shortBuildSha('abcdef1234567'), 'abcdef1');
+    expect(shortBuildSha('local'), 'local');
+
+    final String report = buildSeatPlanReport(
+      train: '22159',
+      from: 'SUR',
+      to: 'KOU',
+      date: '2026-12-20',
+      log: const <String>[],
+      answers: const <ChartAnswer>[],
+      timeouts: const <String>[],
+      coachCount: 0,
+    );
+    expect(report, contains('RailPath seat-plan debug'));
+    expect(report, contains('build: '));
+  });
+
   test('the shape helper gives names only, never a value', () {
     final Object json = <String, dynamic>{
       'bdd': <dynamic>[

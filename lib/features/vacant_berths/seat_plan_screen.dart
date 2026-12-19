@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/errors/app_failure.dart';
 import '../../providers/app_providers.dart';
 import '../../core/library/favourite_train.dart';
@@ -17,6 +18,13 @@ import 'chart_status.dart';
 import 'irctc_chart_api.dart';
 import 'journey_planner.dart';
 import 'schedule_fallback.dart';
+
+/// The first seven characters of the commit this build came from, so a pasted
+/// report says exactly which APK produced it.
+String shortBuildSha([String? sha]) {
+  final String value = sha ?? AppConfig.gitSha;
+  return value.length >= 7 ? value.substring(0, 7) : value;
+}
 
 /// Builds the debug report from what the runner saw.
 ///
@@ -35,6 +43,7 @@ String buildSeatPlanReport({
 }) {
   final StringBuffer buffer = StringBuffer()
     ..writeln('RailPath seat-plan debug')
+    ..writeln('build: ${shortBuildSha()}')
     ..writeln('train: $train')
     ..writeln('from: $from')
     ..writeln('to: $to')
