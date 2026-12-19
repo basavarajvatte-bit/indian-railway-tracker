@@ -8,6 +8,7 @@ import '../screens/search/train_search_screen.dart';
 import '../screens/settings/settings_screen.dart';
 import '../screens/station/station_picker_screen.dart';
 import '../screens/trains_between/trains_between_screen.dart';
+import '../features/vacant_berths/seat_plan_screen.dart';
 import '../screens/station/station_screen.dart';
 import '../screens/train/train_detail_screen.dart';
 
@@ -20,6 +21,7 @@ class Routes {
   static const String pnr = '/pnr';
   static const String station = '/station';
   static const String stationPicker = '/station-picker';
+  static const String seatPlan = '/seat-plan';
   static String trainsBetween(
     String from,
     String to, {
@@ -61,6 +63,10 @@ final GoRouter appRouter = GoRouter(
     GoRoute(path: Routes.live, builder: (_, __) => const LiveStatusScreen()),
     GoRoute(path: Routes.pnr, builder: (_, __) => const PnrScreen()),
     GoRoute(path: Routes.station, builder: (_, __) => const StationScreen()),
+    GoRoute(
+      path: Routes.seatPlan,
+      builder: (_, __) => const SeatPlanScreen(),
+    ),
     GoRoute(
       path: '/between',
       builder: (_, GoRouterState state) => TrainsBetweenScreen(

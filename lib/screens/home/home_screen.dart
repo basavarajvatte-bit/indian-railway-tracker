@@ -96,6 +96,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onFind: _findTrains,
           ),
           const SizedBox(height: 12),
+          Card(
+            child: InkWell(
+              onTap: () => context.push(Routes.seatPlan),
+              child: const Padding(
+                padding: EdgeInsets.all(16),
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.event_seat_outlined),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            'Chart ke baad seat plan',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'Train, From, To daalein — kahan baithna hai, kahan '
+                            'khade rehna hai.',
+                            style: TextStyle(fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.chevron_right),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
           _SearchRow(
             icon: Icons.train_outlined,
             label: s.trainNoOrName,
@@ -150,8 +183,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: Text(
                 s.nothingHereYet,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
               ),
             )
           else ...<Widget>[
@@ -174,8 +207,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           Text(
             s.disclaimer,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
           ),
         ],
       ),
@@ -419,9 +452,9 @@ class _SectionTitle extends StatelessWidget {
       child: Text(
         text.toUpperCase(),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          letterSpacing: 0.6,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
+              letterSpacing: 0.6,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
       ),
     );
   }

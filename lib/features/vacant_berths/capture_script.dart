@@ -111,6 +111,23 @@ class CaptureScript {
     return { keys: keys, counts: counts, paths: paths };
   }
 
+  function recordError(method, url, init, error) {
+    try {
+      var u = new URL(url, location.origin);
+      if (!allowed(u.pathname)) { return; }
+      window.__railpathCapture.push({
+        method: String(method || 'GET').toUpperCase(),
+        path: u.pathname,
+        qKeys: [], qVals: {}, bKeys: [], bVals: {}, hNames: [],
+        status: 0,
+        rKeys: [], rCounts: {}, rPaths: [],
+        // The kind of failure only: never a message, which can carry a URL.
+        errName: (error && error.name) ? String(error.name) : 'Error',
+        online: (typeof navigator !== 'undefined') ? !!navigator.onLine : null
+      });
+    } catch (e) { /* ignore */ }
+  }
+
   function record(method, url, init, status, text) {
     try {
       var u = new URL(url, location.origin);
@@ -143,7 +160,10 @@ class CaptureScript {
   window.fetch = function (input, init) {
     var url = (typeof input === 'string') ? input : (input && input.url);
     var method = (init && init.method) || (input && input.method) || 'GET';
-    return originalFetch.apply(this, arguments).then(function (response) {
+    return originalFetch.apply(this, arguments).catch(function (error) {
+      recordError(method, url, init, error);
+      throw error;
+    }).then(function (response) {
       try {
         response.clone().text().then(function (text) {
           record(method, url, init, response.status, text);

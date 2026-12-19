@@ -42,22 +42,22 @@ final Provider<PackManager> packManagerProvider = Provider<PackManager>((
 ///   3. nothing configured, which is the honest default
 final Provider<RailDataProvider> railDataProviderProvider =
     Provider<RailDataProvider>((Ref ref) {
-      if (AppConfig.hasBackend) {
-        return RemoteRailDataProvider(ref.watch(apiClientProvider));
-      }
-      if (AppConfig.usingSampleData) {
-        return SampleRailDataProvider();
-      }
-      return const UnavailableRailDataProvider();
-    });
+  if (AppConfig.hasBackend) {
+    return RemoteRailDataProvider(ref.watch(apiClientProvider));
+  }
+  if (AppConfig.usingSampleData) {
+    return SampleRailDataProvider();
+  }
+  return const UnavailableRailDataProvider();
+});
 
 /// Search and timetables: offline, from the pack on the device.
 final Provider<TrainRepository> trainRepositoryProvider =
     Provider<TrainRepository>((Ref ref) {
-      return TrainRepository(ref.watch(packManagerProvider));
-    });
+  return TrainRepository(ref.watch(packManagerProvider));
+});
 
 final Provider<JourneyRepository> journeyRepositoryProvider =
     Provider<JourneyRepository>((Ref ref) {
-      return JourneyRepository(ref.watch(railDataProviderProvider));
-    });
+  return JourneyRepository(ref.watch(railDataProviderProvider));
+});

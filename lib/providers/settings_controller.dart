@@ -35,13 +35,13 @@ final Provider<SettingsStore> settingsStoreProvider = Provider<SettingsStore>(
 /// Overridden in `main()` with the settings already read from the device, so the
 /// first frame is drawn in the right language and theme.
 final StateNotifierProvider<SettingsController, AppSettings>
-settingsControllerProvider =
+    settingsControllerProvider =
     StateNotifierProvider<SettingsController, AppSettings>((Ref ref) {
-      return SettingsController(
-        ref.watch(settingsStoreProvider),
-        const AppSettings(),
-      );
-    });
+  return SettingsController(
+    ref.watch(settingsStoreProvider),
+    const AppSettings(),
+  );
+});
 
 final Provider<AppSettings> initialSettingsProvider = Provider<AppSettings>(
   (Ref ref) => const AppSettings(),

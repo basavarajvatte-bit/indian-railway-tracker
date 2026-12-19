@@ -36,6 +36,8 @@ void main() {
     expect(find.text('Find trains'), findsOneWidget);
     expect(find.text('Train No. / Train Name'), findsOneWidget);
     expect(find.text('Station departure board'), findsOneWidget);
+    // The seat-plan card pushed these below the fold, so scroll to them.
+    await tester.scrollUntilVisible(find.text('Live status'), 200);
     expect(find.text('Live status'), findsOneWidget);
     expect(find.text('PNR status'), findsOneWidget);
   });
@@ -48,6 +50,7 @@ void main() {
 
     // With no backend configured, both tiles must say so rather than looking
     // like working features.
+    await tester.scrollUntilVisible(find.text('Live status'), 200);
     expect(find.text('Not connected'), findsNWidgets(2));
   });
 

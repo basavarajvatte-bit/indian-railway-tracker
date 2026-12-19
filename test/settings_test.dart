@@ -47,7 +47,8 @@ void main() {
     expect(restored.themeMode, ThemeMode.light);
   });
 
-  test('an unknown stored theme name falls back to system, not a crash', () async {
+  test('an unknown stored theme name falls back to system, not a crash',
+      () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'settings.themeMode': 'purple',
       'settings.languageCode': 'ta',
