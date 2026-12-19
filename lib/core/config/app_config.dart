@@ -5,6 +5,10 @@
 class AppConfig {
   const AppConfig._();
 
+  /// Short commit this build came from, or 'local' outside CI.
+  static const String gitSha =
+      String.fromEnvironment('GIT_SHA', defaultValue: 'local');
+
   static const String appVersion = '0.19.0+31';
 
   /// Base URL of our own backend. Empty means "no backend configured", and the
