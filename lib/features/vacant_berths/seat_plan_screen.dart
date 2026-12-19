@@ -5,6 +5,9 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../core/errors/app_failure.dart';
 import '../../providers/app_providers.dart';
+import '../../core/library/favourite_train.dart';
+import '../../core/library/library_state.dart';
+import '../../providers/library_controller.dart';
 import '../../repositories/train_repository.dart';
 import '../../services/api_client.dart';
 import 'capture_script.dart';
@@ -114,8 +117,9 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
 
     // Not in the pack: ask the Worker for the provider's schedule.
     try {
-      final ApiResponse response =
-          await ref.read(apiClientProvider).get('/v1/schedule/$train');
+      final ApiResponse response = await ref
+          .read(apiClientProvider)
+          .get('/v1/schedule/$train');
       final List<StopTime>? parsed = ScheduleParser.parse(response.data);
       if (parsed != null) {
         return parsed;
@@ -156,7 +160,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     if (stops.length < 2) {
       setState(() {
         _running = false;
-        _error = 'Is train ka schedule nahi mila. Pack me bhi nahi hai aur '
+        _error =
+            'Is train ka schedule nahi mila. Pack me bhi nahi hai aur '
             'provider se bhi nahi aaya.';
         _debugReport = _captureText();
       });
@@ -221,7 +226,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
         _status = status;
         _coaches = coaches;
         _progress = '';
-        _error = 'Is train ka chart abhi bana nahi hai. Chart aam taur pe '
+        _error =
+            'Is train ka chart abhi bana nahi hai. Chart aam taur pe '
             'gaadi chalne se 8-10 ghante pehle banta hai.';
       });
       return;
@@ -256,7 +262,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       _progress = '';
       // Honest: the berth-level fields are still not verified, so no plan is
       // invented from the coach summary alone.
-      _error = 'Chart ke andar berth-level fields abhi verify nahi hue. '
+      _error =
+          'Chart ke andar berth-level fields abhi verify nahi hue. '
           'Neeche se debug report copy karke bhejein, phir main plan banaunga.';
       _debugReport = _captureText();
       if (originFromResponse != null && originFromResponse != origin) {
@@ -293,9 +300,35 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     }
   }
 
+  /// Saved trains come from the same on-device store the rest of the app uses.
+  void _toggleSave() {
+    final String number = _train.text.trim();
+    if (number.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pehle train number daalein')),
+      );
+      return;
+    }
+    final LibraryState library = ref.read(libraryControllerProvider);
+    final bool saved = library.favourites.any(
+      (FavouriteTrain f) => f.number == number,
+    );
+    ref
+        .read(libraryControllerProvider.notifier)
+        .toggleFavourite(FavouriteTrain(number: number, name: number));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(saved ? 'Save hata diya' : 'Save ho gaya')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final LibraryState library = ref.watch(libraryControllerProvider);
+    final List<FavouriteTrain> saved = library.favourites;
+    final bool isSaved = saved.any(
+      (FavouriteTrain f) => f.number == _train.text.trim(),
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Chart ke baad seat plan')),
@@ -313,10 +346,39 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
           ListView(
             padding: const EdgeInsets.all(16),
             children: <Widget>[
-              TextField(
-                controller: _train,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Train number'),
+              if (saved.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: <Widget>[
+                      for (final FavouriteTrain train in saved)
+                        ActionChip(
+                          label: Text('${train.number} ${train.name}'),
+                          onPressed: () =>
+                              setState(() => _train.text = train.number),
+                        ),
+                    ],
+                  ),
+                ),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextField(
+                      controller: _train,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Train number',
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: isSaved ? 'Save hatao' : 'Save karo',
+                    onPressed: _toggleSave,
+                    icon: Icon(isSaved ? Icons.star : Icons.star_border),
+                  ),
+                ],
               ),
               const SizedBox(height: 12),
               Row(

@@ -149,7 +149,7 @@ class _ChartProbeScreenState extends State<ChartProbeScreen> {
               report.anyOk
                   ? 'Kam se kam ek endpoint ne jawab diya. Report bhej dein.'
                   : 'Kisi endpoint ne jawab nahi diya. Report bhej dein, main '
-                      'agla raasta (WebView) banaunga.',
+                        'agla raasta (WebView) banaunga.',
               style: theme.textTheme.bodySmall,
             ),
           ],

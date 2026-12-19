@@ -53,8 +53,9 @@ class _PnrScreenState extends ConsumerState<PnrScreen> {
     });
 
     try {
-      final PnrStatus result =
-          await ref.read(journeyRepositoryProvider).pnrFor(value);
+      final PnrStatus result = await ref
+          .read(journeyRepositoryProvider)
+          .pnrFor(value);
       if (!mounted) {
         return;
       }

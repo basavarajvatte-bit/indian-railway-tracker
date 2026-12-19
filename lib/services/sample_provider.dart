@@ -12,12 +12,12 @@ import 'rail_data_provider.dart';
 /// result: those capabilities are deliberately absent.
 class SampleRailDataProvider extends RailDataProvider {
   SampleRailDataProvider({DateTime? now})
-      : _meta = DataMeta(
-          source: 'Sample data — development only',
-          kind: DataKind.scheduled,
-          fetchedAt: now ?? DateTime.now().toUtc(),
-          confidence: Confidence.none,
-        );
+    : _meta = DataMeta(
+        source: 'Sample data — development only',
+        kind: DataKind.scheduled,
+        fetchedAt: now ?? DateTime.now().toUtc(),
+        confidence: Confidence.none,
+      );
 
   final DataMeta _meta;
 
@@ -26,45 +26,45 @@ class SampleRailDataProvider extends RailDataProvider {
 
   @override
   Set<RailCapability> get capabilities => const <RailCapability>{
-        RailCapability.trainSearch,
-        RailCapability.timetable,
-      };
+    RailCapability.trainSearch,
+    RailCapability.timetable,
+  };
 
   List<Train> get _trains => <Train>[
-        Train(
-          number: '12951',
-          name: 'Mumbai Rajdhani Express',
-          category: 'Rajdhani',
-          fromCode: 'MMCT',
-          toCode: 'NDLS',
-          departure: '17:00',
-          arrival: '08:32',
-          runningDays: const <int>[1, 2, 3, 4, 5, 6, 7],
-          meta: _meta,
-        ),
-        Train(
-          number: '12009',
-          name: 'Shatabdi Express',
-          category: 'Shatabdi',
-          fromCode: 'MMCT',
-          toCode: 'ADI',
-          departure: '06:25',
-          arrival: '12:55',
-          runningDays: const <int>[1, 2, 3, 4, 5, 6],
-          meta: _meta,
-        ),
-        Train(
-          number: '22221',
-          name: 'Vande Bharat Express',
-          category: 'Vande Bharat',
-          fromCode: 'CSMT',
-          toCode: 'NJP',
-          departure: '05:50',
-          arrival: '21:20',
-          runningDays: const <int>[1, 2, 3, 4, 5, 6],
-          meta: _meta,
-        ),
-      ];
+    Train(
+      number: '12951',
+      name: 'Mumbai Rajdhani Express',
+      category: 'Rajdhani',
+      fromCode: 'MMCT',
+      toCode: 'NDLS',
+      departure: '17:00',
+      arrival: '08:32',
+      runningDays: const <int>[1, 2, 3, 4, 5, 6, 7],
+      meta: _meta,
+    ),
+    Train(
+      number: '12009',
+      name: 'Shatabdi Express',
+      category: 'Shatabdi',
+      fromCode: 'MMCT',
+      toCode: 'ADI',
+      departure: '06:25',
+      arrival: '12:55',
+      runningDays: const <int>[1, 2, 3, 4, 5, 6],
+      meta: _meta,
+    ),
+    Train(
+      number: '22221',
+      name: 'Vande Bharat Express',
+      category: 'Vande Bharat',
+      fromCode: 'CSMT',
+      toCode: 'NJP',
+      departure: '05:50',
+      arrival: '21:20',
+      runningDays: const <int>[1, 2, 3, 4, 5, 6],
+      meta: _meta,
+    ),
+  ];
 
   @override
   Future<List<Train>> searchTrains(String query) async {
