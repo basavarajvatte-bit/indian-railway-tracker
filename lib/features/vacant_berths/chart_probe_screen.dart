@@ -40,7 +40,8 @@ class _ChartProbeScreenState extends State<ChartProbeScreen> {
         !RegExp(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$').hasMatch(date)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text('Train number and date (YYYY-MM-DD) chahiye')),
+          content: Text('Train number and date (YYYY-MM-DD) chahiye'),
+        ),
       );
       return;
     }
@@ -51,8 +52,10 @@ class _ChartProbeScreenState extends State<ChartProbeScreen> {
       _probe = ChartProbe();
     });
 
-    final ProbeReport report =
-        await _probe!.run(trainNumber: train, date: date);
+    final ProbeReport report = await _probe!.run(
+      trainNumber: train,
+      date: date,
+    );
     if (!mounted) {
       return;
     }
@@ -69,9 +72,8 @@ class _ChartProbeScreenState extends State<ChartProbeScreen> {
     }
     await Clipboard.setData(ClipboardData(text: report.toText()));
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Report copy ho gayi')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Report copy ho gayi')));
     }
   }
 
@@ -99,8 +101,9 @@ class _ChartProbeScreenState extends State<ChartProbeScreen> {
           const SizedBox(height: 12),
           TextField(
             controller: _date,
-            decoration:
-                const InputDecoration(labelText: 'Journey date (YYYY-MM-DD)'),
+            decoration: const InputDecoration(
+              labelText: 'Journey date (YYYY-MM-DD)',
+            ),
           ),
           const SizedBox(height: 16),
           FilledButton(
@@ -119,8 +122,9 @@ class _ChartProbeScreenState extends State<ChartProbeScreen> {
                 padding: const EdgeInsets.all(14),
                 child: SelectableText(
                   report.toText(),
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(fontFamily: 'monospace'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontFamily: 'monospace',
+                  ),
                 ),
               ),
             ),
@@ -135,7 +139,7 @@ class _ChartProbeScreenState extends State<ChartProbeScreen> {
               report.anyOk
                   ? 'Kam se kam ek endpoint ne jawab diya. Report bhej dein.'
                   : 'Kisi endpoint ne jawab nahi diya. Report bhej dein, main '
-                      'agla raasta (WebView) banaunga.',
+                        'agla raasta (WebView) banaunga.',
               style: theme.textTheme.bodySmall,
             ),
           ],

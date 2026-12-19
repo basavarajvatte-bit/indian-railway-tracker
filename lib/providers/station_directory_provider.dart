@@ -9,8 +9,8 @@ import '../core/stations/station_directory.dart';
 /// airplane mode and the first result is instant.
 final FutureProvider<StationDirectory> stationDirectoryProvider =
     FutureProvider<StationDirectory>((Ref ref) async {
-  final String raw = await rootBundle.loadString(
-    'assets/data/stations.json',
-  );
-  return StationDirectory.fromJsonString(raw);
-});
+      final String raw = await rootBundle.loadString(
+        'assets/data/stations.json',
+      );
+      return StationDirectory.fromJsonString(raw);
+    });

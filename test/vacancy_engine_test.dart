@@ -3,9 +3,9 @@ import 'package:railpath/features/vacant_berths/models.dart';
 import 'package:railpath/features/vacant_berths/vacancy_engine.dart';
 
 List<StopPoint> stops(int count) => List<StopPoint>.generate(
-      count,
-      (int i) => StopPoint(code: 'S$i', km: i * 100),
-    );
+  count,
+  (int i) => StopPoint(code: 'S$i', km: i * 100),
+);
 
 void main() {
   group('vacant segments', () {
@@ -121,7 +121,7 @@ void main() {
     test('one berth free for the whole trip is a direct plan', () {
       final List<SeatPlan> plans = VacancyEngine.planSeatHopping(
         berths: <Berth>[
-          berth('S1', 1, const <VacantSegment>[VacantSegment(from: 0, to: 5)])
+          berth('S1', 1, const <VacantSegment>[VacantSegment(from: 0, to: 5)]),
         ],
         from: 0,
         to: 5,
@@ -175,12 +175,12 @@ void main() {
     test('an occupied berth is never used', () {
       final List<SeatPlan> plans = VacancyEngine.planSeatHopping(
         berths: <Berth>[
-          Berth(
+          const Berth(
             coach: 'S1',
             number: 1,
             type: 'LB',
             state: Occupancy.occupied,
-            segments: const <VacantSegment>[VacantSegment(from: 0, to: 5)],
+            segments: <VacantSegment>[VacantSegment(from: 0, to: 5)],
           ),
         ],
         from: 0,
@@ -193,7 +193,9 @@ void main() {
       expect(
         VacancyEngine.planSeatHopping(
           berths: <Berth>[
-            berth('S1', 1, const <VacantSegment>[VacantSegment(from: 0, to: 5)])
+            berth('S1', 1, const <VacantSegment>[
+              VacantSegment(from: 0, to: 5),
+            ]),
           ],
           from: 3,
           to: 3,

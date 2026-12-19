@@ -8,20 +8,23 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('LibraryState', () {
-    test('a new search goes to the front and duplicates move, not multiply',
-        () {
-      const LibraryState empty = LibraryState();
-      final LibraryState one = empty.withRecent('12951');
-      final LibraryState two = one.withRecent('shatabdi');
-      final LibraryState again = two.withRecent('12951');
+    test(
+      'a new search goes to the front and duplicates move, not multiply',
+      () {
+        const LibraryState empty = LibraryState();
+        final LibraryState one = empty.withRecent('12951');
+        final LibraryState two = one.withRecent('shatabdi');
+        final LibraryState again = two.withRecent('12951');
 
-      expect(two.recentSearches, <String>['shatabdi', '12951']);
-      expect(again.recentSearches, <String>['12951', 'shatabdi']);
-    });
+        expect(two.recentSearches, <String>['shatabdi', '12951']);
+        expect(again.recentSearches, <String>['12951', 'shatabdi']);
+      },
+    );
 
     test('matching ignores case, so "Shatabdi" does not sit twice', () {
-      final LibraryState state =
-          const LibraryState().withRecent('Shatabdi').withRecent('shatabdi');
+      final LibraryState state = const LibraryState()
+          .withRecent('Shatabdi')
+          .withRecent('shatabdi');
       expect(state.recentSearches, hasLength(1));
     });
 
@@ -42,8 +45,10 @@ void main() {
     });
 
     test('toggling a favourite adds it, then removes it', () {
-      const FavouriteTrain train =
-          FavouriteTrain(number: '12951', name: 'Mumbai Rajdhani Express');
+      const FavouriteTrain train = FavouriteTrain(
+        number: '12951',
+        name: 'Mumbai Rajdhani Express',
+      );
       const LibraryState empty = LibraryState();
 
       final LibraryState added = empty.withFavouriteToggled(train);
@@ -61,10 +66,11 @@ void main() {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       const LibraryStore store = LibraryStore();
 
-      final LibraryState state =
-          const LibraryState().withRecent('12951').withFavouriteToggled(
-                const FavouriteTrain(number: '12009', name: 'Shatabdi Express'),
-              );
+      final LibraryState state = const LibraryState()
+          .withRecent('12951')
+          .withFavouriteToggled(
+            const FavouriteTrain(number: '12009', name: 'Shatabdi Express'),
+          );
       await store.save(state);
       final LibraryState restored = await store.load();
 
@@ -86,8 +92,7 @@ void main() {
       expect(restored.recentSearches, <String>['12951']);
     });
 
-    test('a malformed favourite object is dropped, the good one is kept',
-        () async {
+    test('a malformed favourite object is dropped, the good one is kept', () async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         'library.favourites':
             '[{"number":"12951","name":"Rajdhani"},{"number":""},{"name":"x"}]',

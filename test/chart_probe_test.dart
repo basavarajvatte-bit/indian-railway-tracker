@@ -14,7 +14,7 @@ void main() {
             <String, dynamic>{
               'trainNo': '12951',
               'coach': 'S1',
-              'secretToken': 'abc123'
+              'secretToken': 'abc123',
             },
           ],
         }),
@@ -23,8 +23,10 @@ void main() {
     });
     final ChartProbe probe = ChartProbe(client: mock);
 
-    final ProbeReport report =
-        await probe.run(trainNumber: '12951', date: '2026-12-19');
+    final ProbeReport report = await probe.run(
+      trainNumber: '12951',
+      date: '2026-12-19',
+    );
     final String text = report.toText();
 
     expect(report.results.first.statusCode, 200);
@@ -44,8 +46,10 @@ void main() {
     });
     final ChartProbe probe = ChartProbe(client: mock);
 
-    final ProbeReport report =
-        await probe.run(trainNumber: '12951', date: '2026-12-19');
+    final ProbeReport report = await probe.run(
+      trainNumber: '12951',
+      date: '2026-12-19',
+    );
 
     expect(report.results.first.fieldNames.first, contains('captcha'));
     expect(report.results.first.isJson, isFalse);
@@ -59,8 +63,10 @@ void main() {
     });
     final ChartProbe probe = ChartProbe(client: mock);
 
-    final ProbeReport report =
-        await probe.run(trainNumber: '12951', date: '2026-12-19');
+    final ProbeReport report = await probe.run(
+      trainNumber: '12951',
+      date: '2026-12-19',
+    );
 
     expect(report.results.first.statusCode, isNull);
     expect(report.results.first.error, contains('SocketExceptionStub'));

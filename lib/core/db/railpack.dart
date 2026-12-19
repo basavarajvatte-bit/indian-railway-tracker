@@ -53,11 +53,11 @@ class RailPack {
 
   /// Provenance attached to every train and station read from the pack.
   DataMeta get dataMeta => DataMeta(
-        source: meta.sourceLabel,
-        kind: DataKind.scheduled,
-        fetchedAt: _snapshotDate(),
-        confidence: Confidence.medium,
-      );
+    source: meta.sourceLabel,
+    kind: DataKind.scheduled,
+    fetchedAt: _snapshotDate(),
+    confidence: Confidence.medium,
+  );
 
   DateTime _snapshotDate() {
     final DateTime? parsed = DateTime.tryParse(meta.snapshotDate);
@@ -125,20 +125,22 @@ class RailPack {
     );
 
     final DataMeta meta = dataMeta;
-    return rows.map((Row row) {
-      return Train(
-        number: row['train_no'] as String,
-        name: row['train_name'] as String,
-        // The pack carries no category, so none is claimed.
-        category: '',
-        fromCode: (row['from_code'] as String?) ?? '',
-        toCode: (row['to_code'] as String?) ?? '',
-        departure: (row['from_dep'] as String?) ?? '--:--',
-        arrival: (row['to_arr'] as String?) ?? '--:--',
-        runningDays: const <int>[],
-        meta: meta,
-      );
-    }).toList(growable: false);
+    return rows
+        .map((Row row) {
+          return Train(
+            number: row['train_no'] as String,
+            name: row['train_name'] as String,
+            // The pack carries no category, so none is claimed.
+            category: '',
+            fromCode: (row['from_code'] as String?) ?? '',
+            toCode: (row['to_code'] as String?) ?? '',
+            departure: (row['from_dep'] as String?) ?? '--:--',
+            arrival: (row['to_arr'] as String?) ?? '--:--',
+            runningDays: const <int>[],
+            meta: meta,
+          );
+        })
+        .toList(growable: false);
   }
 
   /// Trains that stop at both stations, in the order they leave the first one.
@@ -173,36 +175,38 @@ class RailPack {
     );
 
     final DataMeta meta = dataMeta;
-    return rows.map((Row row) {
-      final String? fromDep = row['from_dep'] as String?;
-      final String? toArr = row['to_arr'] as String?;
-      final int? fromDay = row['from_day'] as int?;
-      final int? toDay = row['to_day'] as int?;
-      return TrainsBetweenResult(
-        train: Train(
-          number: row['train_no'] as String,
-          name: row['train_name'] as String,
-          category: '',
-          fromCode: from,
-          toCode: to,
-          departure: (row['from_dep'] as String?) ?? '--:--',
-          arrival: (row['to_arr'] as String?) ?? '--:--',
-          runningDays: const <int>[],
-          meta: meta,
-        ),
-        fromDeparture: fromDep,
-        toArrival: toArr,
-        fromDay: fromDay,
-        toDay: toDay,
-        trainType: row['train_type'] as String?,
-        durationMinutes: TrainsBetweenResult.durationBetween(
-          fromDeparture: fromDep,
-          toArrival: toArr,
-          fromDay: fromDay,
-          toDay: toDay,
-        ),
-      );
-    }).toList(growable: false);
+    return rows
+        .map((Row row) {
+          final String? fromDep = row['from_dep'] as String?;
+          final String? toArr = row['to_arr'] as String?;
+          final int? fromDay = row['from_day'] as int?;
+          final int? toDay = row['to_day'] as int?;
+          return TrainsBetweenResult(
+            train: Train(
+              number: row['train_no'] as String,
+              name: row['train_name'] as String,
+              category: '',
+              fromCode: from,
+              toCode: to,
+              departure: (row['from_dep'] as String?) ?? '--:--',
+              arrival: (row['to_arr'] as String?) ?? '--:--',
+              runningDays: const <int>[],
+              meta: meta,
+            ),
+            fromDeparture: fromDep,
+            toArrival: toArr,
+            fromDay: fromDay,
+            toDay: toDay,
+            trainType: row['train_type'] as String?,
+            durationMinutes: TrainsBetweenResult.durationBetween(
+              fromDeparture: fromDep,
+              toArrival: toArr,
+              fromDay: fromDay,
+              toDay: toDay,
+            ),
+          );
+        })
+        .toList(growable: false);
   }
 
   /// Every stop on a train's route, in order.
@@ -217,18 +221,20 @@ class RailPack {
       ''',
       <Object?>[trainNumber],
     );
-    return rows.map((Row row) {
-      return Stop(
-        sequence: row['sl_no'] as int,
-        stationCode: row['station_code'] as String,
-        stationName: row['station_name'] as String?,
-        arrival: row['arrival'] as String?,
-        departure: row['departure'] as String?,
-        distanceKm: row['distance_km'] as int?,
-        haltMinutes: row['halt_minutes'] as int?,
-        day: row['day'] as int?,
-      );
-    }).toList(growable: false);
+    return rows
+        .map((Row row) {
+          return Stop(
+            sequence: row['sl_no'] as int,
+            stationCode: row['station_code'] as String,
+            stationName: row['station_name'] as String?,
+            arrival: row['arrival'] as String?,
+            departure: row['departure'] as String?,
+            distanceKm: row['distance_km'] as int?,
+            haltMinutes: row['halt_minutes'] as int?,
+            day: row['day'] as int?,
+          );
+        })
+        .toList(growable: false);
   }
 
   /// Station search by code (prefix) or name (contains).
@@ -249,15 +255,17 @@ class RailPack {
     );
 
     final DataMeta meta = dataMeta;
-    return rows.map((Row row) {
-      return Station(
-        code: row['station_code'] as String,
-        name: row['station_name'] as String,
-        latitude: (row['latitude'] as num?)?.toDouble(),
-        longitude: (row['longitude'] as num?)?.toDouble(),
-        meta: meta,
-      );
-    }).toList(growable: false);
+    return rows
+        .map((Row row) {
+          return Station(
+            code: row['station_code'] as String,
+            name: row['station_name'] as String,
+            latitude: (row['latitude'] as num?)?.toDouble(),
+            longitude: (row['longitude'] as num?)?.toDouble(),
+            meta: meta,
+          );
+        })
+        .toList(growable: false);
   }
 
   void dispose() => _db.dispose();

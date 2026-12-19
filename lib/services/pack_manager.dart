@@ -9,8 +9,8 @@ import '../core/db/railpack.dart';
 /// usable, and how a new one arrives.
 class PackManager {
   PackManager({http.Client? client, Future<Directory> Function()? directory})
-      : _client = client ?? http.Client(),
-        _directory = directory ?? getApplicationSupportDirectory;
+    : _client = client ?? http.Client(),
+      _directory = directory ?? getApplicationSupportDirectory;
 
   final http.Client _client;
   final Future<Directory> Function() _directory;

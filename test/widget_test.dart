@@ -25,8 +25,9 @@ Widget wrap(Widget child, {Locale? locale}) {
 }
 
 void main() {
-  testWidgets('home shows the from and to card and both search rows',
-      (WidgetTester tester) async {
+  testWidgets('home shows the from and to card and both search rows', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const ProviderScope(child: RailPathApp()));
     await tester.pumpAndSettle();
 

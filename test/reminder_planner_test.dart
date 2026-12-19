@@ -72,7 +72,7 @@ void main() {
         '25:00',
         '12:70',
         '17',
-        '1:2:3'
+        '1:2:3',
       ]) {
         expect(
           ReminderPlanner.departureMoment(
