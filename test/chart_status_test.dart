@@ -42,6 +42,26 @@ void main() {
     expect(ChartStatus.parse(null).prepared, ChartPrepared.unknown);
   });
 
+  test('the remote station code comes from the chart, never from the journey',
+      () {
+    final ChartStatus status = ChartStatus.parse(<String, dynamic>{
+      'chartStatusResponseDto': <String, dynamic>{
+        'chartOneFlag': true,
+        'chartTwoFlag': false,
+        'remoteStationCode': 'SUR',
+      },
+    });
+
+    expect(status.remoteStationCode, 'SUR');
+    expect(
+      ChartStatus.parse(<String, dynamic>{
+        'chartStatusResponseDto': <String, dynamic>{'chartOneFlag': true},
+      }).remoteStationCode,
+      isNull,
+      reason: 'a missing code must stay null, not become the boarding station',
+    );
+  });
+
   test('origin date comes from trainStartDate', () {
     final DateTime? origin = ChartStatus.originDate(<String, dynamic>{
       'trainStartDate': '2026-12-19T00:00:00',

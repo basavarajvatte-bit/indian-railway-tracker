@@ -12,12 +12,17 @@ class ChartStatus {
     this.chartOneFlag,
     this.chartTwoFlag,
     this.chartStatus,
+    this.remoteStationCode,
   });
 
   final ChartPrepared prepared;
   final bool? chartOneFlag;
   final bool? chartTwoFlag;
   final String? chartStatus;
+
+  /// The station the chart is being read from, as the page reports it. This is
+  /// what coachComposition must be given; it is never guessed from the journey.
+  final String? remoteStationCode;
 
   /// Reads the verified fields out of a trainComposition response.
   static ChartStatus parse(Object? payload) {
@@ -34,12 +39,15 @@ class ChartStatus {
     final bool? two = _asBool(dto['chartTwoFlag']);
     final String? text = dto['chartStatus']?.toString();
 
+    final String? remote = dto['remoteStationCode']?.toString();
+
     if (one == true || two == true) {
       return ChartStatus(
         prepared: ChartPrepared.prepared,
         chartOneFlag: one,
         chartTwoFlag: two,
         chartStatus: text,
+        remoteStationCode: remote,
       );
     }
     if (one == false && two == false) {
@@ -48,6 +56,7 @@ class ChartStatus {
         chartOneFlag: one,
         chartTwoFlag: two,
         chartStatus: text,
+        remoteStationCode: remote,
       );
     }
     // One known flag plus one missing flag is not enough to claim anything.
@@ -56,6 +65,7 @@ class ChartStatus {
       chartOneFlag: one,
       chartTwoFlag: two,
       chartStatus: text,
+      remoteStationCode: remote,
     );
   }
 

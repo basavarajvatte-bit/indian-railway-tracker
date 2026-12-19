@@ -372,6 +372,21 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       return;
     }
 
+    final String? remoteStation = status.remoteStationCode;
+    if (remoteStation == null || remoteStation.isEmpty) {
+      setState(() {
+        _running = false;
+        _status = status;
+        _coaches = coaches;
+        _progress = '';
+        _error =
+            'Chart ne remote station ka code nahi diya. Guess nahi karunga — '
+            'neeche se debug report copy karke bhejein.';
+        _debugReport = _captureText();
+      });
+      return;
+    }
+
     // Coach by coach, one at a time, with a gap between calls.
     for (int i = 0; i < coaches.length; i++) {
       final ChartCoach coach = coaches[i];
@@ -384,7 +399,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
         body: <String, Object?>{
           'trainNo': train,
           'boardingStation': from,
-          'remoteStation': from,
+          'remoteStation': remoteStation,
           'trainSourceStation': stops.first.code,
           'jDate': jDate,
           'coach': coach.name,
