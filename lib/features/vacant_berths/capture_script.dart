@@ -83,8 +83,59 @@ class CaptureScript {
   // Field NAMES at every level, never values. Arrays are followed through their
   // first item only, so "bdd[0].bsd[0].berthNo" style names come out without
   // walking thousands of records.
+  // Values are read ONLY for these fields, and never for a personal one.
+  var VALUE_KEYS = ['berthno', 'berthnumber', 'berthtype', 'berthstatus',
+                    'occupied', 'occupancy', 'isoccupied', 'available',
+                    'boardingstation', 'destinationstation', 'fromstation',
+                    'tostation', 'class', 'cls', 'classcode', 'quota'];
+  var PERSONAL = ['name', 'age', 'gender', 'sex', 'pnr', 'mobile', 'phone',
+                  'email', 'address', 'passenger', 'dob', 'aadhaar'];
+
+  function isPersonalKey(key) {
+    var k = (key || '').toLowerCase();
+    for (var i = 0; i < PERSONAL.length; i++) {
+      if (k.indexOf(PERSONAL[i]) !== -1) { return true; }
+    }
+    return false;
+  }
+
+  function valueKeyAllowed(key) {
+    if (isPersonalKey(key)) { return false; }
+    var k = (key || '').toLowerCase();
+    for (var i = 0; i < VALUE_KEYS.length; i++) {
+      if (k.indexOf(VALUE_KEYS[i]) !== -1) { return true; }
+    }
+    return false;
+  }
+
+  // Distinct values with counts, at most 20 per field.
+  function collectValues(node, prefix, depth, out) {
+    if (depth > 5) { return; }
+    if (Array.isArray(node)) {
+      for (var i = 0; i < node.length && i < 40; i++) {
+        collectValues(node[i], prefix, depth + 1, out);
+      }
+      return;
+    }
+    if (!node || typeof node !== 'object') { return; }
+    Object.keys(node).forEach(function (k) {
+      var path = prefix ? prefix + '.' + k : k;
+      var value = node[k];
+      if (valueKeyAllowed(k) && (typeof value === 'string' ||
+          typeof value === 'number' || typeof value === 'boolean')) {
+        var bucket = out[path] || (out[path] = {});
+        if (Object.keys(bucket).length < 20 || bucket.hasOwnProperty(String(value))) {
+          var key = String(value).slice(0, 40);
+          bucket[key] = (bucket[key] || 0) + 1;
+        }
+      } else if (value && typeof value === 'object') {
+        collectValues(value, path, depth + 1, out);
+      }
+    });
+  }
+
   function collectPaths(node, prefix, depth, out) {
-    if (depth > 4 || out.length >= 120) { return; }
+    if (depth > 5 || out.length >= 120) { return; }
     if (Array.isArray(node)) {
       if (node.length > 0) { collectPaths(node[0], prefix + '[0]', depth + 1, out); }
       return;
@@ -99,7 +150,7 @@ class CaptureScript {
   }
 
   function responseShape(text) {
-    var keys = [], counts = {}, paths = [];
+    var keys = [], counts = {}, paths = [], values = {};
     try {
       var parsed = JSON.parse(text);
       keys = Object.keys(parsed);
@@ -107,8 +158,9 @@ class CaptureScript {
         if (Array.isArray(parsed[k])) { counts[k] = parsed[k].length; }
       });
       collectPaths(parsed, '', 0, paths);
+      collectValues(parsed, '', 0, values);
     } catch (e) { /* HTML or plain text */ }
-    return { keys: keys, counts: counts, paths: paths };
+    return { keys: keys, counts: counts, paths: paths, values: values };
   }
 
   function recordError(method, url, init, error) {
@@ -150,7 +202,8 @@ class CaptureScript {
         status: status || 0,
         rKeys: resp.keys,
         rCounts: resp.counts,
-        rPaths: resp.paths
+        rPaths: resp.paths,
+        rVals: resp.values
       });
       if (window.__railpathCapture.length > 60) { window.__railpathCapture.shift(); }
     } catch (e) { /* never break the page */ }

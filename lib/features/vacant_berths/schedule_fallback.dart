@@ -43,10 +43,7 @@ class ScheduleParser {
     'std',
     'scheduleddeparture',
   ];
-  static const List<String> _dayKeys = <String>[
-    'day',
-    'daycount',
-  ];
+  static const List<String> _dayKeys = <String>['day', 'daycount'];
   static const List<String> _arrivalDayKeys = <String>['arrivalday'];
   static const List<String> _departureDayKeys = <String>['departureday'];
   static const List<String> _kmKeys = <String>['distance', 'distancekm', 'km'];

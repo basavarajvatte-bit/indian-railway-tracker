@@ -22,6 +22,7 @@ class CapturedRequest {
     this.responseKeys = const <String>[],
     this.responseCounts = const <String, int>{},
     this.responsePaths = const <String>[],
+    this.responseValues = const <String, Map<String, int>>{},
   });
 
   final String method;
@@ -38,6 +39,11 @@ class CapturedRequest {
   /// Field names at every level, like `cdd[0].bdd[0].bsd[0].berthNo`. Names
   /// only: no value ever reaches this list.
   final List<String> responsePaths;
+
+  /// Distinct values with counts, for the non-personal fields only (berth
+  /// number, berth type, occupied flag, boarding and destination station,
+  /// berth status, class, quota). Everything else stays names-only.
+  final Map<String, Map<String, int>> responseValues;
 
   static CapturedRequest? fromJson(Object? node) {
     if (node is! Map<String, dynamic>) {
@@ -60,6 +66,7 @@ class CapturedRequest {
       responseKeys: _stringList(node['rKeys']),
       responseCounts: _intMap(node['rCounts']),
       responsePaths: _stringList(node['rPaths']),
+      responseValues: _valueMap(node['rVals']),
     );
   }
 
@@ -76,6 +83,20 @@ class CapturedRequest {
     }
     return value.map(
       (String key, Object? v) => MapEntry<String, String>(key, v.toString()),
+    );
+  }
+
+  static Map<String, Map<String, int>> _valueMap(Object? value) {
+    if (value is! Map<String, dynamic>) {
+      return const <String, Map<String, int>>{};
+    }
+    return value.map(
+      (String key, Object? bucket) => MapEntry<String, Map<String, int>>(
+        key,
+        bucket is Map<String, dynamic>
+            ? _intMap(bucket)
+            : const <String, int>{},
+      ),
     );
   }
 
@@ -174,6 +195,15 @@ class CaptureReport {
       }
       if (request.responseCounts.isNotEmpty) {
         buffer.writeln('response counts: ${_pairs(request.responseCounts)}');
+      }
+      if (request.responseValues.isNotEmpty) {
+        buffer.writeln('value sets (allowlisted fields only):');
+        request.responseValues.forEach((String path, Map<String, int> values) {
+          final String pairs = values.entries
+              .map((MapEntry<String, int> e) => '${e.key}(${e.value})')
+              .join(', ');
+          buffer.writeln('  $path: $pairs');
+        });
       }
       if (request.responsePaths.isNotEmpty) {
         buffer.writeln('response field paths:');

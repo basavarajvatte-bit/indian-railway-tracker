@@ -30,6 +30,20 @@ and `rate_limiter.dart` holds the rate limits.
 - **Rate limit:** at most 30 requests a minute, a minimum gap between calls, one
   retry, and a 10-minute cache for the same train and date.
 
+### What the debug report may contain (value allowlist)
+
+The report carries field **names**, status codes and array counts. Values are
+read only for these non-personal fields, as a distinct set with counts, at most
+20 per field:
+
+berth number, berth type, berth status, occupied/vacant flag, boarding station,
+destination station, class, quota.
+
+Every other field is names-only. A personal field (name, age, gender, PNR,
+mobile, email, address, passenger, DOB, Aadhaar) is never read, never stored and
+never printed, and the allowlist check refuses it even if a key contains one of
+those words. This is enforced in `capture_script.dart` and covered by tests.
+
 Everything else in this project still forbids scraping NTES and IRCTC.
 
 ## Workflow

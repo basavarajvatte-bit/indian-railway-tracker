@@ -115,6 +115,38 @@ void main() {
     expect(text, contains('cdd[0].bdd[0].bsd[0].berthNo'));
   });
 
+  test('value sets are printed for allowlisted fields only', () {
+    final String json = jsonEncode(<dynamic>[
+      <String, dynamic>{
+        'method': 'POST',
+        'path': '/online-charts/api/coachComposition',
+        'status': 200,
+        'rKeys': <String>['bdd'],
+        'rCounts': <String, int>{'bdd': 80},
+        'rPaths': <String>[
+          'bdd',
+          'bdd[0].bsd',
+          'bdd[0].bsd[0].berthNo',
+          'bdd[0].bsd[0].occupancy',
+        ],
+        'rVals': <String, dynamic>{
+          'bdd[0].bsd[0].berthNo': <String, int>{'1': 1, '2': 1},
+          'bdd[0].bsd[0].occupancy': <String, int>{'false': 30, 'true': 50},
+          'bdd[0].bsd[0].boardingStation': <String, int>{'SUR': 12},
+        },
+      },
+    ]);
+
+    final CaptureReport report = CaptureReport.parse(json);
+    final String text = report.toText();
+
+    expect(text, contains('value sets (allowlisted fields only):'));
+    expect(text, contains('occupancy: false(30), true(50)'));
+    expect(text, contains('boardingStation: SUR(12)'));
+    // Personal values must never appear, whatever the page sent.
+    expect(text, isNot(contains('passengerName')));
+  });
+
   test('rubbish is ignored rather than guessed at', () {
     expect(CaptureReport.parse('not json').isEmpty, isTrue);
     expect(CaptureReport.parse('{"a":1}').isEmpty, isTrue);
