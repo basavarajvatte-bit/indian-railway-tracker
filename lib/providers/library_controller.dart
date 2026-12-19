@@ -29,12 +29,15 @@ class LibraryController extends StateNotifier<LibraryState> {
   }
 }
 
-final Provider<LibraryStore> libraryStoreProvider =
-    Provider<LibraryStore>((Ref ref) => const LibraryStore());
+final Provider<LibraryStore> libraryStoreProvider = Provider<LibraryStore>(
+  (Ref ref) => const LibraryStore(),
+);
 
 final StateNotifierProvider<LibraryController, LibraryState>
     libraryControllerProvider =
     StateNotifierProvider<LibraryController, LibraryState>((Ref ref) {
   return LibraryController(
-      ref.watch(libraryStoreProvider), const LibraryState());
+    ref.watch(libraryStoreProvider),
+    const LibraryState(),
+  );
 });

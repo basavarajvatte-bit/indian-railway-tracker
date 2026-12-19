@@ -92,6 +92,18 @@ class AppStrings {
   String get timetableOnlyNotice => _get('timetableOnlyNotice');
   String get notAvailable => _get('notAvailable');
   String get stationSearchHint => _get('stationSearchHint');
+  String get fromStation => _get('fromStation');
+  String get toStation => _get('toStation');
+  String get findTrains => _get('findTrains');
+  String get trainNoOrName => _get('trainNoOrName');
+  String get departureBoard => _get('departureBoard');
+  String get searchHistory => _get('searchHistory');
+  String get explore => _get('explore');
+  String get swapStations => _get('swapStations');
+  String get selectStation => _get('selectStation');
+  String get selectBothStations => _get('selectBothStations');
+  String get notConnected => _get('notConnected');
+  String get trainsBetweenPending => _get('trainsBetweenPending');
   String get remindMe => _get('remindMe');
   String get reminderLeadTime => _get('reminderLeadTime');
   String get reminderTooLate => _get('reminderTooLate');
@@ -193,6 +205,19 @@ const Map<String, String> _en = <String, String>{
       'The source could only answer from the timetable, so this is not a live position.',
   'notAvailable': 'Not available',
   'stationSearchHint': 'Station code or name',
+  'fromStation': 'From station',
+  'toStation': 'To station',
+  'findTrains': 'Find trains',
+  'trainNoOrName': 'Train No. / Train Name',
+  'departureBoard': 'Station departure board',
+  'searchHistory': 'Search history',
+  'explore': 'Explore',
+  'swapStations': 'Swap stations',
+  'selectStation': 'Select station',
+  'selectBothStations': 'Pick both stations first',
+  'notConnected': 'Not connected',
+  'trainsBetweenPending':
+      'Trains between two stations is not built yet. For now, search a train by number or name.',
   'remindMe': 'Remind me',
   'reminderLeadTime': 'Reminder lead time',
   'reminderTooLate': 'That departure is too soon to remind you',
@@ -283,6 +308,19 @@ const Map<String, String> _hi = <String, String>{
       'स्रोत केवल समय सारणी से जवाब दे सका, इसलिए यह लाइव स्थिति नहीं है।',
   'notAvailable': 'उपलब्ध नहीं',
   'stationSearchHint': 'स्टेशन कोड या नाम',
+  'fromStation': 'कहां से',
+  'toStation': 'कहां तक',
+  'findTrains': 'ट्रेन खोजें',
+  'trainNoOrName': 'ट्रेन नंबर / नाम',
+  'departureBoard': 'स्टेशन प्रस्थान बोर्ड',
+  'searchHistory': 'खोज इतिहास',
+  'explore': 'देखें',
+  'swapStations': 'स्टेशन बदलें',
+  'selectStation': 'स्टेशन चुनें',
+  'selectBothStations': 'पहले दोनों स्टेशन चुनें',
+  'notConnected': 'जुड़ा नहीं है',
+  'trainsBetweenPending':
+      'दो स्टेशनों के बीच ट्रेनें अभी नहीं बनी हैं। फिलहाल ट्रेन नंबर या नाम से खोजें।',
   'remindMe': 'मुझे याद दिलाएं',
   'reminderLeadTime': 'कितनी देर पहले याद दिलाएं',
   'reminderTooLate': 'यह ट्रेन इतनी जल्दी है कि रिमाइंडर सेट नहीं हो सकता',
@@ -373,6 +411,19 @@ const Map<String, String> _mr = <String, String>{
       'स्रोत फक्त वेळापत्रकावरून उत्तर देऊ शकला, त्यामुळे ही थेट स्थिती नाही.',
   'notAvailable': 'उपलब्ध नाही',
   'stationSearchHint': 'स्थानक कोड किंवा नाव',
+  'fromStation': 'कुठून',
+  'toStation': 'कुठपर्यंत',
+  'findTrains': 'ट्रेन शोधा',
+  'trainNoOrName': 'ट्रेन क्रमांक / नाव',
+  'departureBoard': 'स्थानक प्रस्थान फलक',
+  'searchHistory': 'शोध इतिहास',
+  'explore': 'पहा',
+  'swapStations': 'स्थानके बदला',
+  'selectStation': 'स्थानक निवडा',
+  'selectBothStations': 'आधी दोन्ही स्थानके निवडा',
+  'notConnected': 'जोडलेले नाही',
+  'trainsBetweenPending':
+      'दोन स्थानकांमधील गाड्या अद्याप बनल्या नाहीत. सध्या ट्रेन क्रमांक किंवा नावाने शोधा.',
   'remindMe': 'मला आठवण करून द्या',
   'reminderLeadTime': 'किती वेळ आधी आठवण करावी',
   'reminderTooLate': 'ही ट्रेन इतक्या लवकर आहे की स्मरण सेट होऊ शकत नाही',

@@ -16,8 +16,11 @@ import '../../services/reminder_planner.dart';
 import '../../widgets/state_views.dart';
 
 class TrainDetailScreen extends ConsumerStatefulWidget {
-  const TrainDetailScreen(
-      {required this.trainNumber, this.trainName, super.key});
+  const TrainDetailScreen({
+    required this.trainNumber,
+    this.trainName,
+    super.key,
+  });
 
   final String trainNumber;
 
@@ -40,8 +43,9 @@ class _TrainDetailScreenState extends ConsumerState<TrainDetailScreen> {
   Future<void> _remind(List<Stop> stops) async {
     final AppStrings s = AppStrings.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    final NotificationService notifications =
-        ref.read(notificationServiceProvider);
+    final NotificationService notifications = ref.read(
+      notificationServiceProvider,
+    );
     final int lead = ref.read(settingsControllerProvider).reminderLeadMinutes;
 
     if (stops.isEmpty) {
@@ -82,8 +86,9 @@ class _TrainDetailScreenState extends ConsumerState<TrainDetailScreen> {
 
     final bool granted = await notifications.requestPermission();
     if (!granted) {
-      messenger
-          .showSnackBar(SnackBar(content: Text(s.reminderPermissionDenied)));
+      messenger.showSnackBar(
+        SnackBar(content: Text(s.reminderPermissionDenied)),
+      );
       return;
     }
 
@@ -100,9 +105,7 @@ class _TrainDetailScreenState extends ConsumerState<TrainDetailScreen> {
     }
     final String hh = remindAt.hour.toString().padLeft(2, '0');
     final String mm = remindAt.minute.toString().padLeft(2, '0');
-    messenger.showSnackBar(
-      SnackBar(content: Text(s.reminderSetAt('$hh:$mm'))),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(s.reminderSetAt('$hh:$mm'))));
   }
 
   @override
@@ -154,8 +157,10 @@ class _TrainDetailScreenState extends ConsumerState<TrainDetailScreen> {
                     Expanded(
                       child: FutureBuilder<RailPackMeta?>(
                         future: repository.meta(),
-                        builder: (BuildContext context,
-                            AsyncSnapshot<RailPackMeta?> meta) {
+                        builder: (
+                          BuildContext context,
+                          AsyncSnapshot<RailPackMeta?> meta,
+                        ) {
                           if (meta.data == null) {
                             return const SizedBox.shrink();
                           }
@@ -168,8 +173,10 @@ class _TrainDetailScreenState extends ConsumerState<TrainDetailScreen> {
                     ),
                     TextButton.icon(
                       onPressed: () => _remind(stops),
-                      icon: const Icon(Icons.notifications_active_outlined,
-                          size: 18),
+                      icon: const Icon(
+                        Icons.notifications_active_outlined,
+                        size: 18,
+                      ),
                       label: Text(s.remindMe),
                     ),
                   ],

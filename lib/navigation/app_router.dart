@@ -17,6 +17,7 @@ class Routes {
   static const String live = '/live';
   static const String pnr = '/pnr';
   static const String station = '/station';
+  static const String stationPicker = '/station-picker';
   static const String settings = '/settings';
   static const String about = '/about';
   static String train(String number, {String? name}) => name == null
@@ -43,6 +44,10 @@ final GoRouter appRouter = GoRouter(
     GoRoute(path: Routes.live, builder: (_, __) => const LiveStatusScreen()),
     GoRoute(path: Routes.pnr, builder: (_, __) => const PnrScreen()),
     GoRoute(path: Routes.station, builder: (_, __) => const StationScreen()),
+    GoRoute(
+      path: Routes.stationPicker,
+      builder: (_, __) => const StationScreen(selectable: true),
+    ),
     GoRoute(path: Routes.settings, builder: (_, __) => const SettingsScreen()),
     GoRoute(path: Routes.about, builder: (_, __) => const AboutScreen()),
   ],

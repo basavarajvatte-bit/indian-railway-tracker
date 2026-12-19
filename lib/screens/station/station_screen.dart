@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/errors/app_failure.dart';
 import '../../localization/app_strings.dart';
@@ -9,7 +10,11 @@ import '../../widgets/provenance_badge.dart';
 import '../../widgets/state_views.dart';
 
 class StationScreen extends ConsumerStatefulWidget {
-  const StationScreen({super.key});
+  const StationScreen({this.selectable = false, super.key});
+
+  /// When true the screen acts as a picker: tapping a station closes it and
+  /// returns that station to the caller.
+  final bool selectable;
 
   @override
   ConsumerState<StationScreen> createState() => _StationScreenState();
@@ -41,7 +46,9 @@ class _StationScreenState extends ConsumerState<StationScreen> {
     final AppStrings s = AppStrings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(s.stationBoard)),
+      appBar: AppBar(
+        title: Text(widget.selectable ? s.selectStation : s.stationBoard),
+      ),
       body: Column(
         children: <Widget>[
           Padding(
@@ -99,24 +106,30 @@ class _StationScreenState extends ConsumerState<StationScreen> {
           itemBuilder: (BuildContext context, int index) {
             final Station station = stations[index];
             return Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      '${station.code} · ${station.name}',
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                    if (station.hasLocation)
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: widget.selectable
+                    ? () => context.pop<Station>(station)
+                    : null,
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
                       Text(
-                        '${station.latitude!.toStringAsFixed(3)}, '
-                        '${station.longitude!.toStringAsFixed(3)}',
-                        style: Theme.of(context).textTheme.labelSmall,
+                        '${station.code} · ${station.name}',
+                        style: Theme.of(context).textTheme.bodyLarge,
                       ),
-                    const SizedBox(height: 10),
-                    ProvenanceBadge(meta: station.meta),
-                  ],
+                      if (station.hasLocation)
+                        Text(
+                          '${station.latitude!.toStringAsFixed(3)}, '
+                          '${station.longitude!.toStringAsFixed(3)}',
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
+                      const SizedBox(height: 10),
+                      ProvenanceBadge(meta: station.meta),
+                    ],
+                  ),
                 ),
               ),
             );

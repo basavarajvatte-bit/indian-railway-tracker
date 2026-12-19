@@ -63,8 +63,6 @@ class LibraryState {
       listEquals(other.recentSearches, recentSearches);
 
   @override
-  int get hashCode => Object.hash(
-        Object.hashAll(favourites),
-        Object.hashAll(recentSearches),
-      );
+  int get hashCode =>
+      Object.hash(Object.hashAll(favourites), Object.hashAll(recentSearches));
 }

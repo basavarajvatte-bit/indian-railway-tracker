@@ -9,8 +9,10 @@ class FavouriteTrain {
   final String number;
   final String name;
 
-  Map<String, dynamic> toJson() =>
-      <String, dynamic>{'number': number, 'name': name};
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'number': number,
+        'name': name,
+      };
 
   static FavouriteTrain? fromJson(Object? value) {
     if (value is! Map<String, dynamic>) {

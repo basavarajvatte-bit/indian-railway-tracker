@@ -32,10 +32,12 @@ class NotificationService {
     // wall-clock time maps to an instant, and India has no daylight saving.
     tz.setLocalLocation(_locationForOffset(DateTime.now().timeZoneOffset));
 
-    const AndroidInitializationSettings android =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
-    const InitializationSettings settings =
-        InitializationSettings(android: android);
+    const AndroidInitializationSettings android = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
+    const InitializationSettings settings = InitializationSettings(
+      android: android,
+    );
     await _plugin.initialize(settings);
     _ready = true;
   }

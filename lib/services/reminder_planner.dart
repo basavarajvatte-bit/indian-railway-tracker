@@ -17,8 +17,9 @@ class ReminderPlanner {
     required int leadMinutes,
     required DateTime now,
   }) {
-    final DateTime remindAt =
-        departure.subtract(Duration(minutes: leadMinutes));
+    final DateTime remindAt = departure.subtract(
+      Duration(minutes: leadMinutes),
+    );
     return remindAt.isAfter(now) ? remindAt : null;
   }
 

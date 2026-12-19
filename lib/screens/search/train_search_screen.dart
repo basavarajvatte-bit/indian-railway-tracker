@@ -160,9 +160,8 @@ class _TrainSearchScreenState extends ConsumerState<TrainSearchScreen> {
             final Train train = trains[index];
             return Card(
               child: InkWell(
-                onTap: () => context.push(
-                  Routes.train(train.number, name: train.name),
-                ),
+                onTap: () =>
+                    context.push(Routes.train(train.number, name: train.name)),
                 borderRadius: BorderRadius.circular(16),
                 child: Padding(
                   padding: const EdgeInsets.all(14),

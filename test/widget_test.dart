@@ -25,23 +25,29 @@ Widget wrap(Widget child, {Locale? locale}) {
 }
 
 void main() {
-  testWidgets('home shows the four entry points', (WidgetTester tester) async {
+  testWidgets('home shows the from and to card and both search rows',
+      (WidgetTester tester) async {
     await tester.pumpWidget(const ProviderScope(child: RailPathApp()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Search trains'), findsOneWidget);
-    expect(find.text('Live status'), findsWidgets);
+    expect(find.text('From station'), findsOneWidget);
+    expect(find.text('To station'), findsOneWidget);
+    expect(find.text('Find trains'), findsOneWidget);
+    expect(find.text('Train No. / Train Name'), findsOneWidget);
+    expect(find.text('Station departure board'), findsOneWidget);
+    expect(find.text('Live status'), findsOneWidget);
     expect(find.text('PNR status'), findsOneWidget);
-    expect(find.text('Station board'), findsOneWidget);
   });
 
-  testWidgets('home says live data is not connected', (
+  testWidgets('home marks live status and PNR as not connected', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const ProviderScope(child: RailPathApp()));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('not connected yet'), findsOneWidget);
+    // With no backend configured, both tiles must say so rather than looking
+    // like working features.
+    expect(find.text('Not connected'), findsNWidgets(2));
   });
 
   testWidgets('live status screen shows the honest unavailable state', (
