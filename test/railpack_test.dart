@@ -8,6 +8,7 @@ import 'package:railpath/models/data_meta.dart';
 import 'package:railpath/models/stop.dart';
 import 'package:railpath/models/station.dart';
 import 'package:railpath/models/train.dart';
+import 'package:railpath/models/trains_between.dart';
 
 void main() {
   RailPack? pack;
@@ -98,6 +99,26 @@ void main() {
     expect(stops.map((Stop s) => s.sequence).toList(), <int>[1, 2, 3, 4, 5]);
     expect(stops[2].stationCode, 'ST');
     expect(stops[2].distanceKm, 263);
+  });
+
+  test('finds trains that stop at both stations, in departure order', () {
+    final List<TrainsBetweenResult> rows = pack!.trainsBetween('MMCT', 'NDLS');
+    expect(rows, isNotEmpty);
+    expect(rows.first.train.number, '12951');
+    expect(rows.first.fromDeparture, '17:00');
+    expect(rows.first.toArrival, '08:32');
+  });
+
+  test('does not offer a train running the other way', () {
+    expect(pack!.trainsBetween('NDLS', 'MMCT'), isEmpty);
+  });
+
+  test('a station paired with itself returns nothing', () {
+    expect(pack!.trainsBetween('MMCT', 'MMCT'), isEmpty);
+  });
+
+  test('an unknown station returns nothing, not a crash', () {
+    expect(pack!.trainsBetween('MMCT', 'ZZZZ'), isEmpty);
   });
 
   test('stops for an unknown train is an empty list, not a crash', () {

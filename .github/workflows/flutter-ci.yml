@@ -19,6 +19,8 @@ jobs:
       # The app needs to know where its backend is. Override with a repository
       # variable if the Worker moves; the default is the deployed one.
       BACKEND_BASE_URL: ${{ vars.BACKEND_BASE_URL || 'https://railpath-api.basavarajvatte.workers.dev' }}
+      # Where the app downloads the offline timetable pack from.
+      RAILPACK_URL: ${{ vars.RAILPACK_URL || 'https://github.com/basavarajvatte-bit/indian-railway-tracker/releases/download/v0.7.0/railpack.sqlite' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -58,7 +60,8 @@ jobs:
         run: flutter test --reporter expanded
 
       - name: Build debug APK
-        run: flutter build apk --debug --dart-define=BACKEND_BASE_URL="$BACKEND_BASE_URL"
+        run: flutter build apk --debug --dart-define=BACKEND_BASE_URL="$BACKEND_BASE_URL" \
+            --dart-define=RAILPACK_URL="$RAILPACK_URL"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

@@ -6,6 +6,7 @@ import '../../models/data_meta.dart';
 import '../../models/stop.dart';
 import '../../models/station.dart';
 import '../../models/train.dart';
+import '../../models/trains_between.dart';
 
 class PackException implements Exception {
   const PackException(this.message);
@@ -136,6 +137,59 @@ class RailPack {
         arrival: (row['to_arr'] as String?) ?? '--:--',
         runningDays: const <int>[],
         meta: meta,
+      );
+    }).toList(growable: false);
+  }
+
+  /// Trains that stop at both stations, in the order they leave the first one.
+  ///
+  /// A train only counts when it stops at [fromCode] *before* [toCode], so a
+  /// train running the other way is not offered.
+  List<TrainsBetweenResult> trainsBetween(
+    String fromCode,
+    String toCode, {
+    int limit = 60,
+  }) {
+    final String from = fromCode.trim().toUpperCase();
+    final String to = toCode.trim().toUpperCase();
+    if (from.isEmpty || to.isEmpty || from == to) {
+      return const <TrainsBetweenResult>[];
+    }
+
+    final ResultSet rows = _db.select(
+      '''
+      SELECT t.train_no, t.train_name,
+             f.departure AS from_dep, f.day AS from_day,
+             l.arrival   AS to_arr,   l.day AS to_day
+      FROM stops f
+      JOIN stops l ON l.train_no = f.train_no AND l.station_code = ?2
+      JOIN trains t ON t.train_no = f.train_no
+      WHERE f.station_code = ?1
+        AND f.sl_no < l.sl_no
+      ORDER BY COALESCE(f.departure, f.arrival, '99:99')
+      LIMIT ?3
+      ''',
+      <Object?>[from, to, limit],
+    );
+
+    final DataMeta meta = dataMeta;
+    return rows.map((Row row) {
+      return TrainsBetweenResult(
+        train: Train(
+          number: row['train_no'] as String,
+          name: row['train_name'] as String,
+          category: '',
+          fromCode: from,
+          toCode: to,
+          departure: (row['from_dep'] as String?) ?? '--:--',
+          arrival: (row['to_arr'] as String?) ?? '--:--',
+          runningDays: const <int>[],
+          meta: meta,
+        ),
+        fromDeparture: row['from_dep'] as String?,
+        toArrival: row['to_arr'] as String?,
+        fromDay: row['from_day'] as int?,
+        toDay: row['to_day'] as int?,
       );
     }).toList(growable: false);
   }

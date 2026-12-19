@@ -4,6 +4,7 @@ import '../core/errors/app_failure.dart';
 import '../models/station.dart';
 import '../models/stop.dart';
 import '../models/train.dart';
+import '../models/trains_between.dart';
 import '../services/pack_manager.dart';
 
 /// Train search and timetables, read from the offline pack.
@@ -49,6 +50,19 @@ class TrainRepository {
       );
     }
     return pack.searchStations(query);
+  }
+
+  Future<List<TrainsBetweenResult>> trainsBetween(
+    String fromCode,
+    String toCode,
+  ) async {
+    final RailPack? pack = await this.pack();
+    if (pack == null) {
+      throw const DataUnavailableFailure(
+        'The offline timetable has not been downloaded on this phone yet.',
+      );
+    }
+    return pack.trainsBetween(fromCode, toCode);
   }
 
   Future<List<Stop>> stops(String trainNumber) async {

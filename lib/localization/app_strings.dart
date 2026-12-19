@@ -106,6 +106,7 @@ class AppStrings {
   String get noStationFound => _get('noStationFound');
   String get checkSpellingOrCode => _get('checkSpellingOrCode');
   String get trainsBetweenPending => _get('trainsBetweenPending');
+  String get noTrainsBetween => _get('noTrainsBetween');
   String get remindMe => _get('remindMe');
   String get reminderLeadTime => _get('reminderLeadTime');
   String get reminderTooLate => _get('reminderTooLate');
@@ -220,6 +221,8 @@ const Map<String, String> _en = <String, String>{
   'notConnected': 'Not connected',
   'noStationFound': 'No station found',
   'checkSpellingOrCode': 'Check the spelling, or try the station code.',
+  'noTrainsBetween':
+      'No direct train found between these two stations in the offline timetable.',
   'trainsBetweenPending':
       'Trains between two stations is not built yet. For now, search a train by number or name.',
   'remindMe': 'Remind me',
@@ -325,6 +328,8 @@ const Map<String, String> _hi = <String, String>{
   'notConnected': 'जुड़ा नहीं है',
   'noStationFound': 'कोई स्टेशन नहीं मिला',
   'checkSpellingOrCode': 'वर्तनी जांचें, या स्टेशन कोड लिखें।',
+  'noTrainsBetween':
+      'इन दो स्टेशनों के बीच ऑफलाइन समय सारणी में कोई सीधी ट्रेन नहीं मिली।',
   'trainsBetweenPending':
       'दो स्टेशनों के बीच ट्रेनें अभी नहीं बनी हैं। फिलहाल ट्रेन नंबर या नाम से खोजें।',
   'remindMe': 'मुझे याद दिलाएं',
@@ -430,6 +435,8 @@ const Map<String, String> _mr = <String, String>{
   'notConnected': 'जोडलेले नाही',
   'noStationFound': 'कोणतेही स्थानक सापडले नाही',
   'checkSpellingOrCode': 'शुद्धलेखन तपासा, किंवा स्थानक कोड लिहा.',
+  'noTrainsBetween':
+      'या दोन स्थानकांमध्ये ऑफलाइन वेळापत्रकात थेट गाडी सापडली नाही.',
   'trainsBetweenPending':
       'दोन स्थानकांमधील गाड्या अद्याप बनल्या नाहीत. सध्या ट्रेन क्रमांक किंवा नावाने शोधा.',
   'remindMe': 'मला आठवण करून द्या',

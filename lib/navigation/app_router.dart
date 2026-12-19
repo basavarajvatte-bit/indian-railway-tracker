@@ -7,6 +7,7 @@ import '../screens/pnr/pnr_screen.dart';
 import '../screens/search/train_search_screen.dart';
 import '../screens/settings/settings_screen.dart';
 import '../screens/station/station_picker_screen.dart';
+import '../screens/trains_between/trains_between_screen.dart';
 import '../screens/station/station_screen.dart';
 import '../screens/train/train_detail_screen.dart';
 
@@ -19,6 +20,21 @@ class Routes {
   static const String pnr = '/pnr';
   static const String station = '/station';
   static const String stationPicker = '/station-picker';
+  static String trainsBetween(
+    String from,
+    String to, {
+    String? fromName,
+    String? toName,
+  }) {
+    final List<String> parts = <String>[
+      'from=${Uri.encodeComponent(from)}',
+      'to=${Uri.encodeComponent(to)}',
+      if (fromName != null) 'fn=${Uri.encodeComponent(fromName)}',
+      if (toName != null) 'tn=${Uri.encodeComponent(toName)}',
+    ];
+    return '/between?${parts.join('&')}';
+  }
+
   static const String settings = '/settings';
   static const String about = '/about';
   static String train(String number, {String? name}) => name == null
@@ -45,6 +61,15 @@ final GoRouter appRouter = GoRouter(
     GoRoute(path: Routes.live, builder: (_, __) => const LiveStatusScreen()),
     GoRoute(path: Routes.pnr, builder: (_, __) => const PnrScreen()),
     GoRoute(path: Routes.station, builder: (_, __) => const StationScreen()),
+    GoRoute(
+      path: '/between',
+      builder: (_, GoRouterState state) => TrainsBetweenScreen(
+        fromCode: state.uri.queryParameters['from'] ?? '',
+        toCode: state.uri.queryParameters['to'] ?? '',
+        fromName: state.uri.queryParameters['fn'],
+        toName: state.uri.queryParameters['tn'],
+      ),
+    ),
     GoRoute(
       path: Routes.stationPicker,
       builder: (_, __) => const StationPickerScreen(),

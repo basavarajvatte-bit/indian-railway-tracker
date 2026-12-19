@@ -47,8 +47,9 @@ class _StationPickerScreenState extends ConsumerState<StationPickerScreen> {
   @override
   Widget build(BuildContext context) {
     final AppStrings s = AppStrings.of(context);
-    final AsyncValue<StationDirectory> directory =
-        ref.watch(stationDirectoryProvider);
+    final AsyncValue<StationDirectory> directory = ref.watch(
+      stationDirectoryProvider,
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(widget.title ?? s.selectStation)),

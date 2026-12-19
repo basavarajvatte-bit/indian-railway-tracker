@@ -25,8 +25,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   StationEntry? _to;
 
   Future<void> _pick({required bool from}) async {
-    final StationEntry? picked =
-        await context.push<StationEntry>(Routes.stationPicker);
+    final StationEntry? picked = await context.push<StationEntry>(
+      Routes.stationPicker,
+    );
     if (picked == null || !mounted) {
       return;
     }
@@ -49,15 +50,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _findTrains() {
     final AppStrings s = AppStrings.of(context);
-    // Honest: searching trains between two stations is not built yet, so this
-    // says so instead of showing an empty screen.
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          _from == null || _to == null
-              ? s.selectBothStations
-              : s.trainsBetweenPending,
-        ),
+    if (_from == null || _to == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(s.selectBothStations)),
+      );
+      return;
+    }
+    context.push(
+      Routes.trainsBetween(
+        _from!.code,
+        _to!.code,
+        fromName: _from!.name,
+        toName: _to!.name,
       ),
     );
   }
