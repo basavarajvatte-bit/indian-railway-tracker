@@ -28,9 +28,9 @@ class _DnsLookupFailure implements Exception {
 /// every call fails with [DataUnavailableFailure] and the UI says so.
 class ApiClient {
   ApiClient({http.Client? client, String? baseUrl, Duration? timeout})
-    : _client = client ?? http.Client(),
-      _baseUrl = baseUrl ?? AppConfig.backendBaseUrl,
-      _timeout = timeout ?? const Duration(seconds: 12);
+      : _client = client ?? http.Client(),
+        _baseUrl = baseUrl ?? AppConfig.backendBaseUrl,
+        _timeout = timeout ?? const Duration(seconds: 12);
 
   final http.Client _client;
   final String _baseUrl;

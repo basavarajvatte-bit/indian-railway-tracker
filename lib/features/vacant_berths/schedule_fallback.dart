@@ -1,0 +1,169 @@
+import '../../models/data_meta.dart';
+import 'journey_planner.dart';
+
+/// A train's stop list from somewhere other than the offline pack.
+class FallbackSchedule {
+  const FallbackSchedule({required this.stops, required this.meta});
+
+  final List<StopTime> stops;
+  final DataMeta meta;
+
+  bool get isUsable => stops.length >= 2;
+}
+
+/// Reads a schedule that came from the provider through our Worker.
+///
+/// The provider's schedule shape has NOT been verified field by field, so this
+/// parser looks for the things it needs (a station code, times, a day) and
+/// gives up honestly when it cannot find them. It never invents a stop.
+class ScheduleParser {
+  const ScheduleParser._();
+
+  static const List<String> _codeKeys = <String>[
+    'stationcode',
+    'station_code',
+    'stcode',
+    'stncode',
+    'code',
+    'stCode',
+  ];
+  static const List<String> _arrivalKeys = <String>[
+    'arrival',
+    'arrivaltime',
+    'arrtime',
+    'arr',
+    'sta',
+    'scheduledarrival',
+  ];
+  static const List<String> _departureKeys = <String>[
+    'departure',
+    'departuretime',
+    'deptime',
+    'dep',
+    'std',
+    'scheduleddeparture',
+  ];
+  static const List<String> _dayKeys = <String>[
+    'day',
+    'daycount',
+    'arrivalday',
+  ];
+  static const List<String> _kmKeys = <String>['distance', 'distancekm', 'km'];
+
+  /// Null when the payload does not contain a usable stop list.
+  static List<StopTime>? parse(Object? payload) {
+    final List<Map<String, dynamic>> candidates = <Map<String, dynamic>>[];
+    _collect(payload, candidates);
+    if (candidates.length < 2) {
+      return null;
+    }
+
+    final List<StopTime> stops = <StopTime>[];
+    for (final Map<String, dynamic> node in candidates) {
+      final String? code = _string(node, _codeKeys);
+      if (code == null || code.isEmpty) {
+        continue;
+      }
+      final String? arrival = _time(_string(node, _arrivalKeys));
+      final String? departure = _time(_string(node, _departureKeys));
+      if (arrival == null && departure == null) {
+        continue;
+      }
+      stops.add(
+        StopTime(
+          code: code.toUpperCase(),
+          day: _int(node, _dayKeys) ?? 1,
+          arrival: arrival,
+          departure: departure,
+          km: _int(node, _kmKeys),
+        ),
+      );
+    }
+    return stops.length >= 2 ? stops : null;
+  }
+
+  /// Finds the longest list of station-like objects anywhere in the payload.
+  static void _collect(Object? node, List<Map<String, dynamic>> best) {
+    if (node is List<dynamic>) {
+      final List<Map<String, dynamic>> rows = <Map<String, dynamic>>[];
+      for (final Object? item in node) {
+        if (item is Map<String, dynamic> && _looksLikeStop(item)) {
+          rows.add(item);
+        }
+      }
+      if (rows.length > best.length) {
+        best
+          ..clear()
+          ..addAll(rows);
+      }
+      for (final Object? item in node) {
+        if (item is Map<String, dynamic> || item is List<dynamic>) {
+          _collect(item, best);
+        }
+      }
+      return;
+    }
+    if (node is Map<String, dynamic>) {
+      for (final Object? value in node.values) {
+        if (value is Map<String, dynamic> || value is List<dynamic>) {
+          _collect(value, best);
+        }
+      }
+    }
+  }
+
+  static bool _looksLikeStop(Map<String, dynamic> node) {
+    final String? code = _string(node, _codeKeys);
+    if (code == null || code.isEmpty) {
+      return false;
+    }
+    return _string(node, _arrivalKeys) != null ||
+        _string(node, _departureKeys) != null;
+  }
+
+  static String? _string(Map<String, dynamic> node, List<String> keys) {
+    for (final MapEntry<String, dynamic> entry in node.entries) {
+      final String key = entry.key.toLowerCase();
+      if (keys.contains(key)) {
+        final Object? value = entry.value;
+        if (value is String && value.isNotEmpty) {
+          return value;
+        }
+      }
+    }
+    return null;
+  }
+
+  static int? _int(Map<String, dynamic> node, List<String> keys) {
+    for (final MapEntry<String, dynamic> entry in node.entries) {
+      final String key = entry.key.toLowerCase();
+      if (keys.contains(key)) {
+        final Object? value = entry.value;
+        if (value is num) {
+          return value.toInt();
+        }
+        if (value is String) {
+          return int.tryParse(value.replaceAll(RegExp(r'[^0-9]'), ''));
+        }
+      }
+    }
+    return null;
+  }
+
+  /// `HH:mm` from whatever the provider sent, or null when it is not a time.
+  static String? _time(String? raw) {
+    if (raw == null) {
+      return null;
+    }
+    final RegExpMatch? match = RegExp(r'(\d{1,2}):(\d{2})').firstMatch(raw);
+    if (match == null) {
+      return null;
+    }
+    final int hour = int.parse(match.group(1)!);
+    final int minute = int.parse(match.group(2)!);
+    if (hour > 23 || minute > 59) {
+      return null;
+    }
+    return '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+  }
+}

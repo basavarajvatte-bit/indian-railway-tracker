@@ -34,10 +34,10 @@ final Provider<LibraryStore> libraryStoreProvider = Provider<LibraryStore>(
 );
 
 final StateNotifierProvider<LibraryController, LibraryState>
-libraryControllerProvider =
+    libraryControllerProvider =
     StateNotifierProvider<LibraryController, LibraryState>((Ref ref) {
-      return LibraryController(
-        ref.watch(libraryStoreProvider),
-        const LibraryState(),
-      );
-    });
+  return LibraryController(
+    ref.watch(libraryStoreProvider),
+    const LibraryState(),
+  );
+});

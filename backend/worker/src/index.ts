@@ -8,7 +8,7 @@
  * is a JSON proxy with caching, so it stays far inside that budget.
  */
 
-import { handleLive, handleBoard, handlePnr } from './routes';
+import { handleLive, handleBoard, handlePnr, handleSchedule } from './routes';
 import { buildEnvelope } from './envelope';
 import type { Env } from './env';
 
@@ -78,6 +78,11 @@ export default {
       const liveMatch = path.match(/^\/v1\/live\/([0-9]{4,5})$/);
       if (liveMatch && request.method === 'GET') {
         return await handleLive(liveMatch[1] as string, env, ctx);
+      }
+
+      const scheduleMatch = path.match(/^\/v1\/schedule\/([0-9]{4,5})$/);
+      if (scheduleMatch && request.method === 'GET') {
+        return await handleSchedule(scheduleMatch[1] as string, env, ctx);
       }
 
       const boardMatch = path.match(/^\/v1\/board\/([A-Za-z]{2,5})$/);

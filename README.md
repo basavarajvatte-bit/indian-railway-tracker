@@ -28,6 +28,13 @@ explicit approval.
 
 ## What works today
 
+**The offline pack holds only some trains.** It is built from the DataMeet
+dataset: 5,208 trains, and only 52 of the 22xxx series. A train that is not in
+the pack gets a clear "this train is not in the offline timetable" message
+instead of a blank result, and a schedule fallback exists in the Worker
+(`/v1/schedule/:train`) for the day the seat-plan flow needs it.
+
+
 | Feature | State | Note |
 |---|---|---|
 | Project structure, CI, docs | ✅ Done | Phase 1 |

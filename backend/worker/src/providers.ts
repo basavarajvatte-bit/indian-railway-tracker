@@ -55,6 +55,15 @@ export interface Adapter {
   live(trainNumber: string, key: string): Promise<LiveStatus>;
   board(stationCode: string, key: string): Promise<BoardEntry[]>;
   pnr(pnr: string, key: string): Promise<PnrResult>;
+  /**
+   * The train's schedule, passed through untouched.
+   *
+   * We do not remap this: the provider's schedule shape is not something this
+   * project has verified field by field, and inventing a mapping would put
+   * wrong stops in front of a passenger. The app parses defensively and shows
+   * "could not read schedule" rather than a guess.
+   */
+  schedule(trainNumber: string, key: string): Promise<unknown>;
 }
 
 const TIMEOUT_MS = 8000;
@@ -122,6 +131,10 @@ const railcore: Adapter = {
     }));
   },
 
+  async schedule(trainNumber: string, key: string): Promise<unknown> {
+    return getJson(`https://api.railcore.tech/v1/trains/${trainNumber}`, key);
+  },
+
   async pnr(pnr: string, key: string): Promise<PnrResult> {
     const json = await getJson(`https://api.railcore.tech/v1/pnr/${pnr}`, key);
     const rows = Array.isArray(json.passengers) ? (json.passengers as Record<string, unknown>[]) : [];
@@ -187,6 +200,10 @@ const railradar: Adapter = {
     // The station board schema is not documented on the public page, so it is
     // not implemented. Guessing field names would produce silently empty boards.
     throw new Error('adapter_not_implemented: railradar station board');
+  },
+
+  async schedule(trainNumber: string, key: string): Promise<unknown> {
+    return getJson(`https://api.railradar.in/v1/trains/${trainNumber}`, key);
   },
 
   async pnr(pnr: string, key: string): Promise<PnrResult> {

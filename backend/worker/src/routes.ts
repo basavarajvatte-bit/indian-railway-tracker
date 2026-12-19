@@ -161,6 +161,57 @@ export async function handleBoard(
   );
 }
 
+export async function handleSchedule(
+  trainNumber: string,
+  env: Env,
+  ctx: ExecutionContext,
+): Promise<Response> {
+  if (!env.PROVIDER_KEY) {
+    return unavailable(
+      503,
+      'provider_not_configured',
+      'No authorised data provider is configured on this deployment.',
+    );
+  }
+  const ceiling = await quotaExceeded(env);
+  if (ceiling) {
+    return unavailable(
+      429,
+      'quota_exceeded',
+      ceiling === 'daily'
+        ? 'The daily request budget for the free plan is used up. It resets at midnight UTC.'
+        : 'The monthly request budget for the free plan is used up.',
+    );
+  }
+
+  const cacheKey = `schedule:${trainNumber}`;
+  const hit = await env.CACHE.get(cacheKey, 'json');
+  if (hit) {
+    return cachedResponse(hit, {
+      source: env.PROVIDER_NAME ?? 'unknown',
+      kind: 'scheduled',
+      fetchedAt: new Date().toISOString(),
+      confidence: 'medium',
+    });
+  }
+
+  await countRequest(env);
+  const adapter = pickAdapter(env.PROVIDER_NAME);
+  const schedule = await adapter.schedule(trainNumber, env.PROVIDER_KEY);
+
+  // A schedule changes rarely, so it is cached for a day.
+  ctx.waitUntil(
+    env.CACHE.put(cacheKey, JSON.stringify(schedule), { expirationTtl: 60 * 60 * 24 }),
+  );
+
+  return new Response(
+    JSON.stringify(
+      buildEnvelope(schedule, { source: adapter.name, kind: 'scheduled', confidence: 'medium' }),
+    ),
+    { headers: JSON_HEADERS },
+  );
+}
+
 export async function handlePnr(
   request: Request,
   env: Env,
