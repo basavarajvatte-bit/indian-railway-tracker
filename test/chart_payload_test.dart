@@ -3,25 +3,27 @@ import 'package:railpath/features/vacant_berths/chart_payload.dart';
 import 'package:railpath/features/vacant_berths/models.dart';
 
 void main() {
-  test('occupancy false is vacant, true is occupied, anything else unknown',
-      () {
-    // SYNTHETIC shape, only for testing the parser.
-    const String json = '''
+  test(
+    'occupancy false is vacant, true is occupied, anything else unknown',
+    () {
+      // SYNTHETIC shape, only for testing the parser.
+      const String json = '''
     [{"coach":"S4","berthNo":23,"berthType":"LB","occupancy":false,
       "from":"JAT","to":"NDLS"},
      {"coach":"S4","berthNo":24,"berthType":"MB","occupancy":true},
      {"coach":"S4","berthNo":25,"berthType":"UB","occupancy":"maybe"}]
     ''';
 
-    final ChartPayload payload = ChartPayload.parse(json);
+      final ChartPayload payload = ChartPayload.parse(json);
 
-    expect(payload.records, hasLength(3));
-    expect(payload.records[0].occupancy, Occupancy.vacant);
-    expect(payload.records[0].number, 23);
-    expect(payload.records[0].fromCode, 'JAT');
-    expect(payload.records[1].occupancy, Occupancy.occupied);
-    expect(payload.records[2].occupancy, Occupancy.unknown);
-  });
+      expect(payload.records, hasLength(3));
+      expect(payload.records[0].occupancy, Occupancy.vacant);
+      expect(payload.records[0].number, 23);
+      expect(payload.records[0].fromCode, 'JAT');
+      expect(payload.records[1].occupancy, Occupancy.occupied);
+      expect(payload.records[2].occupancy, Occupancy.unknown);
+    },
+  );
 
   test('personal fields are dropped and named, never kept', () {
     const String json = '''
@@ -60,9 +62,6 @@ void main() {
   });
 
   test('an empty answer is refused', () {
-    expect(
-      () => ChartPayload.parse('   '),
-      throwsA(isA<ChartPayloadError>()),
-    );
+    expect(() => ChartPayload.parse('   '), throwsA(isA<ChartPayloadError>()));
   });
 }

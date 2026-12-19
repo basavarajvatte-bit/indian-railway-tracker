@@ -14,12 +14,12 @@ class TrainStatus {
     this.delayMinutes = 0,
     this.progress = 0,
     this.expectedArrival,
-  })  : assert(
-          meta.kind != DataKind.unavailable ||
-              (currentStationCode == null && nextStationCode == null),
-          'unavailable status must not carry a station',
-        ),
-        assert(progress >= 0 && progress <= 1, 'progress must be a fraction');
+  }) : assert(
+         meta.kind != DataKind.unavailable ||
+             (currentStationCode == null && nextStationCode == null),
+         'unavailable status must not carry a station',
+       ),
+       assert(progress >= 0 && progress <= 1, 'progress must be a fraction');
 
   final String trainNumber;
   final String? trainName;
@@ -42,19 +42,19 @@ class TrainStatus {
       TrainStatus(trainNumber: trainNumber, meta: DataMeta.unavailable());
 
   factory TrainStatus.fromJson(Map<String, dynamic> json) => TrainStatus(
-        trainNumber: json['trainNumber'] as String? ?? '',
-        trainName: json['trainName'] as String?,
-        currentStationCode: json['currentStationCode'] as String?,
-        nextStationCode: json['nextStationCode'] as String?,
-        delayMinutes: (json['delayMinutes'] as num?)?.toInt() ?? 0,
-        progress: (json['progress'] as num?)?.toDouble() ?? 0,
-        expectedArrival: DateTime.tryParse(
-          json['expectedArrival'] as String? ?? '',
-        ),
-        meta: DataMeta.fromJson(
-          json['meta'] is Map<String, dynamic>
-              ? json['meta'] as Map<String, dynamic>
-              : <String, dynamic>{},
-        ),
-      );
+    trainNumber: json['trainNumber'] as String? ?? '',
+    trainName: json['trainName'] as String?,
+    currentStationCode: json['currentStationCode'] as String?,
+    nextStationCode: json['nextStationCode'] as String?,
+    delayMinutes: (json['delayMinutes'] as num?)?.toInt() ?? 0,
+    progress: (json['progress'] as num?)?.toDouble() ?? 0,
+    expectedArrival: DateTime.tryParse(
+      json['expectedArrival'] as String? ?? '',
+    ),
+    meta: DataMeta.fromJson(
+      json['meta'] is Map<String, dynamic>
+          ? json['meta'] as Map<String, dynamic>
+          : <String, dynamic>{},
+    ),
+  );
 }

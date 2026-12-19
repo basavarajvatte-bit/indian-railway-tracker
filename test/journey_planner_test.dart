@@ -70,9 +70,7 @@ void main() {
         berth(
           coach: 'S4',
           number: 23,
-          segments: const <VacantSegment>[
-            VacantSegment(from: 3, to: 4),
-          ],
+          segments: const <VacantSegment>[VacantSegment(from: 3, to: 4)],
         ),
       ],
     );

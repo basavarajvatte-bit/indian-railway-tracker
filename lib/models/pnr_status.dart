@@ -16,19 +16,19 @@ class PnrPassenger {
   final String? berth;
 
   factory PnrPassenger.fromJson(Map<String, dynamic> json) => PnrPassenger(
-        index: (json['index'] as num?)?.toInt() ?? 0,
-        bookingStatus: json['bookingStatus'] as String? ?? '',
-        currentStatus: json['currentStatus'] as String? ?? '',
-        coach: json['coach'] as String?,
-        berth: json['berth'] as String?,
-      );
+    index: (json['index'] as num?)?.toInt() ?? 0,
+    bookingStatus: json['bookingStatus'] as String? ?? '',
+    currentStatus: json['currentStatus'] as String? ?? '',
+    coach: json['coach'] as String?,
+    berth: json['berth'] as String?,
+  );
 
   /// "CNF · B4 · 58 LB", skipping the parts the source did not give.
   String get summary => <String>[
-        if (currentStatus.isNotEmpty) currentStatus,
-        if (coach != null && coach!.isNotEmpty) coach!,
-        if (berth != null && berth!.isNotEmpty) berth!,
-      ].join(' · ');
+    if (currentStatus.isNotEmpty) currentStatus,
+    if (coach != null && coach!.isNotEmpty) coach!,
+    if (berth != null && berth!.isNotEmpty) berth!,
+  ].join(' · ');
 }
 
 /// PNR result. Deliberately holds no name, age or gender, and is never cached,

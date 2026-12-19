@@ -57,8 +57,9 @@ void main() {
   });
 
   test('something that is not SQLite is refused, not written', () async {
-    final Uint8List gz =
-        Uint8List.fromList(gzip.encode(List<int>.filled(4096, 65)));
+    final Uint8List gz = Uint8List.fromList(
+      gzip.encode(List<int>.filled(4096, 65)),
+    );
     final File target = File('${temp.path}/railpack.sqlite');
 
     expect(

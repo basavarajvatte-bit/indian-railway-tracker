@@ -221,8 +221,9 @@ class _HighlightedName extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextStyle? base = Theme.of(context).textTheme.bodyLarge;
-    final int index =
-        query.isEmpty ? -1 : name.toLowerCase().indexOf(query.toLowerCase());
+    final int index = query.isEmpty
+        ? -1
+        : name.toLowerCase().indexOf(query.toLowerCase());
     if (index < 0 || index + query.length > name.length) {
       return Text(name, style: base, maxLines: 2);
     }

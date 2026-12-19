@@ -41,19 +41,23 @@ void main() {
     expect(first.responseCounts['cdd'], 22);
   });
 
-  test('the report carries field names and counts, never values from responses',
-      () {
-    final String text = CaptureReport.parse(sampleJson()).toText();
+  test(
+    'the report carries field names and counts, never values from responses',
+    () {
+      final String text = CaptureReport.parse(sampleJson()).toText();
 
-    expect(
-        text, contains('body fields: trainNo, journeyDate, boardingStation'));
-    expect(text, contains('trainNo=12951'));
-    expect(text, contains('response counts: cdd=22'));
-    // Only names of headers, never a header value.
-    expect(text, contains('header names:'));
-    expect(text, isNot(contains('Bearer')));
-    expect(text, isNot(contains('sessionid=')));
-  });
+      expect(
+        text,
+        contains('body fields: trainNo, journeyDate, boardingStation'),
+      );
+      expect(text, contains('trainNo=12951'));
+      expect(text, contains('response counts: cdd=22'));
+      // Only names of headers, never a header value.
+      expect(text, contains('header names:'));
+      expect(text, isNot(contains('Bearer')));
+      expect(text, isNot(contains('sessionid=')));
+    },
+  );
 
   test('the same endpoint is reported once', () {
     final CaptureReport report = CaptureReport.parse(sampleJson());
@@ -101,8 +105,10 @@ void main() {
 
     expect(request.responsePaths, contains('cdd[0].bdd[0].bsd[0].berthNo'));
     expect(request.responsePaths, contains('cdd[0].bdd[0].bsd[0].occupancy'));
-    expect(request.responsePaths,
-        contains('cdd[0].bdd[0].bsd[0].boardingStation'));
+    expect(
+      request.responsePaths,
+      contains('cdd[0].bdd[0].bsd[0].boardingStation'),
+    );
 
     final String text = report.toText();
     expect(text, contains('response field paths:'));
