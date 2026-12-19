@@ -44,28 +44,28 @@ class ProvenanceBadge extends StatelessWidget {
   }
 
   static String _kindLabel(AppStrings s, DataKind kind) => switch (kind) {
-        DataKind.live => s.kindLive,
-        DataKind.lastReported => s.kindLastReported,
-        DataKind.scheduled => s.kindScheduled,
-        DataKind.estimated => s.kindEstimated,
-        DataKind.unavailable => s.kindUnavailable,
-      };
+    DataKind.live => s.kindLive,
+    DataKind.lastReported => s.kindLastReported,
+    DataKind.scheduled => s.kindScheduled,
+    DataKind.estimated => s.kindEstimated,
+    DataKind.unavailable => s.kindUnavailable,
+  };
 
   static IconData _iconFor(DataKind kind) => switch (kind) {
-        DataKind.live => Icons.sensors,
-        DataKind.lastReported => Icons.history,
-        DataKind.scheduled => Icons.schedule,
-        DataKind.estimated => Icons.auto_graph,
-        DataKind.unavailable => Icons.block,
-      };
+    DataKind.live => Icons.sensors,
+    DataKind.lastReported => Icons.history,
+    DataKind.scheduled => Icons.schedule,
+    DataKind.estimated => Icons.auto_graph,
+    DataKind.unavailable => Icons.block,
+  };
 
   static Color _colourFor(DataKind kind, ColorScheme scheme) => switch (kind) {
-        DataKind.live => const Color(0xFF1B7F4B),
-        DataKind.lastReported => const Color(0xFF8A6D00),
-        DataKind.scheduled => scheme.primary,
-        DataKind.estimated => const Color(0xFF8A5A00),
-        DataKind.unavailable => scheme.error,
-      };
+    DataKind.live => const Color(0xFF1B7F4B),
+    DataKind.lastReported => const Color(0xFF8A6D00),
+    DataKind.scheduled => scheme.primary,
+    DataKind.estimated => const Color(0xFF8A5A00),
+    DataKind.unavailable => scheme.error,
+  };
 
   /// Numeric dd/MM/yyyy HH:mm. Deliberately not locale-formatted: a timestamp
   /// that silently changes format per language is harder to compare.

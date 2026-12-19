@@ -23,13 +23,13 @@ class StationEntry {
   final int popularity;
 
   factory StationEntry.fromJson(Map<String, dynamic> json) => StationEntry(
-        code: (json['c'] as String).toUpperCase(),
-        name: json['n'] as String,
-        city: (json['ci'] as String?) ?? '',
-        state: json['st'] as String?,
-        zone: json['z'] as String?,
-        popularity: (json['p'] as num?)?.toInt() ?? 1,
-      );
+    code: (json['c'] as String).toUpperCase(),
+    name: json['n'] as String,
+    city: (json['ci'] as String?) ?? '',
+    state: json['st'] as String?,
+    zone: json['z'] as String?,
+    popularity: (json['p'] as num?)?.toInt() ?? 1,
+  );
 
   @override
   bool operator ==(Object other) => other is StationEntry && other.code == code;

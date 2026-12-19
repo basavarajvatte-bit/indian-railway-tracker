@@ -38,19 +38,69 @@ class ChartAnswer {
 /// The page does the fetching, so its cookies and headers stay inside the page.
 /// Nothing is copied out except the response body, and that is parsed with the
 /// personal fields dropped.
+/// Field names and array counts only. Never a value.
+class ChartShape {
+  const ChartShape._();
+
+  static List<String> paths(Object? json, {int maxDepth = 5}) {
+    final List<String> out = <String>[];
+    _walk(json, '', 0, out, maxDepth);
+    return out;
+  }
+
+  static void _walk(
+    Object? node,
+    String prefix,
+    int depth,
+    List<String> out,
+    int maxDepth,
+  ) {
+    if (depth > maxDepth || node == null) {
+      return;
+    }
+    if (node is List<dynamic>) {
+      if (node.isNotEmpty) {
+        _walk(node.first, '$prefix[0]', depth + 1, out, maxDepth);
+      }
+      return;
+    }
+    if (node is! Map<String, dynamic>) {
+      return;
+    }
+    node.forEach((String key, Object? value) {
+      final String path = prefix.isEmpty ? key : '$prefix.$key';
+      out.add(path);
+      if (value is List<dynamic> || value is Map<String, dynamic>) {
+        _walk(value, path, depth + 1, out, maxDepth);
+      }
+    });
+  }
+}
+
 class ChartRunner {
-  ChartRunner(this.controller, {ChartRateLimiter? limiter})
-      : _limiter = limiter ?? ChartRateLimiter();
+  ChartRunner(
+    this.controller, {
+    ChartRateLimiter? limiter,
+    Future<void> Function(String script)? jsRunner,
+  })  : _limiter = limiter ?? ChartRateLimiter(),
+        _jsRunner = jsRunner;
 
   static const String channel = 'RailPathChart';
 
-  final WebViewController controller;
+  final WebViewController? controller;
+
+  /// Lets a test drive the runner without a WebView. In the app this is null
+  /// and the controller is used.
+  final Future<void> Function(String script)? _jsRunner;
   final ChartRateLimiter _limiter;
   Completer<ChartAnswer>? _pending;
   String _currentId = '';
   int _nextId = 0;
   final List<String> log = <String>[];
   final List<ChartAnswer> answers = <ChartAnswer>[];
+
+  /// Paths that timed out at least once, even when the retry then succeeded.
+  final List<String> timeouts = <String>[];
 
   /// Called by the WebView when the page posts an answer.
   /// A late answer to an older request must never complete the current one.
@@ -66,6 +116,11 @@ class ChartRunner {
     try {
       final Object? decoded = jsonDecode(raw);
       if (decoded is! Map<String, dynamic>) {
+        // Do not sit silent for 30 seconds: fail this request right away.
+        log.add('unreadable answer -> 0');
+        pending.complete(
+          ChartAnswer(path: '?', status: 0, body: '', id: _currentId),
+        );
         return;
       }
       // A late answer to an older request must never complete this one.
@@ -83,7 +138,10 @@ class ChartRunner {
       log.add('${answer.path} -> ${answer.status}');
       pending.complete(answer);
     } on FormatException {
-      return;
+      log.add('unreadable answer -> 0');
+      pending.complete(
+        ChartAnswer(path: '?', status: 0, body: '', id: _currentId),
+      );
     }
   }
 
@@ -123,18 +181,22 @@ class ChartRunner {
     _currentId = 'req$_nextId';
     final Completer<ChartAnswer> completer = Completer<ChartAnswer>();
     _pending = completer;
-    await controller.runJavaScript(
-      IrctcChartApi.postScript(
-        path: path,
-        body: body,
-        channel: channel,
-        requestId: _currentId,
-      ),
+    final String script = IrctcChartApi.postScript(
+      path: path,
+      body: body,
+      channel: channel,
+      requestId: _currentId,
     );
+    final Future<void> Function(String) runner =
+        _jsRunner ?? (String s) => controller!.runJavaScript(s);
+    await runner(script);
     try {
       return await completer.future.timeout(timeout);
     } on TimeoutException {
       log.add('$path -> timeout');
+      if (!timeouts.contains(path)) {
+        timeouts.add(path);
+      }
       return ChartAnswer(
         path: path,
         status: 0,
@@ -148,6 +210,7 @@ class ChartRunner {
   void reset() {
     log.clear();
     answers.clear();
+    timeouts.clear();
     _pending = null;
     _currentId = '';
   }
