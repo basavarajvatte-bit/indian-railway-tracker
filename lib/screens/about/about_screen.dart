@@ -5,6 +5,7 @@ import '../../core/config/app_config.dart';
 import '../../localization/app_strings.dart';
 import '../../providers/app_providers.dart';
 import '../../widgets/section_card.dart';
+import '../../features/vacant_berths/chart_probe_screen.dart';
 
 class AboutScreen extends ConsumerStatefulWidget {
   const AboutScreen({super.key});
@@ -16,6 +17,7 @@ class AboutScreen extends ConsumerStatefulWidget {
 class _AboutScreenState extends ConsumerState<AboutScreen> {
   bool _running = false;
   String? _report;
+  int _versionTaps = 0;
 
   Future<void> _runCheck() async {
     setState(() {
@@ -44,7 +46,24 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
         children: <Widget>[
           Text(s.appTitle, style: theme.textTheme.headlineSmall),
           const SizedBox(height: 4),
-          Text('v${AppConfig.appVersion}', style: theme.textTheme.bodySmall),
+          // Hidden Phase 0 probe: seven taps on the version number.
+          GestureDetector(
+            onTap: () {
+              _versionTaps++;
+              if (_versionTaps >= 7) {
+                _versionTaps = 0;
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ChartProbeScreen(),
+                  ),
+                );
+              }
+            },
+            child: Text(
+              'v${AppConfig.appVersion}',
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
           const SizedBox(height: 20),
           SectionCard(
             title: s.connectionCheck,
