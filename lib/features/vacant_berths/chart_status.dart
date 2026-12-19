@@ -69,8 +69,8 @@ class ChartStatus {
       return null;
     }
     final String text = raw.toString();
-    final RegExpMatch? match = RegExp(r'(\d{4})-(\d{2})-(\d{2})')
-        .firstMatch(text);
+    final RegExpMatch? match =
+        RegExp(r'(\d{4})-(\d{2})-(\d{2})').firstMatch(text);
     if (match == null) {
       return null;
     }

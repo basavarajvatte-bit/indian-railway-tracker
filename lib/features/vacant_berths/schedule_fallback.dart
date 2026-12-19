@@ -75,8 +75,7 @@ class ScheduleParser {
       stops.add(
         StopTime(
           code: code.toUpperCase(),
-          day:
-              _int(node, _departureDayKeys) ??
+          day: _int(node, _departureDayKeys) ??
               _int(node, _arrivalDayKeys) ??
               _int(node, _dayKeys) ??
               1,
