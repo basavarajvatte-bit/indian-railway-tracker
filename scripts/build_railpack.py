@@ -286,7 +286,8 @@ def build(timetable_csv: Path, stations_csv: Path | None, out: Path,
             CREATE TABLE trains (
                 train_no      TEXT PRIMARY KEY,
                 train_name    TEXT NOT NULL,
-                running_days  TEXT
+                running_days  TEXT,
+                train_type    TEXT
             );
 
             CREATE TABLE stations (
@@ -317,8 +318,8 @@ def build(timetable_csv: Path, stations_csv: Path | None, out: Path,
         )
 
         connection.executemany(
-            "INSERT OR REPLACE INTO trains (train_no, train_name, running_days)"
-            " VALUES (?, ?, ?)",
+            "INSERT OR REPLACE INTO trains (train_no, train_name, running_days,"
+            " train_type) VALUES (?, ?, ?, NULL)",
             [(t["train_no"], t["train_name"], t["running_days"]) for t in trains.values()],
         )
         connection.executemany(

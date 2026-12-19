@@ -107,6 +107,8 @@ class AppStrings {
   String get checkSpellingOrCode => _get('checkSpellingOrCode');
   String get trainsBetweenPending => _get('trainsBetweenPending');
   String get noTrainsBetween => _get('noTrainsBetween');
+  String get searchResults => _get('searchResults');
+  String get runDaysNotInData => _get('runDaysNotInData');
   String get remindMe => _get('remindMe');
   String get reminderLeadTime => _get('reminderLeadTime');
   String get reminderTooLate => _get('reminderTooLate');
@@ -221,6 +223,9 @@ const Map<String, String> _en = <String, String>{
   'notConnected': 'Not connected',
   'noStationFound': 'No station found',
   'checkSpellingOrCode': 'Check the spelling, or try the station code.',
+  'searchResults': 'Search results',
+  'runDaysNotInData':
+      'Run days are not in the offline timetable, so no train is marked as running or not running today.',
   'noTrainsBetween':
       'No direct train found between these two stations in the offline timetable.',
   'trainsBetweenPending':
@@ -328,6 +333,9 @@ const Map<String, String> _hi = <String, String>{
   'notConnected': 'जुड़ा नहीं है',
   'noStationFound': 'कोई स्टेशन नहीं मिला',
   'checkSpellingOrCode': 'वर्तनी जांचें, या स्टेशन कोड लिखें।',
+  'searchResults': 'खोज परिणाम',
+  'runDaysNotInData':
+      'ऑफलाइन समय सारणी में चलने के दिन नहीं हैं, इसलिए किसी ट्रेन पर आज चलने या न चलने का दावा नहीं किया गया है।',
   'noTrainsBetween':
       'इन दो स्टेशनों के बीच ऑफलाइन समय सारणी में कोई सीधी ट्रेन नहीं मिली।',
   'trainsBetweenPending':
@@ -435,6 +443,9 @@ const Map<String, String> _mr = <String, String>{
   'notConnected': 'जोडलेले नाही',
   'noStationFound': 'कोणतेही स्थानक सापडले नाही',
   'checkSpellingOrCode': 'शुद्धलेखन तपासा, किंवा स्थानक कोड लिहा.',
+  'searchResults': 'शोध निकाल',
+  'runDaysNotInData':
+      'ऑफलाइन वेळापत्रकात धावण्याचे दिवस नाहीत, म्हणून कोणत्याही गाडीबद्दल आज धावते किंवा नाही असे म्हटलेले नाही.',
   'noTrainsBetween':
       'या दोन स्थानकांमध्ये ऑफलाइन वेळापत्रकात थेट गाडी सापडली नाही.',
   'trainsBetweenPending':

@@ -51,9 +51,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void _findTrains() {
     final AppStrings s = AppStrings.of(context);
     if (_from == null || _to == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(s.selectBothStations)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.selectBothStations)));
       return;
     }
     context.push(

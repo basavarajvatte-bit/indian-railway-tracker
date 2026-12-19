@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "snapshotDate": "2017-11-01",
-  "generatedAt": "2026-12-18T20:58:08.051998Z",
+  "generatedAt": "2026-12-19T06:13:14.535186Z",
   "file": "railpack.sqlite",
   "bytes": 49152,
-  "sha256": "2ee679f4085f09244318901073ea1d361c5be8b4bd76e927a6ea16d55aba8297",
+  "sha256": "86c6ff51f8b6de4bc313be272dc8571f9ae8b5be8a0b789233ee75ae24d13684",
   "counts": {
     "trains": 3,
     "stops": 12,

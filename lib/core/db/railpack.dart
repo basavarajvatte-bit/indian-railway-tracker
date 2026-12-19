@@ -158,7 +158,7 @@ class RailPack {
 
     final ResultSet rows = _db.select(
       '''
-      SELECT t.train_no, t.train_name,
+      SELECT t.train_no, t.train_name, t.train_type,
              f.departure AS from_dep, f.day AS from_day,
              l.arrival   AS to_arr,   l.day AS to_day
       FROM stops f
@@ -174,6 +174,10 @@ class RailPack {
 
     final DataMeta meta = dataMeta;
     return rows.map((Row row) {
+      final String? fromDep = row['from_dep'] as String?;
+      final String? toArr = row['to_arr'] as String?;
+      final int? fromDay = row['from_day'] as int?;
+      final int? toDay = row['to_day'] as int?;
       return TrainsBetweenResult(
         train: Train(
           number: row['train_no'] as String,
@@ -186,10 +190,17 @@ class RailPack {
           runningDays: const <int>[],
           meta: meta,
         ),
-        fromDeparture: row['from_dep'] as String?,
-        toArrival: row['to_arr'] as String?,
-        fromDay: row['from_day'] as int?,
-        toDay: row['to_day'] as int?,
+        fromDeparture: fromDep,
+        toArrival: toArr,
+        fromDay: fromDay,
+        toDay: toDay,
+        trainType: row['train_type'] as String?,
+        durationMinutes: TrainsBetweenResult.durationBetween(
+          fromDeparture: fromDep,
+          toArrival: toArr,
+          fromDay: fromDay,
+          toDay: toDay,
+        ),
       );
     }).toList(growable: false);
   }
