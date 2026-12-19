@@ -43,6 +43,16 @@ android {
     }
 
     signingConfigs {
+        // A committed debug key, so every CI debug APK has the same signature and
+        // installs over the previous one. Release signing is untouched.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+            storeType = "PKCS12"
+        }
+
         if (hasReleaseKeystore) {
             create("release") {
                 keyAlias = keystoreProperties["keyAlias"] as String
