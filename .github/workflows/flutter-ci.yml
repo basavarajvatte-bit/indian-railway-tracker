@@ -22,7 +22,7 @@ jobs:
       # Where the app downloads the offline timetable pack from.
       RAILPACK_URL: ${{ vars.RAILPACK_URL || 'https://github.com/basavarajvatte-bit/indian-railway-tracker/releases/download/v0.7.0/railpack.sqlite' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: subosito/flutter-action@v2
         with:
