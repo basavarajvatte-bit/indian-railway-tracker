@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'chart_probe.dart';
+import 'irctc_web_chart_screen.dart';
 
 /// Vacant Berths, as far as it can honestly go today.
 ///
@@ -100,6 +101,17 @@ class _ChartVacancyScreenState extends State<ChartVacancyScreen> {
           FilledButton(
             onPressed: _running ? null : _check,
             child: Text(_running ? 'Checking...' : 'Check chart'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    IrctcWebChartScreen(trainNumber: _train.text.trim()),
+              ),
+            ),
+            child: const Text(
+                'IRCTC chart app ke andar kholein (aap login karein)'),
           ),
           if (_report != null) ...<Widget>[
             const SizedBox(height: 20),
