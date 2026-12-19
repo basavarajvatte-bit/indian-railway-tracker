@@ -21,6 +21,7 @@ class CapturedRequest {
     this.status,
     this.responseKeys = const <String>[],
     this.responseCounts = const <String, int>{},
+    this.responsePaths = const <String>[],
   });
 
   final String method;
@@ -33,6 +34,10 @@ class CapturedRequest {
   final int? status;
   final List<String> responseKeys;
   final Map<String, int> responseCounts;
+
+  /// Field names at every level, like `cdd[0].bdd[0].bsd[0].berthNo`. Names
+  /// only: no value ever reaches this list.
+  final List<String> responsePaths;
 
   static CapturedRequest? fromJson(Object? node) {
     if (node is! Map<String, dynamic>) {
@@ -54,6 +59,7 @@ class CapturedRequest {
       status: (node['status'] as num?)?.toInt(),
       responseKeys: _stringList(node['rKeys']),
       responseCounts: _intMap(node['rCounts']),
+      responsePaths: _stringList(node['rPaths']),
     );
   }
 
@@ -168,6 +174,12 @@ class CaptureReport {
       }
       if (request.responseCounts.isNotEmpty) {
         buffer.writeln('response counts: ${_pairs(request.responseCounts)}');
+      }
+      if (request.responsePaths.isNotEmpty) {
+        buffer.writeln('response field paths:');
+        for (final String path in request.responsePaths.take(120)) {
+          buffer.writeln('  $path');
+        }
       }
     }
     return buffer.toString();

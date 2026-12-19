@@ -75,6 +75,40 @@ void main() {
     expect(report.requests, hasLength(2));
   });
 
+  test('nested field names are carried, like bdd[0].bsd[0].berthNo', () {
+    final String json = jsonEncode(<dynamic>[
+      <String, dynamic>{
+        'method': 'POST',
+        'path': '/online-charts/api/vacantBerth',
+        'status': 200,
+        'rKeys': <String>['cdd'],
+        'rCounts': <String, int>{'cdd': 22},
+        'rPaths': <String>[
+          'cdd',
+          'cdd[0].coachName',
+          'cdd[0].bdd',
+          'cdd[0].bdd[0].bsd',
+          'cdd[0].bdd[0].bsd[0].berthNo',
+          'cdd[0].bdd[0].bsd[0].occupancy',
+          'cdd[0].bdd[0].bsd[0].boardingStation',
+          'cdd[0].bdd[0].bsd[0].destinationStation',
+        ],
+      },
+    ]);
+
+    final CaptureReport report = CaptureReport.parse(json);
+    final CapturedRequest request = report.requests.single;
+
+    expect(request.responsePaths, contains('cdd[0].bdd[0].bsd[0].berthNo'));
+    expect(request.responsePaths, contains('cdd[0].bdd[0].bsd[0].occupancy'));
+    expect(request.responsePaths,
+        contains('cdd[0].bdd[0].bsd[0].boardingStation'));
+
+    final String text = report.toText();
+    expect(text, contains('response field paths:'));
+    expect(text, contains('cdd[0].bdd[0].bsd[0].berthNo'));
+  });
+
   test('rubbish is ignored rather than guessed at', () {
     expect(CaptureReport.parse('not json').isEmpty, isTrue);
     expect(CaptureReport.parse('{"a":1}').isEmpty, isTrue);

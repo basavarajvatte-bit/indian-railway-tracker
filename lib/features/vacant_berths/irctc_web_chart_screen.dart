@@ -163,7 +163,8 @@ class _IrctcWebChartScreenState extends State<IrctcWebChartScreen> {
     String raw = '';
     try {
       final Object result = await _controller.runJavaScriptReturningResult(
-          'JSON.stringify(window.__railpathCapture || [])');
+        'JSON.stringify(window.__railpathCapture || [])',
+      );
       raw = result.toString();
     } on Exception {
       raw = '';
@@ -173,16 +174,20 @@ class _IrctcWebChartScreenState extends State<IrctcWebChartScreen> {
       return;
     }
     if (report.isEmpty) {
-      setState(() => _status =
-          'Kuch capture nahi hua. Page pe train search khud karein, phir dobara '
-              'Copy capture report dabayein.');
+      setState(
+        () => _status =
+            'Kuch capture nahi hua. Page pe train search khud karein, phir dobara '
+                'Copy capture report dabayein.',
+      );
       return;
     }
     await Clipboard.setData(ClipboardData(text: report.toText()));
     if (mounted) {
-      setState(() => _status =
-          '${report.distinct.length} endpoint capture hue. Report copy ho gayi — '
-              'mujhe bhej dein.');
+      setState(
+        () => _status =
+            '${report.distinct.length} endpoint capture hue. Report copy ho gayi — '
+                'mujhe bhej dein.',
+      );
     }
   }
 
@@ -191,7 +196,9 @@ class _IrctcWebChartScreenState extends State<IrctcWebChartScreen> {
     final ThemeData theme = Theme.of(context);
     final ChartPayload payload = _payload ??
         const ChartPayload(
-            records: <ChartBerthRecord>[], droppedPersonalFields: <String>[]);
+          records: <ChartBerthRecord>[],
+          droppedPersonalFields: <String>[],
+        );
 
     return Scaffold(
       appBar: AppBar(

@@ -80,16 +80,35 @@ class CaptureScript {
     return { keys: keys, values: values };
   }
 
+  // Field NAMES at every level, never values. Arrays are followed through their
+  // first item only, so "bdd[0].bsd[0].berthNo" style names come out without
+  // walking thousands of records.
+  function collectPaths(node, prefix, depth, out) {
+    if (depth > 4 || out.length >= 120) { return; }
+    if (Array.isArray(node)) {
+      if (node.length > 0) { collectPaths(node[0], prefix + '[0]', depth + 1, out); }
+      return;
+    }
+    if (node && typeof node === 'object') {
+      Object.keys(node).forEach(function (k) {
+        var path = prefix ? prefix + '.' + k : k;
+        if (out.indexOf(path) === -1) { out.push(path); }
+        collectPaths(node[k], path, depth + 1, out);
+      });
+    }
+  }
+
   function responseShape(text) {
-    var keys = [], counts = {};
+    var keys = [], counts = {}, paths = [];
     try {
       var parsed = JSON.parse(text);
       keys = Object.keys(parsed);
       keys.forEach(function (k) {
         if (Array.isArray(parsed[k])) { counts[k] = parsed[k].length; }
       });
+      collectPaths(parsed, '', 0, paths);
     } catch (e) { /* HTML or plain text */ }
-    return { keys: keys, counts: counts };
+    return { keys: keys, counts: counts, paths: paths };
   }
 
   function record(method, url, init, status, text) {
@@ -113,7 +132,8 @@ class CaptureScript {
         hNames: headerNames(init),
         status: status || 0,
         rKeys: resp.keys,
-        rCounts: resp.counts
+        rCounts: resp.counts,
+        rPaths: resp.paths
       });
       if (window.__railpathCapture.length > 60) { window.__railpathCapture.shift(); }
     } catch (e) { /* never break the page */ }
