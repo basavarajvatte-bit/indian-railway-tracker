@@ -17,6 +17,7 @@ import 'chart_runner.dart';
 import 'chart_status.dart';
 import 'irctc_chart_api.dart';
 import 'journey_planner.dart';
+import 'route_picker.dart';
 import 'schedule_fallback.dart';
 
 /// The first seven characters of the commit this build came from, so a pasted
@@ -105,7 +106,14 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   late final TextEditingController _train;
   late final TextEditingController _from;
   late final TextEditingController _to;
+  final TextEditingController _stationFilter = TextEditingController();
   DateTime _date = DateTime.now();
+
+  /// The train's stations, once "Route dekho" has been pressed.
+  List<StopTime>? _route;
+  bool _loadingRoute = false;
+  String? _fromCode;
+  String? _toCode;
 
   late final WebViewController _web;
   ChartRunner? _runner;
@@ -192,6 +200,75 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       // handled by the caller with an honest message
     }
     return const <StopTime>[];
+  }
+
+  List<StopTime> get _visibleStops =>
+      RoutePicker.filter(_route ?? const <StopTime>[], _stationFilter.text);
+
+  /// Loads this train's stations: offline pack first, then the Worker schedule.
+  Future<void> _loadRoute() async {
+    final String train = _train.text.trim();
+    if (!RegExp(r'^[0-9]{5}$').hasMatch(train)) {
+      setState(() => _error = 'Train number 5 ank ka hona chahiye.');
+      return;
+    }
+    setState(() {
+      _loadingRoute = true;
+      _error = null;
+      _route = null;
+      _fromCode = null;
+      _toCode = null;
+      _stationFilter.clear();
+    });
+    final List<StopTime> stops = await _stopsFor(train);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _loadingRoute = false;
+      if (stops.length < 2) {
+        _error = 'Is train ka route nahi mila.';
+      } else {
+        _route = stops;
+      }
+    });
+  }
+
+  void _tapStation(String code) {
+    setState(() {
+      if (_fromCode == null) {
+        _fromCode = code;
+        _toCode = null;
+      } else if (_fromCode == code) {
+        _fromCode = null;
+        _toCode = null;
+      } else if (RoutePicker.canBeDestination(_route!, _fromCode, code)) {
+        _toCode = code;
+      }
+      _from.text = _fromCode ?? '';
+      _to.text = _toCode ?? '';
+    });
+  }
+
+  void _swapEnds() {
+    setState(() {
+      final String? old = _fromCode;
+      _fromCode = _toCode;
+      _toCode = old;
+      _from.text = _fromCode ?? '';
+      _to.text = _toCode ?? '';
+    });
+  }
+
+  void _trainChanged(String value) {
+    setState(() {
+      _route = null;
+      _fromCode = null;
+      _toCode = null;
+      _from.text = '';
+      _to.text = '';
+      _stationFilter.clear();
+    });
   }
 
   Future<void> _run() async {
@@ -424,10 +501,16 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                     child: TextField(
                       controller: _train,
                       keyboardType: TextInputType.number,
+                      onChanged: _trainChanged,
+                      onSubmitted: (_) => _loadRoute(),
                       decoration: const InputDecoration(
                         labelText: 'Train number',
                       ),
                     ),
+                  ),
+                  TextButton(
+                    onPressed: _loadingRoute ? null : _loadRoute,
+                    child: const Text('Route dekho'),
                   ),
                   IconButton(
                     tooltip: isSaved ? 'Save hatao' : 'Save karo',
@@ -437,24 +520,100 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: TextField(
-                      controller: _from,
-                      textCapitalization: TextCapitalization.characters,
-                      decoration: const InputDecoration(labelText: 'Kahan se'),
-                    ),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: _EndChip(
+                              label: 'Kahan se',
+                              code: _fromCode,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Badlo',
+                            onPressed: _swapEnds,
+                            icon: const Icon(Icons.swap_horiz),
+                          ),
+                          Expanded(
+                            child: _EndChip(
+                              label: 'Kahan tak',
+                              code: _toCode,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_loadingRoute)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8),
+                          child: LinearProgressIndicator(),
+                        ),
+                      if (_route != null) ...<Widget>[
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: _stationFilter,
+                          onChanged: (_) => setState(() {}),
+                          decoration: const InputDecoration(
+                            hintText: 'Station dhoondein (naam ya code)',
+                            isDense: true,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          height: 220,
+                          child: ListView.builder(
+                            itemCount: _visibleStops.length,
+                            itemBuilder: (BuildContext context, int index) {
+                              final StopTime stop = _visibleStops[index];
+                              final bool isFrom = _fromCode == stop.code;
+                              final bool selectable = _fromCode == null ||
+                                  isFrom ||
+                                  RoutePicker.canBeDestination(
+                                    _route!,
+                                    _fromCode,
+                                    stop.code,
+                                  );
+                              return ListTile(
+                                dense: true,
+                                enabled: selectable,
+                                selected: isFrom || _toCode == stop.code,
+                                leading: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primaryContainer,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    stop.code,
+                                    style:
+                                        Theme.of(context).textTheme.labelSmall,
+                                  ),
+                                ),
+                                title: Text(stop.code),
+                                subtitle: Text(
+                                  '${stop.arrival ?? '--:--'} / '
+                                  '${stop.departure ?? '--:--'}  ·  day ${stop.day}',
+                                ),
+                                onTap: selectable
+                                    ? () => _tapStation(stop.code)
+                                    : null,
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextField(
-                      controller: _to,
-                      textCapitalization: TextCapitalization.characters,
-                      decoration: const InputDecoration(labelText: 'Kahan tak'),
-                    ),
-                  ),
-                ],
+                ),
               ),
               const SizedBox(height: 12),
               Wrap(
@@ -570,4 +729,36 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
 
   bool _isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
+}
+
+/// One end of the journey: shows the chosen station code, or a hint.
+class _EndChip extends StatelessWidget {
+  const _EndChip({required this.label, this.code});
+
+  final String label;
+  final String? code;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(label, style: theme.textTheme.labelSmall),
+          Text(
+            code ?? '—',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
