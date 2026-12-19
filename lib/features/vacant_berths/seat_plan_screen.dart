@@ -18,6 +18,62 @@ import 'irctc_chart_api.dart';
 import 'journey_planner.dart';
 import 'schedule_fallback.dart';
 
+/// Builds the debug report from what the runner saw.
+///
+/// Pure on purpose: it takes the answers and returns text, so a test can prove
+/// that no passenger value ever reaches the report. Field names and counts only.
+String buildSeatPlanReport({
+  required String train,
+  required String from,
+  required String to,
+  required String date,
+  required List<String> log,
+  required List<ChartAnswer> answers,
+  required List<String> timeouts,
+  required int coachCount,
+  String? scheduleNote,
+}) {
+  final StringBuffer buffer = StringBuffer()
+    ..writeln('RailPath seat-plan debug')
+    ..writeln('train: $train')
+    ..writeln('from: $from')
+    ..writeln('to: $to')
+    ..writeln('date: $date')
+    ..writeln('steps:');
+  if (scheduleNote != null) {
+    buffer.writeln('  $scheduleNote');
+  }
+  for (final String line in log) {
+    buffer.writeln('  $line');
+  }
+
+  final int answered = answers.where((ChartAnswer a) => a.isOk).length;
+  buffer
+    ..writeln('coaches answered: $answered of $coachCount')
+    ..writeln('timeouts: ${timeouts.isEmpty ? 'none' : timeouts.join(', ')}');
+
+  for (final ChartAnswer answer in answers) {
+    if (!answer.isOk) {
+      continue;
+    }
+    final Object? json = answer.json;
+    if (json is Map<String, dynamic>) {
+      buffer.writeln('first good coach: ${answer.path}');
+      buffer.writeln('  top fields: ${json.keys.join(', ')}');
+      json.forEach((String key, Object? value) {
+        if (value is List<dynamic>) {
+          buffer.writeln('  $key: ${value.length} items');
+        }
+      });
+      for (final String path in ChartShape.paths(json)) {
+        buffer.writeln('  $path');
+      }
+    }
+    break;
+  }
+  return buffer.toString();
+}
+
 /// One screen, one tap: train, From, To, date. The app reports the chart status
 /// and, when the berth fields are known, the plan.
 class SeatPlanScreen extends ConsumerStatefulWidget {
@@ -117,9 +173,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
 
     // Not in the pack: ask the Worker for the provider's schedule.
     try {
-      final ApiResponse response = await ref
-          .read(apiClientProvider)
-          .get('/v1/schedule/$train');
+      final ApiResponse response =
+          await ref.read(apiClientProvider).get('/v1/schedule/$train');
       final List<StopTime>? parsed = ScheduleParser.parse(response.data);
       if (parsed != null) {
         return parsed;
@@ -160,8 +215,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     if (stops.length < 2) {
       setState(() {
         _running = false;
-        _error =
-            'Is train ka schedule nahi mila. Pack me bhi nahi hai aur '
+        _error = 'Is train ka schedule nahi mila. Pack me bhi nahi hai aur '
             'provider se bhi nahi aaya.';
         _debugReport = _captureText();
       });
@@ -226,8 +280,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
         _status = status;
         _coaches = coaches;
         _progress = '';
-        _error =
-            'Is train ka chart abhi bana nahi hai. Chart aam taur pe '
+        _error = 'Is train ka chart abhi bana nahi hai. Chart aam taur pe '
             'gaadi chalne se 8-10 ghante pehle banta hai.';
       });
       return;
@@ -262,8 +315,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       _progress = '';
       // Honest: the berth-level fields are still not verified, so no plan is
       // invented from the coach summary alone.
-      _error =
-          'Chart ke andar berth-level fields abhi verify nahi hue. '
+      _error = 'Chart ke andar berth-level fields abhi verify nahi hue. '
           'Neeche se debug report copy karke bhejein, phir main plan banaunga.';
       _debugReport = _captureText();
       if (originFromResponse != null && originFromResponse != origin) {
@@ -273,22 +325,17 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     });
   }
 
-  String _captureText() {
-    final StringBuffer buffer = StringBuffer()
-      ..writeln('RailPath seat-plan debug')
-      ..writeln('train: ${_train.text.trim()}')
-      ..writeln('from: ${_from.text.trim()}')
-      ..writeln('to: ${_to.text.trim()}')
-      ..writeln('date: ${_date.toIso8601String().split('T').first}')
-      ..writeln('steps:');
-    if (_scheduleDebug != null) {
-      buffer.writeln('  $_scheduleDebug');
-    }
-    for (final String line in _runner?.log ?? const <String>[]) {
-      buffer.writeln('  $line');
-    }
-    return buffer.toString();
-  }
+  String _captureText() => buildSeatPlanReport(
+        train: _train.text.trim(),
+        from: _from.text.trim(),
+        to: _to.text.trim(),
+        date: _date.toIso8601String().split('T').first,
+        log: _runner?.log ?? const <String>[],
+        answers: _runner?.answers ?? const <ChartAnswer>[],
+        timeouts: _runner?.timeouts ?? const <String>[],
+        coachCount: _coaches.length,
+        scheduleNote: _scheduleDebug,
+      );
 
   Future<void> _copyDebug() async {
     final String text = _debugReport ?? _captureText();
