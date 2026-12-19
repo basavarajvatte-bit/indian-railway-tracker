@@ -57,7 +57,7 @@ class _IrctcWebChartScreenState extends State<IrctcWebChartScreen> {
               setState(
                 () => _status =
                     'Page khul gaya. Login ya captcha aap khud karein, phir '
-                        '"Read chart" dabayein.',
+                    '"Read chart" dabayein.',
               );
             }
           },
@@ -74,7 +74,8 @@ class _IrctcWebChartScreenState extends State<IrctcWebChartScreen> {
     });
 
     final String train = widget.trainNumber;
-    final String script = '''
+    final String script =
+        '''
       (async function () {
         const paths = [
           '/bin/trainComposition?trainNo=$train',
@@ -177,7 +178,7 @@ class _IrctcWebChartScreenState extends State<IrctcWebChartScreen> {
       setState(
         () => _status =
             'Kuch capture nahi hua. Page pe train search khud karein, phir dobara '
-                'Copy capture report dabayein.',
+            'Copy capture report dabayein.',
       );
       return;
     }
@@ -186,7 +187,7 @@ class _IrctcWebChartScreenState extends State<IrctcWebChartScreen> {
       setState(
         () => _status =
             '${report.distinct.length} endpoint capture hue. Report copy ho gayi — '
-                'mujhe bhej dein.',
+            'mujhe bhej dein.',
       );
     }
   }
@@ -194,7 +195,8 @@ class _IrctcWebChartScreenState extends State<IrctcWebChartScreen> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final ChartPayload payload = _payload ??
+    final ChartPayload payload =
+        _payload ??
         const ChartPayload(
           records: <ChartBerthRecord>[],
           droppedPersonalFields: <String>[],

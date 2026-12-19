@@ -4,28 +4,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:railpath/features/vacant_berths/capture_report.dart';
 
 String sampleJson() => jsonEncode(<dynamic>[
-      <String, dynamic>{
-        'method': 'POST',
-        'path': '/online-charts/api/vacantBerth',
-        'qKeys': <String>[],
-        'qVals': <String, String>{},
-        'bKeys': <String>['trainNo', 'journeyDate', 'boardingStation'],
-        'bVals': <String, String>{
-          'trainNo': '12951',
-          'journeyDate': '2026-12-19',
-          'boardingStation': 'JAT',
-        },
-        'hNames': <String>['content-type', 'cookie', 'authorization'],
-        'status': 200,
-        'rKeys': <String>['cdd', 'error'],
-        'rCounts': <String, int>{'cdd': 22},
-      },
-      <String, dynamic>{
-        'method': 'POST',
-        'path': '/online-charts/api/vacantBerth',
-        'status': 200,
-      },
-    ]);
+  <String, dynamic>{
+    'method': 'POST',
+    'path': '/online-charts/api/vacantBerth',
+    'qKeys': <String>[],
+    'qVals': <String, String>{},
+    'bKeys': <String>['trainNo', 'journeyDate', 'boardingStation'],
+    'bVals': <String, String>{
+      'trainNo': '12951',
+      'journeyDate': '2026-12-19',
+      'boardingStation': 'JAT',
+    },
+    'hNames': <String>['content-type', 'cookie', 'authorization'],
+    'status': 200,
+    'rKeys': <String>['cdd', 'error'],
+    'rCounts': <String, int>{'cdd': 22},
+  },
+  <String, dynamic>{
+    'method': 'POST',
+    'path': '/online-charts/api/vacantBerth',
+    'status': 200,
+  },
+]);
 
 void main() {
   test('parses what the page recorded', () {

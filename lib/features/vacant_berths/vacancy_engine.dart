@@ -28,10 +28,9 @@ class VacancyEngine {
       return const <VacantSegment>[];
     }
 
-    final List<BerthBooking> ordered = bookings
-        .where((BerthBooking b) => b.to > b.from)
-        .toList()
-      ..sort((BerthBooking a, BerthBooking b) => a.from.compareTo(b.from));
+    final List<BerthBooking> ordered =
+        bookings.where((BerthBooking b) => b.to > b.from).toList()
+          ..sort((BerthBooking a, BerthBooking b) => a.from.compareTo(b.from));
 
     final List<VacantSegment> gaps = <VacantSegment>[];
     int cursor = 0;
