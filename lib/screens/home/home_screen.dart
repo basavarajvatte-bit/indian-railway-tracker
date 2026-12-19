@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/library/favourite_train.dart';
+import '../../core/library/library_state.dart';
 import '../../localization/app_strings.dart';
 import '../../navigation/app_router.dart';
 import '../../providers/app_providers.dart';
+import '../../providers/library_controller.dart';
 import '../../services/rail_data_provider.dart';
 import '../../widgets/section_card.dart';
 
@@ -15,6 +18,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings s = AppStrings.of(context);
     final RailDataProvider provider = ref.watch(railDataProviderProvider);
+    final LibraryState library = ref.watch(libraryControllerProvider);
     final bool hasLive = provider.supports(RailCapability.liveStatus);
 
     return Scaffold(
@@ -78,18 +82,56 @@ class HomeScreen extends ConsumerWidget {
               ],
             ),
           ),
+          if (library.favourites.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 12),
+            SectionCard(
+              title: s.favourites,
+              child: Column(
+                children: <Widget>[
+                  for (final FavouriteTrain train in library.favourites)
+                    ModuleTile(
+                      icon: Icons.star,
+                      label: '${train.number} \u00b7 ${train.name}',
+                      onTap: () => context.push(Routes.train(train.number)),
+                    ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           SectionCard(
             title: s.recentSearches,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(
-                s.comingSoon,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+            trailing: library.recentSearches.isEmpty
+                ? null
+                : TextButton(
+                    onPressed: () => ref
+                        .read(libraryControllerProvider.notifier)
+                        .clearRecentSearches(),
+                    child: Text(s.clearAll),
+                  ),
+            child: library.recentSearches.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      s.nothingHereYet,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
                     ),
-              ),
-            ),
+                  )
+                : Column(
+                    children: <Widget>[
+                      for (final String query in library.recentSearches.take(5))
+                        ModuleTile(
+                          icon: Icons.history,
+                          label: query,
+                          onTap: () => context.push(
+                            '${Routes.search}?q=${Uri.encodeComponent(query)}',
+                          ),
+                        ),
+                    ],
+                  ),
           ),
         ],
       ),

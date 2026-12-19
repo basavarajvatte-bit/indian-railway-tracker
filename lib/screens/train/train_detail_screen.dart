@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/railpack.dart';
+import '../../core/library/favourite_train.dart';
+import '../../core/library/library_state.dart';
 import '../../core/errors/app_failure.dart';
 import '../../localization/app_strings.dart';
 import '../../models/stop.dart';
 import '../../providers/app_providers.dart';
+import '../../providers/library_controller.dart';
 import '../../providers/settings_controller.dart';
 import '../../repositories/train_repository.dart';
 import '../../services/notification_service.dart';
@@ -13,9 +16,13 @@ import '../../services/reminder_planner.dart';
 import '../../widgets/state_views.dart';
 
 class TrainDetailScreen extends ConsumerStatefulWidget {
-  const TrainDetailScreen({required this.trainNumber, super.key});
+  const TrainDetailScreen(
+      {required this.trainNumber, this.trainName, super.key});
 
   final String trainNumber;
+
+  /// Carried through from the search result so a favourite can be named.
+  final String? trainName;
 
   @override
   ConsumerState<TrainDetailScreen> createState() => _TrainDetailScreenState();
@@ -102,9 +109,26 @@ class _TrainDetailScreenState extends ConsumerState<TrainDetailScreen> {
   Widget build(BuildContext context) {
     final AppStrings s = AppStrings.of(context);
     final TrainRepository repository = ref.watch(trainRepositoryProvider);
+    final LibraryState library = ref.watch(libraryControllerProvider);
+    final bool isFavourite = library.isFavourite(widget.trainNumber);
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.trainNumber)),
+      appBar: AppBar(
+        title: Text(widget.trainName ?? widget.trainNumber),
+        actions: <Widget>[
+          IconButton(
+            tooltip: isFavourite ? s.removeFromFavourites : s.addToFavourites,
+            icon: Icon(isFavourite ? Icons.star : Icons.star_border),
+            onPressed: () =>
+                ref.read(libraryControllerProvider.notifier).toggleFavourite(
+                      FavouriteTrain(
+                        number: widget.trainNumber,
+                        name: widget.trainName ?? widget.trainNumber,
+                      ),
+                    ),
+          ),
+        ],
+      ),
       body: FutureBuilder<List<Stop>>(
         future: _stops,
         builder: (BuildContext context, AsyncSnapshot<List<Stop>> snapshot) {

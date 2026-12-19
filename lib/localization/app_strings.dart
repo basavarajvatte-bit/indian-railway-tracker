@@ -60,6 +60,10 @@ class AppStrings {
   String get limitedDataNotice => _get('limitedDataNotice');
   String get sampleDataWarning => _get('sampleDataWarning');
   String get comingSoon => _get('comingSoon');
+  String get clearAll => _get('clearAll');
+  String get addToFavourites => _get('addToFavourites');
+  String get removeFromFavourites => _get('removeFromFavourites');
+  String get nothingHereYet => _get('nothingHereYet');
   String get noResults => _get('noResults');
   String get emptySearchHint => _get('emptySearchHint');
   String get errorGeneric => _get('errorGeneric');
@@ -160,6 +164,10 @@ const Map<String, String> _en = <String, String>{
       'Live running status, PNR and seat availability are not connected yet. Search and timetables work from reference data.',
   'sampleDataWarning': 'Sample data — development build only',
   'comingSoon': 'Being built in a later phase',
+  'clearAll': 'Clear',
+  'addToFavourites': 'Add to favourites',
+  'removeFromFavourites': 'Remove from favourites',
+  'nothingHereYet': 'Nothing here yet',
   'noResults': 'Nothing found',
   'emptySearchHint': 'Enter a train number or name to begin',
   'errorGeneric': 'Something went wrong. Please try again.',
@@ -246,6 +254,10 @@ const Map<String, String> _hi = <String, String>{
       'लाइव स्थिति, पीएनआर और सीट उपलब्धता अभी जुड़ी नहीं हैं। खोज और समय सारणी संदर्भ डेटा से काम करती हैं।',
   'sampleDataWarning': 'नमूना डेटा — केवल विकास बिल्ड',
   'comingSoon': 'आगे के चरण में बन रहा है',
+  'clearAll': 'साफ करें',
+  'addToFavourites': 'पसंदीदा में जोड़ें',
+  'removeFromFavourites': 'पसंदीदा से हटाएं',
+  'nothingHereYet': 'अभी यहां कुछ नहीं है',
   'noResults': 'कुछ नहीं मिला',
   'emptySearchHint': 'शुरू करने के लिए ट्रेन नंबर या नाम लिखें',
   'errorGeneric': 'कुछ गड़बड़ हुई। कृपया फिर से कोशिश करें।',
@@ -332,6 +344,10 @@ const Map<String, String> _mr = <String, String>{
       'थेट स्थिती, पीएनआर आणि जागा उपलब्धता अद्याप जोडलेली नाही. शोध आणि वेळापत्रक संदर्भ डेटावरून चालतात.',
   'sampleDataWarning': 'नमुना डेटा — फक्त विकास बिल्ड',
   'comingSoon': 'पुढील टप्प्यात तयार होत आहे',
+  'clearAll': 'साफ करा',
+  'addToFavourites': 'आवडत्यात जोडा',
+  'removeFromFavourites': 'आवडत्यातून काढा',
+  'nothingHereYet': 'अद्याप येथे काही नाही',
   'noResults': 'काहीही सापडले नाही',
   'emptySearchHint': 'सुरू करण्यासाठी ट्रेन क्रमांक किंवा नाव लिहा',
   'errorGeneric': 'काहीतरी चूक झाली. कृपया पुन्हा प्रयत्न करा.',

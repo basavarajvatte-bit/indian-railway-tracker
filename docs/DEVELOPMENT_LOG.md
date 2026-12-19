@@ -1,3 +1,32 @@
+## 2026-12-19 (latest) — Module A/J: favourites and recent searches
+
+**Phase:** 7 (offline library)
+
+**Completed**
+
+- `FavouriteTrain`, `LibraryState`, `LibraryStore` — favourites and the last 20 searches are kept on the device. Both live only in shared preferences: nothing is sent anywhere, and there is no account.
+- `LibraryController` — records a search, toggles a favourite, clears the history, and saves on every change.
+- Home screen: favourites and recent searches are real lists now, not a "coming soon" line. A recent search reopens the search screen with that query already run.
+- Train screen: a star in the app bar adds or removes the train, and the name travels with it so the home list reads properly.
+- Search screen accepts an initial query from the route, so tapping a recent search does not require retyping.
+- 9 new tests.
+
+**Checks run**
+
+- `flutter analyze` — 0 issues.
+- `flutter test` — the full suite passes, including: duplicates move to the front instead of repeating, matching ignores case, empty queries are not recorded, the list is capped at 20 with the oldest dropped, a favourite toggles on and off, a corrupt stored favourites value is ignored rather than fatal, and a malformed favourite object is dropped while the good one is kept.
+
+**Not done**
+
+- The real timetable pack still needs a direct data.gov.in URL.
+- Release signing still uses the debug key, so a new version cannot install over the previous one.
+
+**Next**
+
+- Phase 10: a real keystore so updates install over the old app.
+
+---
+
 ## 2026-12-19 (latest) — Phase 7 part one: saved settings, station search
 
 **Phase:** 7

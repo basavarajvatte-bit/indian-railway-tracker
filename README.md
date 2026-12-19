@@ -35,6 +35,7 @@ explicit approval.
 | Train and station search, full timetable | ✅ Built | Reads the offline pack; needs a pack on the device |
 | Offline mode | ✅ Built for timetables | Search and timetables work in airplane mode once the pack is downloaded |
 | Saved language and theme | ✅ Built | Written to the device and restored before the first frame |
+| Favourites and recent searches | ✅ Built | Kept on the device; a recent search reopens it in one tap |
 | Live running status | ✅ Built | RailRadar free plan; screen shows current and next station, delay, progress and provenance |
 | PNR status | ✅ Built | Same free plan; per-passenger status, chart status, PNR never stored |
 | Seat availability, fare | 📋 Planned | Same plan; schema not wired yet |

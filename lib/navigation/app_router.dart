@@ -19,18 +19,26 @@ class Routes {
   static const String station = '/station';
   static const String settings = '/settings';
   static const String about = '/about';
-  static String train(String number) => '/train/$number';
+  static String train(String number, {String? name}) => name == null
+      ? '/train/$number'
+      : '/train/$number?name=${Uri.encodeComponent(name)}';
 }
 
 final GoRouter appRouter = GoRouter(
   initialLocation: Routes.home,
   routes: <RouteBase>[
     GoRoute(path: Routes.home, builder: (_, __) => const HomeScreen()),
-    GoRoute(path: Routes.search, builder: (_, __) => const TrainSearchScreen()),
+    GoRoute(
+      path: Routes.search,
+      builder: (_, GoRouterState state) =>
+          TrainSearchScreen(initialQuery: state.uri.queryParameters['q']),
+    ),
     GoRoute(
       path: '/train/:number',
-      builder: (_, GoRouterState state) =>
-          TrainDetailScreen(trainNumber: state.pathParameters['number'] ?? ''),
+      builder: (_, GoRouterState state) => TrainDetailScreen(
+        trainNumber: state.pathParameters['number'] ?? '',
+        trainName: state.uri.queryParameters['name'],
+      ),
     ),
     GoRoute(path: Routes.live, builder: (_, __) => const LiveStatusScreen()),
     GoRoute(path: Routes.pnr, builder: (_, __) => const PnrScreen()),

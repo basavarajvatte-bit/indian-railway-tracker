@@ -7,11 +7,15 @@ import '../../localization/app_strings.dart';
 import '../../models/train.dart';
 import '../../navigation/app_router.dart';
 import '../../providers/app_providers.dart';
+import '../../providers/library_controller.dart';
 import '../../widgets/provenance_badge.dart';
 import '../../widgets/state_views.dart';
 
 class TrainSearchScreen extends ConsumerStatefulWidget {
-  const TrainSearchScreen({super.key});
+  const TrainSearchScreen({this.initialQuery, super.key});
+
+  /// Pre-filled when the user tapped a recent search on the home screen.
+  final String? initialQuery;
 
   @override
   ConsumerState<TrainSearchScreen> createState() => _TrainSearchScreenState();
@@ -30,12 +34,28 @@ class _TrainSearchScreenState extends ConsumerState<TrainSearchScreen> {
     super.dispose();
   }
 
+  @override
+  void initState() {
+    super.initState();
+    final String? initial = widget.initialQuery;
+    if (initial != null && initial.trim().isNotEmpty) {
+      _controller.text = initial;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _search(initial);
+        }
+      });
+    }
+  }
+
   void _search(String query) {
     final String trimmed = query.trim();
     if (trimmed.isEmpty) {
       setState(() => _results = null);
       return;
     }
+    // Remembered on the device only, so the home screen can offer it again.
+    ref.read(libraryControllerProvider.notifier).recordSearch(trimmed);
     setState(
       () => _results = ref.read(trainRepositoryProvider).search(trimmed),
     );
@@ -140,7 +160,9 @@ class _TrainSearchScreenState extends ConsumerState<TrainSearchScreen> {
             final Train train = trains[index];
             return Card(
               child: InkWell(
-                onTap: () => context.push(Routes.train(train.number)),
+                onTap: () => context.push(
+                  Routes.train(train.number, name: train.name),
+                ),
                 borderRadius: BorderRadius.circular(16),
                 child: Padding(
                   padding: const EdgeInsets.all(14),
