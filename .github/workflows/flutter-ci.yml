@@ -60,7 +60,9 @@ jobs:
         run: flutter test --reporter expanded
 
       - name: Build debug APK
-        run: flutter build apk --debug --dart-define=BACKEND_BASE_URL="$BACKEND_BASE_URL" \
+        run: |
+          flutter build apk --debug \
+            --dart-define=BACKEND_BASE_URL="$BACKEND_BASE_URL" \
             --dart-define=RAILPACK_URL="$RAILPACK_URL"
 
       - name: Upload APK artifact
