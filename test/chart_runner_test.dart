@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:railpath/features/vacant_berths/chart_runner.dart';
+import 'package:railpath/features/vacant_berths/seat_plan_screen.dart';
 import 'package:railpath/features/vacant_berths/rate_limiter.dart';
 
 void main() {
@@ -62,6 +63,38 @@ void main() {
     final ChartRateLimiter limiter = ChartRateLimiter();
     expect(limiter.mayRetry(1), isTrue);
     expect(limiter.mayRetry(2), isFalse);
+  });
+
+  test('the debug report has field names and counts, no passenger values', () {
+    const ChartAnswer answer = ChartAnswer(
+      path: '/online-charts/api/coachComposition',
+      status: 200,
+      id: 'req1',
+      body: '{"bdd":[{"bsd":[{"berthNo":45,"occupancy":false,'
+          '"passengerName":"Ramesh","passengerAge":44,"pnr":"1234567890"}]}]}',
+    );
+
+    final String report = buildSeatPlanReport(
+      train: '22159',
+      from: 'SUR',
+      to: 'KOU',
+      date: '2026-12-20',
+      log: <String>['/online-charts/api/coachComposition -> 200'],
+      answers: const <ChartAnswer>[answer],
+      timeouts: const <String>['/online-charts/api/trainComposition'],
+      coachCount: 10,
+    );
+
+    expect(report, contains('coaches answered: 1 of 10'));
+    expect(report, contains('timeouts: /online-charts/api/trainComposition'));
+    expect(report, contains('bdd: 1 items'));
+    expect(report, contains('bdd[0].bsd[0].berthNo'));
+    expect(report, contains('bdd[0].bsd[0].passengerName'));
+    // Values never appear.
+    expect(report, isNot(contains('Ramesh')));
+    expect(report, isNot(contains('44')));
+    expect(report, isNot(contains('1234567890')));
+    expect(report, isNot(contains('false')));
   });
 
   test('the shape helper gives names only, never a value', () {
