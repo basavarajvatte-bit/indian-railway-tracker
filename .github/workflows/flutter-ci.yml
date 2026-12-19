@@ -69,8 +69,21 @@ jobs:
 
       - name: Log the APK signing certificate
         run: |
-          keytool -printcert -jarfile build/app/outputs/flutter-apk/app-debug.apk \
-            | grep -E "Owner|SHA256"
+          APK=build/app/outputs/flutter-apk/app-debug.apk
+          KEYTOOL=""
+          if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/keytool" ]; then
+            KEYTOOL="$JAVA_HOME/bin/keytool"
+          elif command -v java >/dev/null 2>&1; then
+            KEYTOOL="$(dirname "$(readlink -f "$(which java)")")/keytool"
+          fi
+          echo "keytool: $KEYTOOL"
+          if [ -n "$KEYTOOL" ] && [ -x "$KEYTOOL" ]; then
+            "$KEYTOOL" -printcert -jarfile "$APK" | grep -E "Owner|SHA256" || true
+          fi
+          APKSIGNER="$(ls "${ANDROID_SDK_ROOT:-$ANDROID_HOME}"/build-tools/*/apksigner 2>/dev/null | tail -1 || true)"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "$APK" | grep -E "Signer|SHA-256" || true
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
