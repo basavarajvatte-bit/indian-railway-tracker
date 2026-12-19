@@ -54,22 +54,22 @@ class StationDirectory {
   /// otherwise miss them.
   static const Map<String, List<String>> extraCityStations =
       <String, List<String>>{
-        'pune': <String>['PUNE', 'SVJR', 'KK', 'HDP', 'PMP', 'CCH'],
-        'mumbai': <String>[
-          'CSMT',
-          'MMCT',
-          'BCT',
-          'LTT',
-          'DR',
-          'ADH',
-          'BA',
-          'PNVL',
-        ],
-        'delhi': <String>['NDLS', 'DLI', 'DEE', 'NZM', 'ANDI', 'ANVT', 'SSB'],
-        'bengaluru': <String>['SBC', 'YPR', 'KJM', 'BNC', 'BNCE'],
-        'chennai': <String>['MAS', 'MSB', 'MMB', 'MS', 'PER'],
-        'kolkata': <String>['HWH', 'SDAH', 'KOAA', 'SHM', 'BP'],
-      };
+    'pune': <String>['PUNE', 'SVJR', 'KK', 'HDP', 'PMP', 'CCH'],
+    'mumbai': <String>[
+      'CSMT',
+      'MMCT',
+      'BCT',
+      'LTT',
+      'DR',
+      'ADH',
+      'BA',
+      'PNVL',
+    ],
+    'delhi': <String>['NDLS', 'DLI', 'DEE', 'NZM', 'ANDI', 'ANVT', 'SSB'],
+    'bengaluru': <String>['SBC', 'YPR', 'KJM', 'BNC', 'BNCE'],
+    'chennai': <String>['MAS', 'MSB', 'MMB', 'MS', 'PER'],
+    'kolkata': <String>['HWH', 'SDAH', 'KOAA', 'SHM', 'BP'],
+  };
 
   static const List<String> _noiseWords = <String>[
     'junction',

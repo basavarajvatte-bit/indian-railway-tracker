@@ -50,8 +50,8 @@ class LibraryState {
     return copyWith(
       favourites: already
           ? favourites
-                .where((FavouriteTrain f) => f.number != train.number)
-                .toList(growable: false)
+              .where((FavouriteTrain f) => f.number != train.number)
+              .toList(growable: false)
           : <FavouriteTrain>[train, ...favourites],
     );
   }

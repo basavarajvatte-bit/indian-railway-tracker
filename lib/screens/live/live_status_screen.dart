@@ -51,9 +51,8 @@ class _LiveStatusScreenState extends ConsumerState<LiveStatusScreen> {
     });
 
     try {
-      final TrainStatus status = await ref
-          .read(journeyRepositoryProvider)
-          .statusFor(value);
+      final TrainStatus status =
+          await ref.read(journeyRepositoryProvider).statusFor(value);
       if (!mounted) {
         return;
       }
