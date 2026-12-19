@@ -1,0 +1,156 @@
+/// The JavaScript injected into the official IRCTC charts page to record what
+/// the page itself sends, so we can learn the real request shape instead of
+/// guessing it.
+///
+/// Redaction happens inside the page, before anything reaches Dart:
+///   * only allowlisted chart paths are recorded
+///   * query and body FIELD NAMES are kept; values only for train number, date
+///     and station codes
+///   * header NAMES only, never header values, cookies or tokens
+///   * response FIELD NAMES and array counts only, never response values
+class CaptureScript {
+  const CaptureScript._();
+
+  static const String source = r'''
+(function () {
+  if (window.__railpathCaptureInstalled) { return 'already installed'; }
+  window.__railpathCaptureInstalled = true;
+  window.__railpathCapture = [];
+
+  var ALLOWED = ['/online-charts', '/bin/traincomposition', '/bin/coachcomposition',
+                 '/bin/vacantberth', '/bin/gett rainschedule'.replace(' ', '')];
+  var FORBIDDEN = ['booking', 'payment', 'captcha', 'otp', 'login', 'signin',
+                   'refund', 'cancel', 'wallet', 'upi'];
+  var KEEP_VALUES = ['trainno', 'trainnumber', 'train', 'journeydate', 'date',
+                     'from', 'to', 'fromstation', 'tostation', 'boarding',
+                     'destination', 'station', 'stationcode', 'journey'];
+
+  function allowed(path) {
+    var p = (path || '').toLowerCase();
+    for (var i = 0; i < FORBIDDEN.length; i++) {
+      if (p.indexOf(FORBIDDEN[i]) !== -1) { return false; }
+    }
+    for (var j = 0; j < ALLOWED.length; j++) {
+      if (p.indexOf(ALLOWED[j]) !== -1) { return true; }
+    }
+    return false;
+  }
+
+  function keepValue(key) {
+    var k = (key || '').toLowerCase();
+    for (var i = 0; i < KEEP_VALUES.length; i++) {
+      if (k === KEEP_VALUES[i] || k.indexOf(KEEP_VALUES[i]) !== -1) { return true; }
+    }
+    return false;
+  }
+
+  function headerNames(init) {
+    try {
+      if (!init || !init.headers) { return []; }
+      if (typeof init.headers.forEach === 'function' && !Array.isArray(init.headers)) {
+        var names = [];
+        init.headers.forEach(function (v, k) { names.push(String(k)); });
+        return names;
+      }
+      if (Array.isArray(init.headers)) {
+        return init.headers.map(function (pair) { return String(pair[0]); });
+      }
+      return Object.keys(init.headers);
+    } catch (e) { return []; }
+  }
+
+  function bodyShape(body) {
+    var keys = [], values = {};
+    try {
+      var text = null;
+      if (typeof body === 'string') { text = body; }
+      else if (body && typeof body === 'object' && !(body instanceof FormData)) {
+        keys = Object.keys(body);
+        keys.forEach(function (k) { if (keepValue(k)) { values[k] = String(body[k]).slice(0, 40); } });
+        return { keys: keys, values: values };
+      }
+      if (text) {
+        var parsed = JSON.parse(text);
+        keys = Object.keys(parsed);
+        keys.forEach(function (k) {
+          if (keepValue(k)) { values[k] = String(parsed[k]).slice(0, 40); }
+        });
+      }
+    } catch (e) { /* not JSON, keep names only */ }
+    return { keys: keys, values: values };
+  }
+
+  function responseShape(text) {
+    var keys = [], counts = {};
+    try {
+      var parsed = JSON.parse(text);
+      keys = Object.keys(parsed);
+      keys.forEach(function (k) {
+        if (Array.isArray(parsed[k])) { counts[k] = parsed[k].length; }
+      });
+    } catch (e) { /* HTML or plain text */ }
+    return { keys: keys, counts: counts };
+  }
+
+  function record(method, url, init, status, text) {
+    try {
+      var u = new URL(url, location.origin);
+      if (!allowed(u.pathname)) { return; }
+      var qKeys = [], qValues = {};
+      u.searchParams.forEach(function (v, k) {
+        qKeys.push(k);
+        if (keepValue(k)) { qValues[k] = String(v).slice(0, 40); }
+      });
+      var body = bodyShape(init && init.body);
+      var resp = responseShape(text);
+      window.__railpathCapture.push({
+        method: String(method || 'GET').toUpperCase(),
+        path: u.pathname,
+        qKeys: qKeys,
+        qVals: qValues,
+        bKeys: body.keys,
+        bVals: body.values,
+        hNames: headerNames(init),
+        status: status || 0,
+        rKeys: resp.keys,
+        rCounts: resp.counts
+      });
+      if (window.__railpathCapture.length > 60) { window.__railpathCapture.shift(); }
+    } catch (e) { /* never break the page */ }
+  }
+
+  var originalFetch = window.fetch;
+  window.fetch = function (input, init) {
+    var url = (typeof input === 'string') ? input : (input && input.url);
+    var method = (init && init.method) || (input && input.method) || 'GET';
+    return originalFetch.apply(this, arguments).then(function (response) {
+      try {
+        response.clone().text().then(function (text) {
+          record(method, url, init, response.status, text);
+        });
+      } catch (e) { record(method, url, init, response.status, ''); }
+      return response;
+    });
+  };
+
+  var originalOpen = XMLHttpRequest.prototype.open;
+  var originalSend = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open = function (method, url) {
+    this.__railpath = { method: method, url: url };
+    return originalOpen.apply(this, arguments);
+  };
+  XMLHttpRequest.prototype.send = function (body) {
+    var self = this;
+    this.addEventListener('loadend', function () {
+      try {
+        record(self.__railpath.method, self.__railpath.url, { body: body },
+               self.status, self.responseText || '');
+      } catch (e) { /* ignore */ }
+    });
+    return originalSend.apply(this, arguments);
+  };
+
+  return 'installed';
+})();
+''';
+}

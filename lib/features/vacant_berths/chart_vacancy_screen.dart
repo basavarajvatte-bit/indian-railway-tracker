@@ -111,7 +111,8 @@ class _ChartVacancyScreenState extends State<ChartVacancyScreen> {
               ),
             ),
             child: const Text(
-                'IRCTC chart app ke andar kholein (aap login karein)'),
+              'IRCTC chart app ke andar kholein (aap login karein)',
+            ),
           ),
           if (_report != null) ...<Widget>[
             const SizedBox(height: 20),

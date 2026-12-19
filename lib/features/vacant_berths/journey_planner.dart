@@ -206,22 +206,21 @@ class JourneyPlanner {
     }
     final int standId = usable.length;
 
-    final List<List<int>> covers = List<List<int>>.generate(
-      usable.length,
-      (int index) {
-        final Berth berth = usable[index];
-        final List<int> segments = <int>[];
-        for (int i = 0; i < segmentCount; i++) {
-          final int from = boarding + i;
-          if (berth.segments.any(
-            (VacantSegment s) => s.from <= from && s.to >= from + 1,
-          )) {
-            segments.add(i);
-          }
+    final List<List<int>> covers = List<List<int>>.generate(usable.length, (
+      int index,
+    ) {
+      final Berth berth = usable[index];
+      final List<int> segments = <int>[];
+      for (int i = 0; i < segmentCount; i++) {
+        final int from = boarding + i;
+        if (berth.segments.any(
+          (VacantSegment s) => s.from <= from && s.to >= from + 1,
+        )) {
+          segments.add(i);
         }
-        return segments;
-      },
-    );
+      }
+      return segments;
+    });
 
     final List<int> segmentMinutes = List<int>.generate(
       segmentCount,
@@ -239,8 +238,10 @@ class JourneyPlanner {
     costs[standId] = 0;
 
     for (int segment = 0; segment < segmentCount; segment++) {
-      final List<double> next =
-          List<double>.filled(standId + 1, double.infinity);
+      final List<double> next = List<double>.filled(
+        standId + 1,
+        double.infinity,
+      );
       final List<int> nextParent = List<int>.filled(standId + 1, -1);
 
       double bestAny = double.infinity;

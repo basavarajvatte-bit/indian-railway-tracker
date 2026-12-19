@@ -1,8 +1,11 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import 'capture_report.dart';
+import 'capture_script.dart';
 import 'chart_payload.dart';
 import 'models.dart';
 
@@ -42,11 +45,20 @@ class _IrctcWebChartScreenState extends State<IrctcWebChartScreen> {
       )
       ..setNavigationDelegate(
         NavigationDelegate(
-          onPageFinished: (String url) {
+          onPageFinished: (String url) async {
+            // Install the recorder on every page, so whatever the page itself
+            // sends is captured in redacted form.
+            try {
+              await _controller.runJavaScript(CaptureScript.source);
+            } on Exception {
+              // A page that refuses the script simply captures nothing.
+            }
             if (mounted && !_reading) {
-              setState(() => _status =
-                  'Page khul gaya. Login ya captcha aap khud karein, phir '
-                      '"Read chart" dabayein.');
+              setState(
+                () => _status =
+                    'Page khul gaya. Login ya captcha aap khud karein, phir '
+                        '"Read chart" dabayein.',
+              );
             }
           },
         ),
@@ -146,15 +158,50 @@ class _IrctcWebChartScreenState extends State<IrctcWebChartScreen> {
     });
   }
 
+  /// Reads what the page recorded and copies it, so the owner can send it back.
+  Future<void> _copyCapture() async {
+    String raw = '';
+    try {
+      final Object result = await _controller.runJavaScriptReturningResult(
+          'JSON.stringify(window.__railpathCapture || [])');
+      raw = result.toString();
+    } on Exception {
+      raw = '';
+    }
+    final CaptureReport report = CaptureReport.parse(raw);
+    if (!mounted) {
+      return;
+    }
+    if (report.isEmpty) {
+      setState(() => _status =
+          'Kuch capture nahi hua. Page pe train search khud karein, phir dobara '
+              'Copy capture report dabayein.');
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: report.toText()));
+    if (mounted) {
+      setState(() => _status =
+          '${report.distinct.length} endpoint capture hue. Report copy ho gayi — '
+              'mujhe bhej dein.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final ChartPayload? payload = _payload;
+    final ChartPayload payload = _payload ??
+        const ChartPayload(
+            records: <ChartBerthRecord>[], droppedPersonalFields: <String>[]);
 
     return Scaffold(
       appBar: AppBar(
         title: Text('Chart: ${widget.trainNumber}'),
         actions: <Widget>[
+          IconButton(
+            tooltip: 'Copy capture report',
+            onPressed: _copyCapture,
+            icon: const Icon(Icons.copy_all_outlined),
+          ),
           IconButton(
             tooltip: 'Read chart',
             onPressed: _reading ? null : _readChart,
@@ -170,7 +217,7 @@ class _IrctcWebChartScreenState extends State<IrctcWebChartScreen> {
             padding: const EdgeInsets.all(12),
             child: Text(_status, style: theme.textTheme.bodySmall),
           ),
-          if (payload != null && payload.droppedPersonalFields.isNotEmpty)
+          if (payload.droppedPersonalFields.isNotEmpty)
             Container(
               width: double.infinity,
               color: theme.colorScheme.secondaryContainer,
@@ -180,9 +227,7 @@ class _IrctcWebChartScreenState extends State<IrctcWebChartScreen> {
                 style: theme.textTheme.labelSmall,
               ),
             ),
-          Expanded(
-            child: WebViewWidget(controller: _controller),
-          ),
+          Expanded(child: WebViewWidget(controller: _controller)),
           SafeArea(
             top: false,
             child: Padding(

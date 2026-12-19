@@ -40,8 +40,10 @@ class ChartPayloadError implements Exception {
 ///      anything else (missing, null, a string we do not know) is unknown, and
 ///      unknown is never shown as a seat.
 class ChartPayload {
-  const ChartPayload(
-      {required this.records, required this.droppedPersonalFields});
+  const ChartPayload({
+    required this.records,
+    required this.droppedPersonalFields,
+  });
 
   final List<ChartBerthRecord> records;
 
