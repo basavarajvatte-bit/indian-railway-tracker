@@ -103,6 +103,8 @@ class AppStrings {
   String get selectStation => _get('selectStation');
   String get selectBothStations => _get('selectBothStations');
   String get notConnected => _get('notConnected');
+  String get noStationFound => _get('noStationFound');
+  String get checkSpellingOrCode => _get('checkSpellingOrCode');
   String get trainsBetweenPending => _get('trainsBetweenPending');
   String get remindMe => _get('remindMe');
   String get reminderLeadTime => _get('reminderLeadTime');
@@ -216,6 +218,8 @@ const Map<String, String> _en = <String, String>{
   'selectStation': 'Select station',
   'selectBothStations': 'Pick both stations first',
   'notConnected': 'Not connected',
+  'noStationFound': 'No station found',
+  'checkSpellingOrCode': 'Check the spelling, or try the station code.',
   'trainsBetweenPending':
       'Trains between two stations is not built yet. For now, search a train by number or name.',
   'remindMe': 'Remind me',
@@ -319,6 +323,8 @@ const Map<String, String> _hi = <String, String>{
   'selectStation': 'स्टेशन चुनें',
   'selectBothStations': 'पहले दोनों स्टेशन चुनें',
   'notConnected': 'जुड़ा नहीं है',
+  'noStationFound': 'कोई स्टेशन नहीं मिला',
+  'checkSpellingOrCode': 'वर्तनी जांचें, या स्टेशन कोड लिखें।',
   'trainsBetweenPending':
       'दो स्टेशनों के बीच ट्रेनें अभी नहीं बनी हैं। फिलहाल ट्रेन नंबर या नाम से खोजें।',
   'remindMe': 'मुझे याद दिलाएं',
@@ -422,6 +428,8 @@ const Map<String, String> _mr = <String, String>{
   'selectStation': 'स्थानक निवडा',
   'selectBothStations': 'आधी दोन्ही स्थानके निवडा',
   'notConnected': 'जोडलेले नाही',
+  'noStationFound': 'कोणतेही स्थानक सापडले नाही',
+  'checkSpellingOrCode': 'शुद्धलेखन तपासा, किंवा स्थानक कोड लिहा.',
   'trainsBetweenPending':
       'दोन स्थानकांमधील गाड्या अद्याप बनल्या नाहीत. सध्या ट्रेन क्रमांक किंवा नावाने शोधा.',
   'remindMe': 'मला आठवण करून द्या',

@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/library/favourite_train.dart';
 import '../../core/library/library_state.dart';
 import '../../localization/app_strings.dart';
-import '../../models/station.dart';
+import '../../core/stations/station_entry.dart';
 import '../../navigation/app_router.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/library_controller.dart';
@@ -21,11 +21,12 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  Station? _from;
-  Station? _to;
+  StationEntry? _from;
+  StationEntry? _to;
 
   Future<void> _pick({required bool from}) async {
-    final Station? picked = await context.push<Station>(Routes.stationPicker);
+    final StationEntry? picked =
+        await context.push<StationEntry>(Routes.stationPicker);
     if (picked == null || !mounted) {
       return;
     }
@@ -40,7 +41,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _swap() {
     setState(() {
-      final Station? previousFrom = _from;
+      final StationEntry? previousFrom = _from;
       _from = _to;
       _to = previousFrom;
     });
@@ -189,8 +190,8 @@ class _FromToCard extends StatelessWidget {
     required this.onFind,
   });
 
-  final Station? from;
-  final Station? to;
+  final StationEntry? from;
+  final StationEntry? to;
   final VoidCallback onPickFrom;
   final VoidCallback onPickTo;
   final VoidCallback onSwap;
@@ -274,7 +275,7 @@ class _StationSlot extends StatelessWidget {
   });
 
   final String label;
-  final Station? station;
+  final StationEntry? station;
   final VoidCallback onTap;
 
   @override

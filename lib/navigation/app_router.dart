@@ -6,6 +6,7 @@ import '../screens/live/live_status_screen.dart';
 import '../screens/pnr/pnr_screen.dart';
 import '../screens/search/train_search_screen.dart';
 import '../screens/settings/settings_screen.dart';
+import '../screens/station/station_picker_screen.dart';
 import '../screens/station/station_screen.dart';
 import '../screens/train/train_detail_screen.dart';
 
@@ -46,7 +47,7 @@ final GoRouter appRouter = GoRouter(
     GoRoute(path: Routes.station, builder: (_, __) => const StationScreen()),
     GoRoute(
       path: Routes.stationPicker,
-      builder: (_, __) => const StationScreen(selectable: true),
+      builder: (_, __) => const StationPickerScreen(),
     ),
     GoRoute(path: Routes.settings, builder: (_, __) => const SettingsScreen()),
     GoRoute(path: Routes.about, builder: (_, __) => const AboutScreen()),
