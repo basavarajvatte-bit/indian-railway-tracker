@@ -63,10 +63,7 @@ final GoRouter appRouter = GoRouter(
     GoRoute(path: Routes.live, builder: (_, __) => const LiveStatusScreen()),
     GoRoute(path: Routes.pnr, builder: (_, __) => const PnrScreen()),
     GoRoute(path: Routes.station, builder: (_, __) => const StationScreen()),
-    GoRoute(
-      path: Routes.seatPlan,
-      builder: (_, __) => const SeatPlanScreen(),
-    ),
+    GoRoute(path: Routes.seatPlan, builder: (_, __) => const SeatPlanScreen()),
     GoRoute(
       path: '/between',
       builder: (_, GoRouterState state) => TrainsBetweenScreen(

@@ -7,8 +7,11 @@ import 'irctc_chart_api.dart';
 
 /// One answer from the chart page.
 class ChartAnswer {
-  const ChartAnswer(
-      {required this.path, required this.status, required this.body});
+  const ChartAnswer({
+    required this.path,
+    required this.status,
+    required this.body,
+  });
 
   final String path;
   final int status;

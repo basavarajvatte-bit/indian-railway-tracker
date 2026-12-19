@@ -50,6 +50,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   List<ChartCoach> _coaches = const <ChartCoach>[];
   String? _debugReport;
   String? _planText;
+  String? _scheduleDebug;
 
   @override
   void initState() {
@@ -134,8 +135,10 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       return;
     }
     if (!_pageReady) {
-      setState(() =>
-          _error = 'IRCTC page abhi khul raha hai. Ek second baad try karein.');
+      setState(
+        () => _error =
+            'IRCTC page abhi khul raha hai. Ek second baad try karein.',
+      );
       return;
     }
 
@@ -208,8 +211,9 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
 
     final ChartStatus status = ChartStatus.parse(composition.json);
     final List<ChartCoach> coaches = ChartCoaches.parse(composition.json);
-    final DateTime? originFromResponse =
-        ChartStatus.originDate(composition.json);
+    final DateTime? originFromResponse = ChartStatus.originDate(
+      composition.json,
+    );
 
     if (status.prepared == ChartPrepared.notPrepared) {
       setState(() {
@@ -226,8 +230,10 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     // Coach by coach, one at a time, with a gap between calls.
     for (int i = 0; i < coaches.length; i++) {
       final ChartCoach coach = coaches[i];
-      setState(() =>
-          _progress = 'Coach ${i + 1}/${coaches.length} padha ja raha hai...');
+      setState(
+        () =>
+            _progress = 'Coach ${i + 1}/${coaches.length} padha ja raha hai...',
+      );
       await _runner!.call(
         path: IrctcChartApi.coachCompositionPath,
         body: <String, Object?>{
@@ -268,6 +274,9 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       ..writeln('to: ${_to.text.trim()}')
       ..writeln('date: ${_date.toIso8601String().split('T').first}')
       ..writeln('steps:');
+    if (_scheduleDebug != null) {
+      buffer.writeln('  $_scheduleDebug');
+    }
     for (final String line in _runner?.log ?? const <String>[]) {
       buffer.writeln('  $line');
     }
@@ -296,7 +305,10 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
           Opacity(
             opacity: 0.01,
             child: SizedBox(
-                height: 1, width: 1, child: WebViewWidget(controller: _web)),
+              height: 1,
+              width: 1,
+              child: WebViewWidget(controller: _web),
+            ),
           ),
           ListView(
             padding: const EdgeInsets.all(16),
@@ -338,7 +350,9 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                   ChoiceChip(
                     label: const Text('Kal'),
                     selected: _isSameDay(
-                        _date, DateTime.now().add(const Duration(days: 1))),
+                      _date,
+                      DateTime.now().add(const Duration(days: 1)),
+                    ),
                     onSelected: (_) => setState(
                       () => _date = DateTime.now().add(const Duration(days: 1)),
                     ),
@@ -346,7 +360,9 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                   ChoiceChip(
                     label: const Text('Parso'),
                     selected: _isSameDay(
-                        _date, DateTime.now().add(const Duration(days: 2))),
+                      _date,
+                      DateTime.now().add(const Duration(days: 2)),
+                    ),
                     onSelected: (_) => setState(
                       () => _date = DateTime.now().add(const Duration(days: 2)),
                     ),
@@ -388,8 +404,10 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                 ),
                 if (_coaches.isNotEmpty) ...<Widget>[
                   const SizedBox(height: 8),
-                  Text('${_coaches.length} coach mile',
-                      style: theme.textTheme.bodySmall),
+                  Text(
+                    '${_coaches.length} coach mile',
+                    style: theme.textTheme.bodySmall,
+                  ),
                   for (final ChartCoach coach in _coaches)
                     ListTile(
                       dense: true,

@@ -46,8 +46,9 @@ class ScheduleParser {
   static const List<String> _dayKeys = <String>[
     'day',
     'daycount',
-    'arrivalday',
   ];
+  static const List<String> _arrivalDayKeys = <String>['arrivalday'];
+  static const List<String> _departureDayKeys = <String>['departureday'];
   static const List<String> _kmKeys = <String>['distance', 'distancekm', 'km'];
 
   /// Null when the payload does not contain a usable stop list.
@@ -60,7 +61,12 @@ class ScheduleParser {
 
     final List<StopTime> stops = <StopTime>[];
     for (final Map<String, dynamic> node in candidates) {
-      final String? code = _string(node, _codeKeys);
+      // A stop the train does not halt at cannot be a boarding point, a
+      // destination, or a segment of the plan.
+      if (node.containsKey('isHalt') && node['isHalt'] != true) {
+        continue;
+      }
+      final String? code = _code(node);
       if (code == null || code.isEmpty) {
         continue;
       }
@@ -72,7 +78,10 @@ class ScheduleParser {
       stops.add(
         StopTime(
           code: code.toUpperCase(),
-          day: _int(node, _dayKeys) ?? 1,
+          day: _int(node, _departureDayKeys) ??
+              _int(node, _arrivalDayKeys) ??
+              _int(node, _dayKeys) ??
+              1,
           arrival: arrival,
           departure: departure,
           km: _int(node, _kmKeys),
@@ -112,8 +121,41 @@ class ScheduleParser {
     }
   }
 
+  /// The station code, whether it is flat (`stationCode`) or nested
+  /// (`station: {code, name, ...}`) as the provider actually sends it.
+  static String? _code(Map<String, dynamic> node) {
+    final Object? station = node['station'];
+    if (station is Map<String, dynamic>) {
+      final Object? code = station['code'];
+      if (code != null && code.toString().trim().isNotEmpty) {
+        return code.toString();
+      }
+    }
+    return _string(node, _codeKeys);
+  }
+
+  /// `data.data.train.coachPosition`, e.g. ENG-SLRD-GEN-S1-... Kept for the
+  /// result screen, not shown yet.
+  static String? coachPosition(Object? payload) {
+    Object? node = payload;
+    for (int i = 0; i < 4; i++) {
+      if (node is! Map<String, dynamic>) {
+        return null;
+      }
+      final Object? train = node['train'];
+      if (train is Map<String, dynamic>) {
+        final Object? position = train['coachPosition'];
+        if (position is String && position.trim().isNotEmpty) {
+          return position;
+        }
+      }
+      node = node['data'];
+    }
+    return null;
+  }
+
   static bool _looksLikeStop(Map<String, dynamic> node) {
-    final String? code = _string(node, _codeKeys);
+    final String? code = _code(node);
     if (code == null || code.isEmpty) {
       return false;
     }
