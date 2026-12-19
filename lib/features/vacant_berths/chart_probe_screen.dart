@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'chart_probe.dart';
+import 'chart_vacancy_screen.dart';
 
 /// Hidden Phase 0 screen: does IRCTC answer the read-only chart endpoints from
 /// this phone, without a login?
@@ -133,6 +134,15 @@ class _ChartProbeScreenState extends State<ChartProbeScreen> {
               onPressed: _copy,
               icon: const Icon(Icons.copy),
               label: const Text('Copy debug report'),
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ChartVacancyScreen(),
+                ),
+              ),
+              child: const Text('Vacant berths (beta)'),
             ),
             const SizedBox(height: 12),
             Text(
