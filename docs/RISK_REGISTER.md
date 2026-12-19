@@ -143,3 +143,23 @@ The brief lists eleven modules; some cannot be delivered with free data.
 | 3 | Ship the 2015/2017 timetable, clearly labelled? | Yes |
 | 4 | If Pravah is refused, is ₹699/month acceptable for a pilot? | No purchase; stay free-only |
 | 5 | Brand name and icon | Keep "RailPath" as a working title |
+
+
+---
+
+## R-17 — IRCTC chart feature breaches the site's terms
+**Likelihood 4 · Impact 4 · Score 16 · Owner: owner (decision taken) · Added 19 Dec 2026**
+
+The owner asked for a Vacant Berths module that reads IRCTC's online chart. That
+is a deliberate, narrow exception to this project's own no-scraping rule, and it
+carries real risk: IRCTC's terms forbid automated access, and they can block the
+device or the IP.
+
+*Mitigation, enforced in code:* read-only chart paths only, user-initiated, from
+the phone's own IP, never through our backend, no captcha solving, no login
+automation, 30 requests a minute, one retry, 10-minute cache. If IRCTC answers
+with a captcha or a block, the feature stops and says so.
+
+*Residual risk:* the feature may simply not work from a phone without a login.
+Phase 0 is a feasibility gate for exactly that reason, and the module stays
+hidden until it passes.

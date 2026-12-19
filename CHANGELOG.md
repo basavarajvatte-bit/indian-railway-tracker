@@ -4,6 +4,15 @@ All notable changes to this project are recorded here. Format follows Keep a Cha
 
 ## [Unreleased]
 
+### Added
+- Vacant Berths core logic (Phase 1): gap calculation from a berth's bookings,
+  seat-hopping plans with the fewest changes, an IRCTC path allowlist and a rate
+  limiter. 24 tests. The module has **no UI yet** and stays hidden until the
+  Phase 0 feasibility check passes on a real phone.
+- Documentation of the narrow IRCTC exception: `CONTRIBUTING.md`,
+  `docs/RISK_REGISTER.md` (R-17), `docs/API_SOURCES.md` (S12),
+  `docs/ARCHITECTURE.md` (section 11).
+
 ### Added — Phase 1: project setup
 - Repository structure, MIT licence, contributing, security and conduct documents.
 - Phase 0 documentation set: research, API sources, architecture, requirements, roadmap, risk register, data attribution.

@@ -9,6 +9,29 @@
 5. **Every displayed railway value carries `DataMeta`.** Source, timestamp and kind. There is no opt-out.
 6. **Do not break the build to get a feature in.** CI must be green.
 
+## Narrow exception: vacant berths from the IRCTC chart (owner decision, 19 Dec 2026)
+
+The owner relaxed the no-scraping rule for **one** feature, the Vacant Berths
+module, with these hard limits. They are enforced in code, not by habit:
+`lib/features/vacant_berths/irctc_allowlist.dart` refuses anything outside them,
+and `rate_limiter.dart` holds the rate limits.
+
+- **Read-only.** Only the IRCTC online-charts paths: `trainComposition`,
+  `coachComposition`, `vacantBerth`, and the train schedule needed to map stops.
+- **User-initiated only.** One tap is one lookup. No background polling, no
+  scheduled scraping, no retries beyond one.
+- **On the phone only.** The request leaves from the user's own device and IP.
+  It never goes through our Cloudflare Worker or any server we control.
+- **Booking, payment, login, captcha and OTP paths are refused in code**, and a
+  test fails if that ever stops being true.
+- **No captcha solving, no bot-check bypass, no rate-limit evasion, and no IRCTC
+  credentials** are handled or stored. If IRCTC shows a captcha or blocks the
+  request, the app stops and says so.
+- **Rate limit:** at most 30 requests a minute, a minimum gap between calls, one
+  retry, and a 10-minute cache for the same train and date.
+
+Everything else in this project still forbids scraping NTES and IRCTC.
+
 ## Workflow
 
 1. Pick or open an issue. Every task has an issue with acceptance criteria.

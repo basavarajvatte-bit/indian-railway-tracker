@@ -82,8 +82,10 @@ class _TrainsBetweenScreenState extends ConsumerState<TrainsBetweenScreen> {
       appBar: AppBar(title: Text(s.searchResults)),
       body: FutureBuilder<List<TrainsBetweenResult>>(
         future: _results,
-        builder: (BuildContext context,
-            AsyncSnapshot<List<TrainsBetweenResult>> snapshot) {
+        builder: (
+          BuildContext context,
+          AsyncSnapshot<List<TrainsBetweenResult>> snapshot,
+        ) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const LoadingView();
           }
@@ -119,7 +121,10 @@ class _TrainsBetweenScreenState extends ConsumerState<TrainsBetweenScreen> {
               if (rows.isEmpty) {
                 return Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Text(s.noTrainsBetween, textAlign: TextAlign.center),
+                  child: Text(
+                    s.noTrainsBetween,
+                    textAlign: TextAlign.center,
+                  ),
                 );
               }
               final TrainsBetweenResult row = rows[index - 1];
@@ -167,8 +172,9 @@ class _Header extends StatelessWidget {
             children: <Widget>[
               Text(
                 fromCode,
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 10),
@@ -176,8 +182,9 @@ class _Header extends StatelessWidget {
               ),
               Text(
                 toCode,
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),
@@ -234,8 +241,10 @@ class _ResultRow extends StatelessWidget {
             Row(
               children: <Widget>[
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(6),
@@ -251,8 +260,9 @@ class _ResultRow extends StatelessWidget {
                 const SizedBox(width: 10),
                 Text(
                   row.fromDeparture ?? '--:--',
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 Expanded(
                   child: Padding(
@@ -276,8 +286,9 @@ class _ResultRow extends StatelessWidget {
                 ),
                 Text(
                   row.toArrival ?? '--:--',
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
@@ -342,8 +353,11 @@ class _PackCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          Icon(Icons.download_outlined,
-              size: 40, color: theme.colorScheme.primary),
+          Icon(
+            Icons.download_outlined,
+            size: 40,
+            color: theme.colorScheme.primary,
+          ),
           const SizedBox(height: 12),
           Text(s.packNotDownloaded, textAlign: TextAlign.center),
           const SizedBox(height: 16),

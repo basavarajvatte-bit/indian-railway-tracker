@@ -2,7 +2,7 @@
 
 An independent Android app for Indian Railways: train and station search, full timetables, offline schedules, and journey reminders. Built with Flutter, designed to run on free and open infrastructure, and built to say exactly where every piece of information came from.
 
-> **Status: early.** This repository is at the end of Phase 1 (project setup). There is no released APK yet.
+> **Status: working app, still growing.** Train search, timetables, live status, PNR, favourites and offline data are built and released. The Vacant Berths module exists as tested core logic only, with no UI, until its feasibility check passes.
 >
 > **Scope: personal use.** One user, no public release, zero budget. That is why a
 > free API tier is enough: 500 requests a month is about 16 lookups a day, and the

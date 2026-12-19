@@ -223,3 +223,27 @@ Signing: keystore and passwords come from repository secrets (`KEYSTORE_BASE64`,
 2. Tile provider for the released app (free-tier third party vs self-hosted OSM style).
 3. Whether the release build ships with the live module visible-but-unavailable, or hidden behind a "beta" flag until a provider is approved.
 4. Whether to pursue Pravah before or after Phase 2 (recommendation: start the application now, in parallel, since approval time is outside our control).
+
+
+---
+
+## 11. Vacant Berths module (added 19 Dec 2026)
+
+A deliberate exception to the "no scraping" rule, scoped by the owner and enforced
+in code.
+
+```
+UI (hidden until Phase 0 passes)
+  └── VacancyEngine  (pure Dart: gaps, seat hopping)   ← fully unit-tested
+  └── ChartRateLimiter (30/min, 2 s gap, 1 retry, 10 min cache)
+  └── IrctcAllowlist  (refuses anything that is not a read-only chart path)
+        └── fetch: Strategy A, direct HTTPS from the phone
+                   Strategy B, in-app WebView where the user signs in
+```
+
+Two rules that are not negotiable:
+
+1. **A gap is a gap.** Vacancies separated by an occupied stretch are never merged,
+   because the passenger would have nowhere to sit in between.
+2. **Unknown is never vacant.** If the chart does not say, the berth is shown as
+   unknown, and no plan is built from it.

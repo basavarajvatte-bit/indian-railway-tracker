@@ -126,3 +126,19 @@ This text lives in `docs/DATA_ATTRIBUTION.md` and is shown in the app's About sc
 - [ ] data.gov.in catalogue checked for a newer timetable snapshot
 - [ ] OpenStreetMap tile policy re-read if the map provider changes
 - [ ] No key, token or credential present in the repository (`git grep` + CI secret scan)
+
+
+---
+
+## S12 — IRCTC online charts (narrow exception, read-only)
+
+| | |
+|---|---|
+| Covers | Train composition, coach composition, vacant berths, train schedule |
+| Access | Direct HTTPS from the user's phone, or an in-app WebView where the user signs in themselves |
+| Terms | IRCTC's terms forbid automated access. The owner accepted this risk for this one feature; see the exception in `CONTRIBUTING.md` and R-17 in the risk register |
+| Limits in code | Allowlisted paths only, user-initiated, 30 requests/minute, 2 s gap, one retry, 10-minute cache, no captcha or login automation |
+| Status | `UNVERIFIED` — whether IRCTC answers a phone without a login is not yet known. Phase 0 decides |
+
+If Phase 0 fails, this row stays here marked unverified and the module stays
+hidden. No sample data will be presented as a real chart.
