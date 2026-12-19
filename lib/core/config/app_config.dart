@@ -5,7 +5,7 @@
 class AppConfig {
   const AppConfig._();
 
-  static const String appVersion = '0.9.1+18';
+  static const String appVersion = '0.10.0+19';
 
   /// Base URL of our own backend. Empty means "no backend configured", and the
   /// app must then behave exactly as if every remote capability were absent.

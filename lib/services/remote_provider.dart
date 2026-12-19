@@ -21,9 +21,9 @@ class RemoteRailDataProvider extends RailDataProvider {
 
   @override
   Set<RailCapability> get capabilities => const <RailCapability>{
-    RailCapability.liveStatus,
-    RailCapability.pnr,
-  };
+        RailCapability.liveStatus,
+        RailCapability.pnr,
+      };
 
   @override
   Future<List<Train>> searchTrains(String query) async {

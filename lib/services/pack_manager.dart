@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
@@ -9,8 +11,8 @@ import '../core/db/railpack.dart';
 /// usable, and how a new one arrives.
 class PackManager {
   PackManager({http.Client? client, Future<Directory> Function()? directory})
-    : _client = client ?? http.Client(),
-      _directory = directory ?? getApplicationSupportDirectory;
+      : _client = client ?? http.Client(),
+        _directory = directory ?? getApplicationSupportDirectory;
 
   final http.Client _client;
   final Future<Directory> Function() _directory;
@@ -42,13 +44,62 @@ class PackManager {
     return File('${dir.path}/$_fileName');
   }
 
-  /// The open pack, or null when the device has none.
+  /// Name of the timetable that ships inside the app, gzipped.
+  static const String bundledAsset = 'assets/data/railpack.sqlite.gz';
+
+  /// The open pack. On a fresh install the bundled timetable is unpacked first,
+  /// so search works straight away with no download.
   Future<RailPack?> load() async {
     final File file = await packFile();
     if (!file.existsSync()) {
-      return null;
+      final bool installed = await installBundled();
+      if (!installed) {
+        return null;
+      }
     }
     return RailPack.open(file);
+  }
+
+  /// Unpacks the timetable that ships inside the app. Returns false when the
+  /// build has no bundled pack.
+  Future<bool> installBundled() async {
+    try {
+      final ByteData data = await rootBundle.load(bundledAsset);
+      final File target = await packFile();
+      await writeGzipToFile(data.buffer.asUint8List(), target);
+      return true;
+    } on Exception {
+      return false;
+    }
+  }
+
+  /// Decompress [gzipped] into [target], via a temporary file so a half-written
+  /// pack can never replace a working one.
+  static Future<void> writeGzipToFile(Uint8List gzipped, File target) async {
+    final File temp = File('${target.path}.part');
+    final List<int> raw = gzip.decode(gzipped);
+    if (raw.length < 1024 || !_looksLikeSqlite(raw)) {
+      if (temp.existsSync()) {
+        await temp.delete();
+      }
+      throw const PackException(
+        'The bundled timetable is not a SQLite database.',
+      );
+    }
+    await temp.writeAsBytes(raw, flush: true);
+    if (target.existsSync()) {
+      await target.delete();
+    }
+    await temp.rename(target.path);
+  }
+
+  static bool _looksLikeSqlite(List<int> bytes) {
+    for (int i = 0; i < _sqliteHeader.length; i++) {
+      if (bytes[i] != _sqliteHeader[i]) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /// Download a pack and swap it in only if the file really is SQLite.

@@ -68,18 +68,16 @@ class _TrainSearchScreenState extends ConsumerState<TrainSearchScreen> {
       _total = null;
     });
     try {
-      await ref
-          .read(trainRepositoryProvider)
-          .downloadPack(
-            onProgress: (int received, int? total) {
-              if (mounted) {
-                setState(() {
-                  _received = received;
-                  _total = total;
-                });
-              }
-            },
-          );
+      await ref.read(trainRepositoryProvider).downloadPack(
+        onProgress: (int received, int? total) {
+          if (mounted) {
+            setState(() {
+              _received = received;
+              _total = total;
+            });
+          }
+        },
+      );
       if (!mounted) {
         return;
       }
@@ -212,9 +210,8 @@ class _PackCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppStrings s = AppStrings.of(context);
     final ThemeData theme = Theme.of(context);
-    final double? progress = total != null && total! > 0
-        ? received / total!
-        : null;
+    final double? progress =
+        total != null && total! > 0 ? received / total! : null;
 
     return Padding(
       padding: const EdgeInsets.all(24),
