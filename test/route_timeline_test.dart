@@ -11,7 +11,7 @@ const List<StopTime> stops = <StopTime>[
 
 void main() {
   test('a berth free from a station shows coach and number on that row', () {
-    final CoachVacancies coach = CoachVacancies(
+    const CoachVacancies coach = CoachVacancies(
       coachName: 'B4',
       rows: <BerthRow>[
         BerthRow(
@@ -23,9 +23,9 @@ void main() {
             to: 'PNVL',
             enabled: true,
             cabin: null,
-            splits: const <BerthSplit>[],
+            splits: <BerthSplit>[],
           ),
-          segments: const <VacantSegment>[
+          segments: <VacantSegment>[
             VacantSegment(from: 'TNA', to: 'PNVL', quota: 'GN'),
           ],
         ),
