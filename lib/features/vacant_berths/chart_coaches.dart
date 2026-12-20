@@ -79,3 +79,25 @@ class ChartCoaches {
     return null;
   }
 }
+
+/// Coaches worth reading: sleeper is skipped unless the switch is on.
+/// The class field decides, never the coach name.
+List<ChartCoach> readableCoaches(
+  List<ChartCoach> coaches, {
+  required bool seeSleeper,
+}) =>
+    coaches
+        .where((ChartCoach c) => seeSleeper || c.cls.toUpperCase() != 'SL')
+        .toList(growable: false);
+
+/// The coaches that were deliberately not read.
+List<String> skippedCoaches(
+  List<ChartCoach> coaches, {
+  required bool seeSleeper,
+}) =>
+    seeSleeper
+        ? const <String>[]
+        : coaches
+            .where((ChartCoach c) => c.cls.toUpperCase() == 'SL')
+            .map((ChartCoach c) => c.name)
+            .toList(growable: false);
