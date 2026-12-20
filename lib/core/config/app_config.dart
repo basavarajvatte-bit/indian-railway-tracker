@@ -6,10 +6,14 @@ class AppConfig {
   const AppConfig._();
 
   /// Short commit this build came from, or 'local' outside CI.
+  /// Sent as X-RailPath-Install on every Worker call. Fixed and public: it is a
+  /// speed bump for casual abuse, not a secret.
+  static const String installId = 'railpath-android';
+
   static const String gitSha =
       String.fromEnvironment('GIT_SHA', defaultValue: 'local');
 
-  static const String appVersion = '0.21.0+33';
+  static const String appVersion = '0.22.0+34';
 
   /// Base URL of our own backend. Empty means "no backend configured", and the
   /// app must then behave exactly as if every remote capability were absent.

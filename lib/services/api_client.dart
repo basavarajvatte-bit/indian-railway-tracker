@@ -26,6 +26,10 @@ class _DnsLookupFailure implements Exception {
 ///
 /// The phone holds no provider key. If no backend is configured for this build,
 /// every call fails with [DataUnavailableFailure] and the UI says so.
+/// The header the Worker requires. Not a secret: it only stops casual abuse,
+/// and it lives here so the app and the Worker cannot drift apart silently.
+const String kInstallHeaderName = 'X-RailPath-Install';
+
 class ApiClient {
   ApiClient({http.Client? client, String? baseUrl, Duration? timeout})
       : _client = client ?? http.Client(),
@@ -109,12 +113,16 @@ class ApiClient {
               headers: <String, String>{
                 'accept': 'application/json',
                 'content-type': 'application/json',
+                kInstallHeaderName: AppConfig.installId,
               },
               body: jsonEncode(body ?? <String, dynamic>{}),
             )
           : client.get(
               _uri(path),
-              headers: const <String, String>{'accept': 'application/json'},
+              headers: <String, String>{
+                'accept': 'application/json',
+                kInstallHeaderName: AppConfig.installId,
+              },
             );
       response = await pending.timeout(_timeout);
     } on TimeoutException {

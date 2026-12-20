@@ -128,6 +128,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   String? _debugReport;
   String? _planText;
   String? _scheduleDebug;
+  bool _forceRefresh = false;
 
   @override
   void initState() {
@@ -340,14 +341,21 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
 
     setState(() => _progress = 'Chart status dekh rahe hain...');
 
-    final ChartAnswer composition = await _runner!.call(
-      path: IrctcChartApi.trainCompositionPath,
-      body: <String, Object?>{
-        'trainNo': train,
-        'jDate': jDate,
-        'boardingStation': from,
-      },
-    );
+    final String cacheKey = chartCacheKey(train, jDate, from);
+    final ChartAnswer? cachedAnswer =
+        _forceRefresh ? null : _runner!.cached(cacheKey);
+    final ChartAnswer composition = cachedAnswer ??
+        await _runner!.call(
+          path: IrctcChartApi.trainCompositionPath,
+          body: <String, Object?>{
+            'trainNo': train,
+            'jDate': jDate,
+            'boardingStation': from,
+          },
+        );
+    if (composition.isOk) {
+      _runner!.remember(cacheKey, composition);
+    }
 
     if (!composition.isOk) {
       setState(() {
@@ -668,6 +676,17 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                 ],
               ),
               const SizedBox(height: 16),
+              TextButton.icon(
+                onPressed: _running
+                    ? null
+                    : () {
+                        // Break the ten-minute cache and fetch again.
+                        setState(() => _forceRefresh = true);
+                        _run();
+                      },
+                icon: const Icon(Icons.refresh),
+                label: const Text('Dobara check karo'),
+              ),
               FilledButton(
                 onPressed: _running ? null : _run,
                 child: Text(_running ? 'Ruk jayein...' : 'Seat plan dikhao'),
