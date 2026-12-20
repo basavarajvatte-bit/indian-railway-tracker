@@ -45,6 +45,7 @@ String buildSeatPlanReport({
   required List<String> timeouts,
   required int coachCount,
   String? scheduleNote,
+  List<String> skippedCoaches = const <String>[],
 }) {
   final StringBuffer buffer = StringBuffer()
     ..writeln('RailPath seat-plan debug')
@@ -64,7 +65,9 @@ String buildSeatPlanReport({
   final int answered = answers.where((ChartAnswer a) => a.isOk).length;
   buffer
     ..writeln('coaches answered: $answered of $coachCount')
-    ..writeln('timeouts: ${timeouts.isEmpty ? 'none' : timeouts.join(', ')}');
+    ..writeln('timeouts: ${timeouts.isEmpty ? 'none' : timeouts.join(', ')}')
+    ..writeln('skipped SL coaches: ${skippedCoaches.length}'
+        '${skippedCoaches.isEmpty ? '' : ' (${skippedCoaches.join(', ')})'}');
 
   // The composition answer lists the page's own vacant count per coach; this is
   // printed next to our count for comparison only, never interpreted.
@@ -293,6 +296,10 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   String? _planText;
   String? _scheduleDebug;
   bool _forceRefresh = false;
+
+  /// Sleeper coaches are skipped by default: the plan is meant for the rest.
+  bool _seeSleeper = false;
+  List<String> _skippedCoaches = const <String>[];
   List<CoachVacancies> _vacancies = const <CoachVacancies>[];
   int _coachesRead = 0;
   List<String> _missingCoaches = const <String>[];
@@ -580,11 +587,16 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     int coachesRead = 0;
 
     // Coach by coach, one at a time, with a gap between calls.
-    for (int i = 0; i < coaches.length; i++) {
-      final ChartCoach coach = coaches[i];
+    final List<ChartCoach> readable =
+        readableCoaches(coaches, seeSleeper: _seeSleeper);
+    final List<String> skipped =
+        skippedCoaches(coaches, seeSleeper: _seeSleeper);
+
+    for (int i = 0; i < readable.length; i++) {
+      final ChartCoach coach = readable[i];
       setState(
-        () =>
-            _progress = 'Coach ${i + 1}/${coaches.length} padha ja raha hai...',
+        () => _progress =
+            'Coach ${i + 1}/${readable.length} padha ja raha hai...',
       );
       final ChartAnswer coachAnswer = await _runner!.call(
         path: IrctcChartApi.coachCompositionPath,
@@ -625,6 +637,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       _vacancies = vacancies;
       _coachesRead = coachesRead;
       _missingCoaches = missingCoaches;
+      _skippedCoaches = skipped;
       _lastTrain = train;
       _lastFrom = from;
       _lastJDate = jDate;
@@ -635,7 +648,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       _progress = '';
       // Honest: the berth-level fields are still not verified, so no plan is
       // invented from the coach summary alone.
-      _error = '$coachesRead me se ${coaches.length} dabbe padhe gaye. '
+      _error =
+          '$coachesRead me se ${coaches.length - skipped.length} dabbe padhe gaye. '
           '${missingCoaches.isEmpty ? '' : 'Dabba ${missingCoaches.join(', ')} ka data nahi mila. '}'
           'Chart ke andar berth-level fields abhi verify nahi hue. '
           'Neeche se debug report copy karke bhejein, phir main plan banaunga.';
@@ -652,7 +666,12 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     if (_running || _missingCoaches.isEmpty) {
       return;
     }
-    final List<String> todo = List<String>.of(_missingCoaches);
+    final List<String> todo = _missingCoaches
+        .where((String name) => _seeSleeper || !_skippedCoaches.contains(name))
+        .toList(growable: false);
+    if (todo.isEmpty) {
+      return;
+    }
     setState(() {
       _running = true;
       _progress = 'Baaki dabbe padhe ja rahe hain...';
@@ -770,6 +789,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
         answers: _runner?.answers ?? const <ChartAnswer>[],
         timeouts: _runner?.timeouts ?? const <String>[],
         coachCount: _coaches.length,
+        skippedCoaches: _skippedCoaches,
         scheduleNote: _scheduleDebug,
       );
 
@@ -1065,6 +1085,18 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                   label: const Text('Debug report copy karo'),
                 ),
               ],
+              SwitchListTile(
+                value: _seeSleeper,
+                onChanged: (bool value) => setState(() => _seeSleeper = value),
+                title: const Text('Sleeper bhi dekho'),
+                subtitle: const Text('Band ho to SL dabbe nahi padhe jaate'),
+                dense: true,
+              ),
+              if (_skippedCoaches.isNotEmpty)
+                Text(
+                  'Sleeper (SL) nahi dekha',
+                  style: theme.textTheme.bodySmall,
+                ),
               if (_coaches.isNotEmpty) ...<Widget>[
                 const SizedBox(height: 8),
                 Text(
