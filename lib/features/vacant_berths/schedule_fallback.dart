@@ -46,6 +46,32 @@ class ScheduleParser {
   static const List<String> _dayKeys = <String>['day', 'daycount'];
   static const List<String> _arrivalDayKeys = <String>['arrivalday'];
   static const List<String> _departureDayKeys = <String>['departureday'];
+  static const List<String> _latKeys = <String>['lat', 'latitude'];
+  static const List<String> _lngKeys = <String>[
+    'lng',
+    'lon',
+    'long',
+    'longitude'
+  ];
+
+  /// A coordinate from the stop itself or from its nested `station` object.
+  static double? _double(Map<String, dynamic> node, List<String> keys) {
+    for (final String key in keys) {
+      final Object? direct = node[key];
+      if (direct is num) {
+        return direct.toDouble();
+      }
+      final Object? station = node['station'];
+      if (station is Map<String, dynamic>) {
+        final Object? nested = station[key];
+        if (nested is num) {
+          return nested.toDouble();
+        }
+      }
+    }
+    return null;
+  }
+
   static const List<String> _kmKeys = <String>['distance', 'distancekm', 'km'];
 
   /// Null when the payload does not contain a usable stop list.
@@ -74,6 +100,8 @@ class ScheduleParser {
       }
       stops.add(
         StopTime(
+          lat: _double(node, _latKeys),
+          lng: _double(node, _lngKeys),
           code: code.toUpperCase(),
           day: _int(node, _departureDayKeys) ??
               _int(node, _arrivalDayKeys) ??
