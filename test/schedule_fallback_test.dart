@@ -120,6 +120,36 @@ void main() {
     expect(origin, DateTime(2026, 12, 19));
   });
 
+  test('coordinates come from station.lat and station.lng, or stay null', () {
+    final Map<String, dynamic> payload = <String, dynamic>{
+      'route': <dynamic>[
+        <String, dynamic>{
+          'station': <String, dynamic>{
+            'code': 'SUR',
+            'lat': 17.6599,
+            'lng': 75.9064
+          },
+          'isHalt': true,
+          'departure': '20:00',
+          'departureDay': 1,
+        },
+        <String, dynamic>{
+          'station': <String, dynamic>{'code': 'KOU'},
+          'isHalt': true,
+          'arrival': '06:24',
+          'arrivalDay': 2,
+        },
+      ],
+    };
+
+    final List<StopTime> stops = ScheduleParser.parse(payload)!;
+    expect(stops.first.lat, closeTo(17.6599, 0.0001));
+    expect(stops.first.lng, closeTo(75.9064, 0.0001));
+    // No coordinates in the payload: null, never a guess.
+    expect(stops.last.lat, isNull);
+    expect(stops.last.lng, isNull);
+  });
+
   test('a payload without stops returns null instead of a guess', () {
     expect(ScheduleParser.parse(<String, dynamic>{'error': 'nope'}), isNull);
     expect(ScheduleParser.parse(null), isNull);

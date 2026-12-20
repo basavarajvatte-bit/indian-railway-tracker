@@ -9,6 +9,8 @@ class StopTime {
     this.arrival,
     this.departure,
     this.km,
+    this.lat,
+    this.lng,
   });
 
   final String code;
@@ -16,6 +18,11 @@ class StopTime {
   final String? arrival;
   final String? departure;
   final int? km;
+
+  /// Coordinates, only when the schedule actually gave them. Null otherwise:
+  /// the offline pack has no coordinates and nothing is guessed.
+  final double? lat;
+  final double? lng;
 
   /// Minutes since midnight of this stop's own day.
   int get minutesOfDay => _minutes(arrival ?? departure ?? '00:00') ?? 0;
