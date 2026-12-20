@@ -1,7 +1,6 @@
 import 'package:go_router/go_router.dart';
 
 import '../screens/about/about_screen.dart';
-import '../screens/home/home_screen.dart';
 import '../screens/live/live_status_screen.dart';
 import '../screens/pnr/pnr_screen.dart';
 import '../screens/search/train_search_screen.dart';
@@ -45,9 +44,11 @@ class Routes {
 }
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: Routes.home,
+  initialLocation: Routes.seatPlan,
   routes: <RouteBase>[
-    GoRoute(path: Routes.home, builder: (_, __) => const HomeScreen()),
+    // The app opens straight into the seat plan. Every other screen keeps its
+    // route and its code, it is simply not reachable from the UI any more.
+    GoRoute(path: Routes.home, builder: (_, __) => const SeatPlanScreen()),
     GoRoute(
       path: Routes.search,
       builder: (_, GoRouterState state) =>
