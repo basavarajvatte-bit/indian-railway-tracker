@@ -194,3 +194,190 @@ const String kPlanHeader =
     'Ye plan tab kaam aata hai jab aapke paas valid ticket ho (jaise Current '
     'ticket) ya TTE ne berth allot ki ho. Bina valid ticket ke reserved dabbe '
     'me baithna jurm hai.';
+
+/// One step of the whole-journey plan.
+class PlanStep {
+  const PlanStep({
+    required this.from,
+    required this.to,
+    required this.minutes,
+    required this.km,
+    this.coachName,
+    this.berthNo,
+    this.typeName,
+    this.quota,
+  });
+
+  final String from;
+  final String to;
+  final int? minutes;
+  final int? km;
+  final String? coachName;
+  final int? berthNo;
+  final String? typeName;
+  final String? quota;
+
+  bool get isSitting => coachName != null && berthNo != null;
+}
+
+/// The whole journey: header, totals, steps, and the list to show a TTE.
+String fullPlanText({
+  required List<StopTime> stops,
+  required String fromCode,
+  required String toCode,
+  required List<CoachVacancies> vacancies,
+  required String Function(String code) label,
+}) {
+  final int from = stops.indexWhere((StopTime s) => s.code == fromCode);
+  final int to = stops.indexWhere((StopTime s) => s.code == toCode);
+  if (from < 0 || to < 0 || to <= from) {
+    return '';
+  }
+
+  final List<PlanStep> steps = <PlanStep>[];
+  int i = from;
+  BerthRow? previous;
+  while (i < to) {
+    BerthRow? best;
+    int bestEnd = i;
+    for (final CoachVacancies coach in vacancies) {
+      for (final BerthRow row in coach.rows) {
+        for (final VacantSegment segment in row.segments) {
+          final int sFrom =
+              stops.indexWhere((StopTime s) => s.code == segment.from);
+          final int sTo =
+              stops.indexWhere((StopTime s) => s.code == segment.to);
+          if (sFrom < 0 || sTo < 0 || sTo <= sFrom) {
+            continue;
+          }
+          if (sFrom <= i && i < sTo) {
+            if (sTo > bestEnd) {
+              bestEnd = sTo;
+              best = row;
+            } else if (sTo == bestEnd &&
+                previous != null &&
+                row == previous &&
+                best != previous) {
+              best = row;
+            }
+          }
+        }
+      }
+    }
+    if (best == null) {
+      final int j = i + 1;
+      steps.add(
+        PlanStep(
+          from: stops[i].code,
+          to: stops[j].code,
+          minutes: legMinutes(stops[i], stops[j]),
+          km: _kmBetween(stops[i], stops[j]),
+        ),
+      );
+      i = j;
+      continue;
+    }
+    final VacantSegment segment = best.segments.firstWhere(
+      (VacantSegment s) =>
+          s.from == stops[i].code ||
+          stops.indexWhere((StopTime x) => x.code == s.from) <= i,
+      orElse: () => best!.segments.first,
+    );
+    steps.add(
+      PlanStep(
+        from: stops[i].code,
+        to: stops[bestEnd].code,
+        minutes: legMinutes(stops[i], stops[bestEnd]),
+        km: _kmBetween(stops[i], stops[bestEnd]),
+        coachName: best.coachName,
+        berthNo: best.berth.berthNo,
+        typeName: best.berth.typeName,
+        quota: segment.quota,
+      ),
+    );
+    previous = best;
+    i = bestEnd;
+  }
+
+  final StringBuffer buffer = StringBuffer()
+    ..writeln(kPlanHeader)
+    ..writeln();
+
+  int sitting = 0;
+  int standing = 0;
+  int changes = 0;
+  String? lastCoach;
+  for (final PlanStep step in steps) {
+    if (step.isSitting) {
+      sitting += step.minutes ?? 0;
+      if (lastCoach != null && lastCoach != step.coachName) {
+        changes++;
+      }
+      lastCoach = step.coachName;
+    } else {
+      standing += step.minutes ?? 0;
+    }
+  }
+  final int? totalMinutes = legMinutes(stops[from], stops[to]);
+
+  buffer.writeln(
+    'Kul safar: ${totalMinutes == null ? 'samay pata nahi' : durationText(totalMinutes)}'
+    ' · baithne ka samay: ${durationText(sitting).isEmpty ? 'koi nahi' : durationText(sitting)}'
+    ' · khade rehne ka samay: ${durationText(standing).isEmpty ? 'koi nahi' : durationText(standing)}'
+    ' · dabba badalna: $changes baar',
+  );
+  buffer.writeln();
+
+  int n = 1;
+  for (final PlanStep step in steps) {
+    final String detail = stretchDetail(
+      minutes: step.minutes,
+      km: step.km,
+      quota: '',
+    );
+    final String where = '${label(step.from)} se ${label(step.to)}$detail';
+    if (step.isSitting) {
+      buffer.writeln(
+        '$n. $where: dabba ${step.coachName}, berth ${step.berthNo} '
+        '(${step.typeName}) — ye berth khali dikh rahi hai'
+        '${step.quota == null ? '' : ', TTE se ye berth maango'}',
+      );
+      // If the next step is somewhere else, say the berth has to be left.
+      if (n < steps.length) {
+        buffer.writeln('   ${label(step.to)} par ye berth chhodni hogi.');
+      }
+    } else {
+      buffer.writeln('$n. $where: koi berth khali nahi, khade raho.');
+    }
+    n++;
+  }
+
+  final List<PlanStep> sittingSteps =
+      steps.where((PlanStep s) => s.isSitting).toList(growable: false);
+  if (sittingSteps.isNotEmpty) {
+    buffer
+      ..writeln()
+      ..writeln('TTE ko dikhane ke liye:');
+    for (final PlanStep step in sittingSteps) {
+      buffer.writeln(
+        '  dabba ${step.coachName}, berth ${step.berthNo}: '
+        '${label(step.from)} se ${label(step.to)} tak khali',
+      );
+    }
+  }
+
+  buffer
+    ..writeln()
+    ..writeln(kPlanDisclaimer);
+  return buffer.toString();
+}
+
+int? _kmBetween(StopTime from, StopTime to) {
+  final int? a = from.km;
+  final int? b = to.km;
+  if (a == null || b == null) {
+    return null;
+  }
+  final int diff = b - a;
+  return diff > 0 ? diff : null;
+}
