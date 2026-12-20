@@ -149,6 +149,52 @@ void main() {
     expect(report, isNot(contains('coach: S1')));
   });
 
+  test('the report compares the page count and lists berth 1-8 for S and B',
+      () {
+    const ChartAnswer composition = ChartAnswer(
+      path: '/online-charts/api/trainComposition',
+      status: 200,
+      body: '{"cdd":[{"coachName":"S4","vacantBerths":10},'
+          '{"coachName":"B1","vacantBerths":20}]}',
+    );
+    const ChartAnswer sleeper = ChartAnswer(
+      path: '/online-charts/api/coachComposition',
+      status: 200,
+      body: '{"coachName":"S4","bdd":['
+          '{"berthNo":1,"berthCode":"L","bsd":[{"occupancy":false}]},'
+          '{"berthNo":2,"berthCode":"M","bsd":[{"occupancy":true}]}]}',
+    );
+    const ChartAnswer thirdAc = ChartAnswer(
+      path: '/online-charts/api/coachComposition',
+      status: 200,
+      body: '{"coachName":"B1","bdd":['
+          '{"berthNo":1,"berthCode":"L","bsd":[{"occupancy":true}]},'
+          '{"berthNo":2,"berthCode":"U","bsd":[{"occupancy":false}]}]}',
+    );
+
+    final String report = buildSeatPlanReport(
+      train: '12138',
+      from: 'BRZ',
+      to: 'CSTM',
+      date: '2026-12-20',
+      log: const <String>[],
+      answers: const <ChartAnswer>[composition, sleeper, thirdAc],
+      timeouts: const <String>[],
+      coachCount: 2,
+    );
+
+    expect(
+      report,
+      contains('coach S4: cdd.vacantBerths = 10, hamare hisab se = 1'),
+    );
+    expect(
+      report,
+      contains('coach B1: cdd.vacantBerths = 20, hamare hisab se = 1'),
+    );
+    expect(report, contains('berth 1-8: 1=L, 2=M'));
+    expect(report, contains('berth 1-8: 1=L, 2=U'));
+  });
+
   test('the shape helper gives names only, never a value', () {
     final Object json = <String, dynamic>{
       'bdd': <dynamic>[

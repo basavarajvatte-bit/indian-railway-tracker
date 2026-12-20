@@ -125,6 +125,8 @@ String buildSeatPlanReport({
 
   final Map<String, Set<String>> distinct = <String, Set<String>>{};
   bool printedSample = false;
+  bool printedS = false;
+  bool printedB = false;
 
   for (final ChartAnswer answer in coachAnswers) {
     final Object? json = answer.json;
@@ -135,8 +137,52 @@ String buildSeatPlanReport({
     if (bdd is! List<dynamic>) {
       continue;
     }
+    final String name = json['coachName']?.toString() ?? answer.path;
+    // Berths of this coach with at least one free stretch. A comparison with the
+    // page's own count; nothing is concluded from the difference.
+    int ours = 0;
+    for (final Object? berth in bdd) {
+      if (berth is! Map<String, dynamic>) {
+        continue;
+      }
+      final Object? bsd = berth['bsd'];
+      if (bsd is! List<dynamic>) {
+        continue;
+      }
+      for (final Object? split in bsd) {
+        if (split is Map<String, dynamic> && split['occupancy'] == false) {
+          ours++;
+          break;
+        }
+      }
+    }
+    buffer.writeln('coach: $name · ${bdd.length} berths');
     buffer.writeln(
-        'coach: ${json['coachName'] ?? answer.path} · ${bdd.length} berths');
+      'coach $name: cdd.vacantBerths = ${cddVacant[name] ?? 'pata nahi'}, '
+      'hamare hisab se = $ours',
+    );
+
+    // Berth 1-8 for one sleeper and one 3A coach, so R and P can be checked.
+    final bool wantS = name.startsWith('S');
+    final bool wantB = name.startsWith('B');
+    if ((wantS && !printedS) || (wantB && !printedB)) {
+      if (wantS) {
+        printedS = true;
+      } else {
+        printedB = true;
+      }
+      final List<String> first8 = <String>[];
+      for (final Object? berth in bdd) {
+        if (berth is! Map<String, dynamic>) {
+          continue;
+        }
+        final Object? no = berth['berthNo'];
+        if (no is num && no.toInt() >= 1 && no.toInt() <= 8) {
+          first8.add('${no.toInt()}=${berth['berthCode']}');
+        }
+      }
+      buffer.writeln('  berth 1-8: ${first8.join(', ')}');
+    }
 
     if (!printedSample && bdd.isNotEmpty) {
       printedSample = true;
