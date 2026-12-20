@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +7,10 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../../core/config/app_config.dart';
 import '../../core/stations/station_labels.dart';
 import '../../core/errors/app_failure.dart';
+import '../../models/data_meta.dart';
+import '../../models/train_status.dart';
 import '../../providers/app_providers.dart';
+import '../../repositories/journey_repository.dart';
 import '../../core/library/favourite_train.dart';
 import '../../core/library/library_state.dart';
 import '../../providers/library_controller.dart';
@@ -313,6 +317,9 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   List<StopTime> _lastStops = const <StopTime>[];
   DateTime? _lastReadAt;
   int? _readSeconds;
+  int _lookupCount = 0;
+  TrainStatus? _live;
+  bool _liveTried = false;
 
   @override
   void initState() {
@@ -394,6 +401,62 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     return const <StopTime>[];
   }
 
+  /// One tap, one call. The Worker only; IRCTC is never asked about live status.
+  Future<void> _loadLive() async {
+    final String train = _train.text.trim();
+    if (train.isEmpty) {
+      return;
+    }
+    final JourneyRepository repository = ref.read(journeyRepositoryProvider);
+    setState(() => _liveTried = true);
+    if (!repository.canCheckLive) {
+      setState(() => _live = null);
+      return;
+    }
+    try {
+      final TrainStatus status = await repository.statusFor(train);
+      if (mounted) {
+        setState(() => _live = status);
+      }
+    } on AppFailure {
+      if (mounted) {
+        setState(() => _live = null);
+      }
+    }
+  }
+
+  /// Where the train is, in terms of the rows on screen. When the current
+  /// station is a pass-through, the marker sits after the last row it passed.
+  int get _liveIndex {
+    final TrainStatus? live = _live;
+    final List<StopTime>? route = _route;
+    if (live == null || route == null || live.currentStationCode == null) {
+      return -1;
+    }
+    final String code = live.currentStationCode!;
+    final int exact = route.indexWhere((StopTime s) => s.code == code);
+    if (exact >= 0) {
+      return exact;
+    }
+    return -1;
+  }
+
+  /// True when the marker is only "after this row", not on it.
+  bool get _liveIsAfter {
+    final TrainStatus? live = _live;
+    final List<StopTime>? route = _route;
+    if (live == null || route == null || live.currentStationCode == null) {
+      return false;
+    }
+    if (route.any((StopTime s) => s.code == live.currentStationCode)) {
+      return false;
+    }
+    // The next visible station is the one after the marker.
+    final int next =
+        route.indexWhere((StopTime s) => s.code == live.nextStationCode);
+    return next > 0;
+  }
+
   List<StopTime> get _visibleStops =>
       RoutePicker.filter(_route ?? const <StopTime>[], _stationFilter.text);
 
@@ -416,12 +479,14 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     if (!mounted) {
       return;
     }
+    unawaited(_loadLive());
     setState(() {
       _loadingRoute = false;
       if (stops.length < 2) {
         _error = 'Is train ka route nahi mila.';
       } else {
-        _route = stops;
+        // Only stations the train really stops at can be a From or a To.
+        _route = stoppingStops(stops);
       }
     });
   }
@@ -480,6 +545,11 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     }
 
     final DateTime startedAt = DateTime.now();
+    _lookupCount++;
+    String two(int v) => v.toString().padLeft(2, '0');
+    final String clock = '${two(startedAt.hour)}:${two(startedAt.minute)}:'
+        '${two(startedAt.second)}';
+    _runner?.log.add('lookup #$_lookupCount start $clock');
     setState(() {
       _running = true;
       _error = null;
@@ -803,7 +873,9 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
         log: _runner?.log ?? const <String>[],
         answers: _runner?.answers ?? const <ChartAnswer>[],
         timeouts: _runner?.timeouts ?? const <String>[],
-        coachCount: _coaches.length,
+        coachCount: _coaches
+            .where((ChartCoach c) => _seeSleeper || c.cls.toUpperCase() != 'SL')
+            .length,
         skippedCoaches: _skippedCoaches,
         readSeconds: _readSeconds,
         scheduleNote: _scheduleDebug,
@@ -933,6 +1005,35 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                           ),
                         ],
                       ),
+                      if (_liveTried && _live == null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            'Live location abhi nahi mili.',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                      if (_live != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Row(
+                            children: <Widget>[
+                              const Icon(Icons.train, size: 16),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  'Train abhi yahan hai'
+                                  '${_live!.delayMinutes > 0 ? ' · ${_live!.delayMinutes} min late' : ''}',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: _loadLive,
+                                child: const Text('Refresh'),
+                              ),
+                            ],
+                          ),
+                        ),
                       if (_loadingRoute)
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 8),
@@ -963,9 +1064,16 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                                     _fromCode,
                                     stop.code,
                                   );
+                              final int liveAt = _liveIndex;
+                              final bool isLiveRow = liveAt == index;
+                              final bool passed = liveAt >= 0 &&
+                                  index < liveAt &&
+                                  _live?.meta.kind == DataKind.live;
+                              final bool isNext =
+                                  _live?.nextStationCode == stop.code;
                               return ListTile(
                                 dense: true,
-                                enabled: selectable,
+                                enabled: selectable && !passed,
                                 selected: isFrom || _toCode == stop.code,
                                 leading: Container(
                                   padding: const EdgeInsets.symmetric(
@@ -991,9 +1099,15 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                                 ),
                                 subtitle: Text(
                                   '${stop.arrival ?? '--:--'} / '
-                                  '${stop.departure ?? '--:--'}  ·  day ${stop.day}',
+                                  '${stop.departure ?? '--:--'}  ·  day ${stop.day}'
+                                  '${passed ? '  ·  nikal gayi' : ''}'
+                                  '${isNext ? '  ·  Agla station' : ''}'
+                                  '${isLiveRow && _liveIsAfter ? '  ·  yahan ke baad' : ''}',
                                 ),
-                                onTap: selectable
+                                trailing: isLiveRow
+                                    ? const Icon(Icons.train, size: 18)
+                                    : null,
+                                onTap: selectable && !passed
                                     ? () => _tapStation(stop.code)
                                     : null,
                               );
@@ -1057,6 +1171,19 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                 const LinearProgressIndicator(),
                 const SizedBox(height: 6),
                 Text(_progress, style: theme.textTheme.bodySmall),
+              ],
+              if (_error != null &&
+                  _error!.contains('jawab nahi diya')) ...<Widget>[
+                TextButton.icon(
+                  onPressed: _running
+                      ? null
+                      : () {
+                          setState(() => _forceRefresh = true);
+                          _run();
+                        },
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Dobara try karo'),
+                ),
               ],
               if (_error != null) ...<Widget>[
                 const SizedBox(height: 16),
