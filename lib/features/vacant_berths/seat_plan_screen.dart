@@ -22,6 +22,7 @@ import 'irctc_chart_api.dart';
 import 'journey_planner.dart';
 import 'route_picker.dart';
 import 'schedule_fallback.dart';
+import 'seat_plan_text.dart';
 
 /// The first seven characters of the commit this build came from, so a pasted
 /// report says exactly which APK produced it.
@@ -228,6 +229,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   String _lastRemote = '';
   String _lastSource = '';
   List<StopTime> _lastStops = const <StopTime>[];
+  DateTime? _lastReadAt;
 
   @override
   void initState() {
@@ -556,6 +558,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       _lastRemote = remoteStation;
       _lastSource = stops.first.code;
       _lastStops = stops;
+      _lastReadAt = DateTime.now();
       _progress = '';
       // Honest: the berth-level fields are still not verified, so no plan is
       // invented from the coach summary alone.
@@ -1005,6 +1008,30 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                     onPressed: _running ? null : _readMissingCoaches,
                     icon: const Icon(Icons.refresh),
                     label: const Text('Baaki dabbe dobara padho'),
+                  ),
+              ],
+              if (_vacancies.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 12),
+                Text('Plan', style: theme.textTheme.titleMedium),
+                const SizedBox(height: 6),
+                Text(
+                  seatPlanText(
+                    route: _lastStops.map((StopTime s) => s.code).toList(),
+                    fromCode: _lastFrom,
+                    toCode: _to.text.trim().toUpperCase(),
+                    vacancies: _vacancies,
+                    label: StationLabels.label,
+                    missingCoaches: _missingCoaches.length,
+                  ),
+                  style: theme.textTheme.bodyMedium,
+                ),
+                if (_lastReadAt != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      readTimeLine(_lastReadAt!),
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ),
               ],
               if (_vacancies.isNotEmpty) ...<Widget>[
