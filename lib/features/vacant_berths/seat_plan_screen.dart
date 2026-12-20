@@ -26,6 +26,7 @@ import 'irctc_chart_api.dart';
 import 'journey_planner.dart';
 import 'route_picker.dart';
 import 'schedule_fallback.dart';
+import 'route_timeline.dart';
 import 'seat_plan_text.dart';
 
 /// The first seven characters of the commit this build came from, so a pasted
@@ -1034,6 +1035,24 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                             ],
                           ),
                         ),
+                      if (_route != null) ...<Widget>[
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          height: 320,
+                          child: SingleChildScrollView(
+                            child: RouteTimeline(
+                              rows: buildTimeline(
+                                stops: _visibleStops,
+                                vacancies: _vacancies,
+                                passedCodes: const <String>{},
+                                liveCode: _live?.currentStationCode,
+                              ),
+                              label: StationLabels.label,
+                              onTap: _tapStation,
+                            ),
+                          ),
+                        ),
+                      ],
                       if (_loadingRoute)
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 8),
