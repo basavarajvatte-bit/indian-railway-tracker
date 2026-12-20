@@ -491,6 +491,9 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       return;
     }
 
+    final List<String> missingCoaches = <String>[];
+    int coachesRead = 0;
+
     // Coach by coach, one at a time, with a gap between calls.
     for (int i = 0; i < coaches.length; i++) {
       final ChartCoach coach = coaches[i];
@@ -498,8 +501,9 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
         () =>
             _progress = 'Coach ${i + 1}/${coaches.length} padha ja raha hai...',
       );
-      await _runner!.call(
+      final ChartAnswer coachAnswer = await _runner!.call(
         path: IrctcChartApi.coachCompositionPath,
+        matchKey: '${coach.name}|${coach.cls}',
         body: <String, Object?>{
           'trainNo': train,
           'boardingStation': from,
@@ -510,6 +514,15 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
           'cls': coach.cls,
         },
       );
+      final Object? coachJson = coachAnswer.json;
+      final Object? bdd =
+          coachJson is Map<String, dynamic> ? coachJson['bdd'] : null;
+      if (coachAnswer.isOk && bdd is List<dynamic> && bdd.isNotEmpty) {
+        coachesRead++;
+      } else {
+        // No berth list means no data: never count it as zero vacant berths.
+        missingCoaches.add(coach.name);
+      }
       await Future<void>.delayed(const Duration(seconds: 2));
     }
 
@@ -520,7 +533,9 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       _progress = '';
       // Honest: the berth-level fields are still not verified, so no plan is
       // invented from the coach summary alone.
-      _error = 'Chart ke andar berth-level fields abhi verify nahi hue. '
+      _error = '$coachesRead me se ${coaches.length} dabbe padhe gaye. '
+          '${missingCoaches.isEmpty ? '' : 'Dabba ${missingCoaches.join(', ')} ka data nahi mila. '}'
+          'Chart ke andar berth-level fields abhi verify nahi hue. '
           'Neeche se debug report copy karke bhejein, phir main plan banaunga.';
       _debugReport = _captureText();
       if (originFromResponse != null && originFromResponse != origin) {

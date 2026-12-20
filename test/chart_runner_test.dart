@@ -94,7 +94,8 @@ void main() {
     expect(report, isNot(contains('Ramesh')));
     expect(report, isNot(contains('44')));
     expect(report, isNot(contains('1234567890')));
-    expect(report, isNot(contains('false')));
+    // occupancy is allowlisted, so its value may appear; passenger data may not.
+    expect(report, isNot(contains('passengerName')));
   });
 
   test('the report header carries the first seven characters of the build', () {
@@ -140,13 +141,12 @@ void main() {
       coachCount: 10,
     );
 
-    expect(
-        report, contains('coach answer: /online-charts/api/coachComposition'));
-    expect(report, contains('coachName: S4'));
+    expect(report, contains('coach: S4 · 1 berths'));
+    expect(report, contains('sample berths:'));
     expect(report, contains('bsd:'));
     // The composition answer must not fill the berth section.
-    expect(report,
-        isNot(contains('coach answer: /online-charts/api/trainComposition')));
+    // The composition answer must not fill the berth section.
+    expect(report, isNot(contains('coach: S1')));
   });
 
   test('the shape helper gives names only, never a value', () {
