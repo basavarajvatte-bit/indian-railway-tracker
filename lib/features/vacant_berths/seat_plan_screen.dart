@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/stations/station_labels.dart';
 import '../../core/errors/app_failure.dart';
 import '../../providers/app_providers.dart';
 import '../../core/library/favourite_train.dart';
@@ -182,6 +183,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       )
       ..loadRequest(Uri.parse('https://www.irctc.co.in/online-charts/'));
     _runner = ChartRunner(_web);
+    StationLabels.load();
   }
 
   @override
@@ -645,7 +647,11 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                                         Theme.of(context).textTheme.labelSmall,
                                   ),
                                 ),
-                                title: Text(stop.code),
+                                title: Text(
+                                  StationLabels.label(stop.code),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                                 subtitle: Text(
                                   '${stop.arrival ?? '--:--'} / '
                                   '${stop.departure ?? '--:--'}  ·  day ${stop.day}',
@@ -810,7 +816,7 @@ class _EndChip extends StatelessWidget {
         children: <Widget>[
           Text(label, style: theme.textTheme.labelSmall),
           Text(
-            code ?? '—',
+            code == null ? '—' : StationLabels.label(code!),
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),
