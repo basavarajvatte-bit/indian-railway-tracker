@@ -212,15 +212,23 @@ class BerthParser {
   }
 
   static BerthSplit? _splitFor(
-      List<BerthSplit> splits, String from, String to) {
-    for (final BerthSplit split in splits) {
-      if (split.from == from && split.to == to) {
-        return split;
-      }
+    List<BerthSplit> splits,
+    List<String> route,
+    String from,
+    String to,
+  ) {
+    final int legFrom = route.indexOf(from);
+    final int legTo = route.indexOf(to);
+    if (legFrom < 0 || legTo < 0) {
+      return null;
     }
-    // A split may span more than one leg; accept a containing split.
     for (final BerthSplit split in splits) {
-      if (split.from == from) {
+      final int sFrom = route.indexOf(split.from);
+      final int sTo = route.indexOf(split.to);
+      if (sFrom < 0 || sTo < 0) {
+        continue;
+      }
+      if (sFrom <= legFrom && sTo >= legTo) {
         return split;
       }
     }
