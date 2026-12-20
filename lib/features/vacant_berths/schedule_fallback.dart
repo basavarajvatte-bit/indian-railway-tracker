@@ -217,21 +217,34 @@ List<StopTime> stoppingStops(List<StopTime> stops, {List<int?>? haltMinutes}) {
   if (stops.length <= 2) {
     return stops;
   }
-  final List<StopTime> out = <StopTime>[stops.first];
-  for (int i = 1; i < stops.length - 1; i++) {
+  final List<StopTime> out = <StopTime>[];
+  for (int i = 0; i < stops.length; i++) {
     final StopTime stop = stops[i];
+    final bool first = i == 0;
+    final bool last = i == stops.length - 1;
     final int? halt =
         haltMinutes != null && i < haltMinutes.length ? haltMinutes[i] : null;
-    if (halt != null && halt > 0) {
+    if (first || last) {
       out.add(stop);
       continue;
     }
     final String? a = stop.arrival;
     final String? d = stop.departure;
+    // Both times and they differ: the train really waits here.
     if (a != null && d != null && a != d) {
       out.add(stop);
+      continue;
     }
+    // Only one time: the data is incomplete, so keep it rather than drop it.
+    if ((a == null) != (d == null)) {
+      out.add(stop);
+      continue;
+    }
+    // A halt in minutes also counts, when the pack has it.
+    if (halt != null && halt > 0) {
+      out.add(stop);
+    }
+    // Both equal, or both empty: pass-through, dropped.
   }
-  out.add(stops.last);
   return out;
 }
