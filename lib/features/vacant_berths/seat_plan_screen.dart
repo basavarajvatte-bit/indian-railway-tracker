@@ -66,6 +66,33 @@ String buildSeatPlanReport({
     ..writeln('coaches answered: $answered of $coachCount')
     ..writeln('timeouts: ${timeouts.isEmpty ? 'none' : timeouts.join(', ')}');
 
+  // The composition answer lists the page's own vacant count per coach; this is
+  // printed next to our count for comparison only, never interpreted.
+  final Map<String, int> cddVacant = <String, int>{};
+  for (final ChartAnswer answer in answers) {
+    if (!answer.isOk ||
+        !answer.path.toLowerCase().contains('traincomposition')) {
+      continue;
+    }
+    final Object? json = answer.json;
+    if (json is! Map<String, dynamic>) {
+      continue;
+    }
+    final Object? cdd = json['cdd'];
+    if (cdd is! List<dynamic>) {
+      continue;
+    }
+    for (final Object? item in cdd) {
+      if (item is Map<String, dynamic>) {
+        final String name = item['coachName']?.toString() ?? '';
+        final Object? vacant = item['vacantBerths'];
+        if (name.isNotEmpty && vacant is num) {
+          cddVacant[name] = vacant.toInt();
+        }
+      }
+    }
+  }
+
   // Only coachComposition carries the berth fields; trainComposition never does.
   const List<String> berthKeys = <String>[
     'berthNo',

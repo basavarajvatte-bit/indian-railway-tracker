@@ -51,6 +51,7 @@ String seatPlanText({
 
   int step = 1;
   int i = from;
+  BerthRow? previous;
   while (i < to) {
     BerthRow? best;
     int bestEnd = i;
@@ -63,9 +64,17 @@ String seatPlanText({
             continue;
           }
           // Covers this leg, even if it began before it.
-          if (sFrom <= i && i < sTo && sTo > bestEnd) {
-            bestEnd = sTo;
-            best = row;
+          if (sFrom <= i && i < sTo) {
+            if (sTo > bestEnd) {
+              bestEnd = sTo;
+              best = row;
+            } else if (sTo == bestEnd &&
+                previous != null &&
+                row == previous &&
+                best != previous) {
+              // Same length: stay in the berth we are already in.
+              best = row;
+            }
           }
         }
       }
@@ -85,6 +94,7 @@ String seatPlanText({
         '$step. $fromLabel se ${label(route[bestEnd])}: dabba ${best.coachName}, '
         'berth ${best.berth.berthNo} (${best.berth.typeName}).',
       );
+      previous = best;
       i = bestEnd;
     }
     step++;

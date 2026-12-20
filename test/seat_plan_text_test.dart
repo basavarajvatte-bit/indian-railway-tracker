@@ -136,6 +136,44 @@ void main() {
     expect(plan, isNot(contains('(Side Lower (R))')));
   });
 
+  test('an equally long stretch keeps the berth from the previous step', () {
+    const List<String> route2 = <String>['A', 'B', 'C', 'E', 'F'];
+    // P is free A->C and C->E; R is free C->E only and is listed first.
+    final CoachVacancies c = coach('S4', <BerthRow>[
+      BerthRow(
+        coachName: 'S6',
+        berth: berthOf(12, 'U', <BerthSplit>[split(1, 'C', 'E', false)]),
+        segments: const <VacantSegment>[
+          VacantSegment(from: 'C', to: 'E', quota: 'GN'),
+        ],
+      ),
+      BerthRow(
+        coachName: 'S4',
+        berth: berthOf(10, 'L', <BerthSplit>[
+          split(1, 'A', 'C', false),
+          split(2, 'C', 'E', false),
+        ]),
+        segments: const <VacantSegment>[
+          VacantSegment(from: 'A', to: 'C', quota: 'GN'),
+          VacantSegment(from: 'C', to: 'E', quota: 'GN'),
+        ],
+      ),
+    ]);
+
+    final String plan = seatPlanText(
+      route: route2,
+      fromCode: 'A',
+      toCode: 'E',
+      vacancies: <CoachVacancies>[c],
+      label: label,
+    );
+
+    expect(plan, contains('1. A se C: dabba S4, berth 10 (Lower).'));
+    // R is equally long, but the same berth as the previous step wins.
+    expect(plan, contains('2. C se E: dabba S4, berth 10 (Lower).'));
+    expect(plan, isNot(contains('berth 12')));
+  });
+
   test('a missing coach is named as a gap, not as free', () {
     final String plan = seatPlanText(
       route: route,
