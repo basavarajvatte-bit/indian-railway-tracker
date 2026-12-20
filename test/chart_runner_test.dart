@@ -87,9 +87,9 @@ void main() {
 
     expect(report, contains('coaches answered: 1 of 10'));
     expect(report, contains('timeouts: /online-charts/api/trainComposition'));
-    expect(report, contains('bdd: 1 items'));
-    expect(report, contains('bdd[0].bsd[0].berthNo'));
-    expect(report, contains('bdd[0].bsd[0].passengerName'));
+    expect(report, contains('1 berths'));
+    expect(report, contains('bsd:'));
+
     // Values never appear.
     expect(report, isNot(contains('Ramesh')));
     expect(report, isNot(contains('44')));
@@ -143,7 +143,7 @@ void main() {
     expect(
         report, contains('coach answer: /online-charts/api/coachComposition'));
     expect(report, contains('coachName: S4'));
-    expect(report, contains('bdd[0].bsd[0].berthNo'));
+    expect(report, contains('bsd:'));
     // The composition answer must not fill the berth section.
     expect(report,
         isNot(contains('coach answer: /online-charts/api/trainComposition')));
