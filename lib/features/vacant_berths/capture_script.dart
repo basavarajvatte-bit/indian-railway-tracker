@@ -87,7 +87,7 @@ class CaptureScript {
   var VALUE_KEYS = ['berthno', 'berthnumber', 'berthtype', 'berthstatus',
                     'occupied', 'occupancy', 'isoccupied', 'available',
                     'boardingstation', 'destinationstation', 'fromstation',
-                    'tostation', 'class', 'cls', 'classcode', 'quota'];
+                    'tostation', 'class', 'cls', 'classcode', 'quota', 'remotestation'];
   var PERSONAL = ['name', 'age', 'gender', 'sex', 'pnr', 'mobile', 'phone',
                   'email', 'address', 'passenger', 'dob', 'aadhaar'];
 

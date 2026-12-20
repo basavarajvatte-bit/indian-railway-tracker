@@ -8,12 +8,13 @@ class IrctcAllowlist {
   const IrctcAllowlist._();
 
   /// Read-only chart and schedule paths. Nothing else may be requested.
+  /// The paths that were actually observed on the official page. The old
+  /// `/bin/...` guesses returned 403 and are gone.
   static const List<String> allowedPaths = <String>[
     '/online-charts/',
-    '/bin/trainComposition',
-    '/bin/coachComposition',
-    '/bin/vacantBerth',
-    '/bin/getTrainSchedule',
+    '/online-charts/api/traincomposition',
+    '/online-charts/api/coachcomposition',
+    '/online-charts/api/vacantberth',
   ];
 
   /// Words that must never appear in a request. If one does, the request is
@@ -58,6 +59,20 @@ class IrctcAllowlist {
 
   static bool isAllowedHost(String host) =>
       allowedHosts.contains(host.toLowerCase());
+
+  /// Navigation is allowed only on IRCTC's own hosts. Everything else is
+  /// blocked, so the WebView cannot be steered anywhere else.
+  static bool mayNavigate(String url) {
+    final Uri? uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasScheme) {
+      return false;
+    }
+    if (uri.scheme != 'https' && uri.scheme != 'http') {
+      return false;
+    }
+    final String host = uri.host.toLowerCase();
+    return host == 'irctc.co.in' || host.endsWith('.irctc.co.in');
+  }
 
   /// The single entry point used by the fetch layer.
   ///

@@ -7,6 +7,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'capture_report.dart';
 import 'capture_script.dart';
 import 'chart_payload.dart';
+import 'irctc_allowlist.dart';
 import 'models.dart';
 
 /// Strategy B for the chart feature.
@@ -45,6 +46,11 @@ class _IrctcWebChartScreenState extends State<IrctcWebChartScreen> {
       )
       ..setNavigationDelegate(
         NavigationDelegate(
+          // Only IRCTC may be opened in this WebView.
+          onNavigationRequest: (NavigationRequest request) =>
+              IrctcAllowlist.mayNavigate(request.url)
+                  ? NavigationDecision.navigate
+                  : NavigationDecision.prevent,
           onPageFinished: (String url) async {
             // Install the recorder on every page, so whatever the page itself
             // sends is captured in redacted form.

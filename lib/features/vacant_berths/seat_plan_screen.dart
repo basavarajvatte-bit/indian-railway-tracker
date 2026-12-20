@@ -15,6 +15,7 @@ import 'capture_script.dart';
 import 'chart_coaches.dart';
 import 'chart_runner.dart';
 import 'chart_status.dart';
+import 'irctc_allowlist.dart';
 import 'irctc_chart_api.dart';
 import 'journey_planner.dart';
 import 'route_picker.dart';
@@ -143,6 +144,11 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       )
       ..setNavigationDelegate(
         NavigationDelegate(
+          // Only IRCTC may be opened in this WebView.
+          onNavigationRequest: (NavigationRequest request) =>
+              IrctcAllowlist.mayNavigate(request.url)
+                  ? NavigationDecision.navigate
+                  : NavigationDecision.prevent,
           onPageFinished: (String url) async {
             try {
               await _web.runJavaScript(CaptureScript.source);

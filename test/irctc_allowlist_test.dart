@@ -11,16 +11,47 @@ void main() {
     );
     expect(
       IrctcAllowlist.rejectionReason(
-        Uri.parse('https://www.irctc.co.in/bin/trainComposition?trainNo=12951'),
+        Uri.parse('https://www.irctc.co.in/online-charts/api/trainComposition'),
       ),
       isNull,
     );
     expect(
       IrctcAllowlist.rejectionReason(
-        Uri.parse('https://www.irctc.co.in/bin/vacantBerth?trainNo=12951'),
+        Uri.parse('https://www.irctc.co.in/online-charts/api/coachComposition'),
       ),
       isNull,
     );
+    expect(
+      IrctcAllowlist.rejectionReason(
+        Uri.parse('https://www.irctc.co.in/online-charts/api/vacantBerth'),
+      ),
+      isNull,
+    );
+  });
+
+  test('the old /bin guesses are refused now that the real paths are known',
+      () {
+    for (final String path in <String>[
+      'https://www.irctc.co.in/bin/trainComposition?trainNo=12951',
+      'https://www.irctc.co.in/bin/coachComposition',
+      'https://www.irctc.co.in/bin/vacantBerth',
+    ]) {
+      expect(
+        IrctcAllowlist.rejectionReason(Uri.parse(path)),
+        isNotNull,
+        reason: '$path was a guess and must be refused',
+      );
+    }
+  });
+
+  test('navigation stays on IRCTC hosts only', () {
+    expect(IrctcAllowlist.mayNavigate('https://www.irctc.co.in/online-charts/'),
+        isTrue);
+    expect(IrctcAllowlist.mayNavigate('https://irctc.co.in/x'), isTrue);
+    expect(
+        IrctcAllowlist.mayNavigate('https://evil.example.com/irctc'), isFalse);
+    expect(IrctcAllowlist.mayNavigate('javascript:alert(1)'), isFalse);
+    expect(IrctcAllowlist.mayNavigate('not a url'), isFalse);
   });
 
   test('booking, payment, login, captcha and otp paths are refused', () {

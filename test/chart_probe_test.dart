@@ -85,7 +85,7 @@ void main() {
 
     expect(requested, hasLength(3));
     for (final String path in requested) {
-      expect(path.startsWith('/bin/'), isTrue);
+      expect(path.startsWith('/online-charts/api/'), isTrue);
     }
   });
 }

@@ -102,9 +102,9 @@ class ChartProbe {
   static const String host = 'www.irctc.co.in';
 
   List<String> endpointsFor(String trainNumber, String date) => <String>[
-        '/bin/trainComposition?trainNo=$trainNumber',
-        '/bin/coachComposition?trainNo=$trainNumber',
-        '/bin/vacantBerth?trainNo=$trainNumber&journeyDate=$date',
+        '/online-charts/api/trainComposition?trainNo=$trainNumber',
+        '/online-charts/api/coachComposition?trainNo=$trainNumber',
+        '/online-charts/api/vacantBerth?trainNo=$trainNumber&journeyDate=$date',
       ];
 
   Future<ProbeReport> run({
