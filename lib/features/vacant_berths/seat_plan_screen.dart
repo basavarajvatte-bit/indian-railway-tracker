@@ -94,7 +94,7 @@ String buildSeatPlanReport({
           a.isOk && a.path.toLowerCase().contains('coachcomposition'))
       .toList(growable: false);
 
-  Map<String, Set<String>> distinct = <String, Set<String>>{};
+  final Map<String, Set<String>> distinct = <String, Set<String>>{};
   bool printedSample = false;
 
   for (final ChartAnswer answer in coachAnswers) {
