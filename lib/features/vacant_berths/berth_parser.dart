@@ -44,6 +44,9 @@ class Berth {
 
   /// "Lower (L)", "Side Lower (R)" and so on. An unknown code is shown as is.
   String get typeLabel => berthTypeLabel(berthCode);
+
+  /// "Lower" without the code, for sentences that already carry the berth.
+  String get typeName => berthTypeLabel(berthCode).split(' (').first;
 }
 
 class CoachBerths {

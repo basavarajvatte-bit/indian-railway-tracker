@@ -32,39 +32,58 @@ String seatPlanText({
     );
   }
 
+  /// True when some read berth is free on this leg. Matched by route position,
+  /// so a berth that started earlier still counts.
+  bool freeOnLeg(int leg) {
+    for (final CoachVacancies coach in vacancies) {
+      for (final BerthRow row in coach.rows) {
+        for (final VacantSegment segment in row.segments) {
+          final int sFrom = route.indexOf(segment.from);
+          final int sTo = route.indexOf(segment.to);
+          if (sFrom >= 0 && sTo > sFrom && sFrom <= leg && leg < sTo) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
   int step = 1;
   int i = from;
   while (i < to) {
-    final String legFrom = route[i];
     BerthRow? best;
     int bestEnd = i;
     for (final CoachVacancies coach in vacancies) {
       for (final BerthRow row in coach.rows) {
         for (final VacantSegment segment in row.segments) {
-          if (segment.from != legFrom) {
+          final int sFrom = route.indexOf(segment.from);
+          final int sTo = route.indexOf(segment.to);
+          if (sFrom < 0 || sTo < 0 || sTo <= sFrom) {
             continue;
           }
-          final int end = route.indexOf(segment.to);
-          if (end > bestEnd) {
-            bestEnd = end;
+          // Covers this leg, even if it began before it.
+          if (sFrom <= i && i < sTo && sTo > bestEnd) {
+            bestEnd = sTo;
             best = row;
           }
         }
       }
     }
 
-    final String fromLabel = label(legFrom);
+    final String fromLabel = label(route[i]);
     if (best == null) {
-      final String toLabel = label(route[i + 1]);
-      buffer.writeln(
-        '$step. $fromLabel se $toLabel: koi berth khali nahi, khade raho.',
-      );
-      i++;
+      // Stand until a berth is free again, and say it in one line.
+      int j = i + 1;
+      while (j < to && !freeOnLeg(j)) {
+        j++;
+      }
+      buffer.writeln('$step. $fromLabel se ${label(route[j])}: khade raho.');
+      i = j;
     } else {
-      final String toLabel = label(route[bestEnd]);
       buffer.writeln(
-        '$step. $fromLabel se $toLabel: dabba ${best.coachName}, '
-        'berth ${best.berth.berthNo} (${best.berth.typeLabel}).',
+        '$step. $fromLabel se ${label(route[bestEnd])}: dabba ${best.coachName}, '
+        'berth ${best.berth.berthNo} (${best.berth.typeName}).',
       );
       i = bestEnd;
     }

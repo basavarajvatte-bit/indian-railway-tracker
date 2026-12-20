@@ -49,7 +49,7 @@ void main() {
       label: label,
     );
 
-    expect(plan, contains('1. LTT se TVC: dabba S4, berth 23 (Lower (L)).'));
+    expect(plan, contains('1. LTT se TVC: dabba S4, berth 23 (Lower).'));
     expect(plan, contains(kPlanDisclaimer));
   });
 
@@ -73,7 +73,67 @@ void main() {
     );
 
     expect(plan, contains('1. LTT se TNA: dabba S4, berth 23'));
-    expect(plan, contains('2. TNA se CAN: koi berth khali nahi, khade raho.'));
+    expect(plan, contains('2. TNA se TVC: khade raho.'));
+  });
+
+  test('a berth that began earlier still counts on this leg', () {
+    // A-F journey, five stops: A, B, C, E, F (E is a halt we skip sitting on).
+    const List<String> route2 = <String>['A', 'B', 'C', 'E', 'F'];
+    final CoachVacancies c = coach('S4', <BerthRow>[
+      BerthRow(
+        coachName: 'S4',
+        berth: berthOf(10, 'L', <BerthSplit>[split(1, 'A', 'C', false)]),
+        segments: const <VacantSegment>[
+          VacantSegment(from: 'A', to: 'C', quota: 'GN'),
+        ],
+      ),
+      BerthRow(
+        coachName: 'S5',
+        berth: berthOf(11, 'U', <BerthSplit>[split(1, 'B', 'F', false)]),
+        segments: const <VacantSegment>[
+          VacantSegment(from: 'B', to: 'F', quota: 'GN'),
+        ],
+      ),
+    ]);
+
+    final String plan = seatPlanText(
+      route: route2,
+      fromCode: 'A',
+      toCode: 'F',
+      vacancies: <CoachVacancies>[c],
+      label: label,
+    );
+
+    expect(plan, contains('1. A se C: dabba S4, berth 10 (Lower).'));
+    expect(plan, contains('2. C se F: dabba S5, berth 11 (Upper).'));
+    expect(plan, isNot(contains('khade raho')));
+  });
+
+  test('consecutive stand legs become one line, and the type is not doubled',
+      () {
+    const List<String> route2 = <String>['A', 'B', 'C', 'E', 'F'];
+    final CoachVacancies c = coach('S4', <BerthRow>[
+      BerthRow(
+        coachName: 'S4',
+        berth: berthOf(10, 'R', <BerthSplit>[split(1, 'A', 'B', false)]),
+        segments: const <VacantSegment>[
+          VacantSegment(from: 'A', to: 'B', quota: 'GN'),
+        ],
+      ),
+    ]);
+
+    final String plan = seatPlanText(
+      route: route2,
+      fromCode: 'A',
+      toCode: 'F',
+      vacancies: <CoachVacancies>[c],
+      label: label,
+    );
+
+    expect(plan, contains('1. A se B: dabba S4, berth 10 (Side Lower).'));
+    // B to F is one stand line, not three.
+    expect(plan, contains('2. B se F: khade raho.'));
+    expect(plan, isNot(contains('(Side Lower (R))')));
   });
 
   test('a missing coach is named as a gap, not as free', () {
