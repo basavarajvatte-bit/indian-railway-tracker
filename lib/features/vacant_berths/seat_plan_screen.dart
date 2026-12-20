@@ -68,13 +68,47 @@ String buildSeatPlanReport({
     buffer.writeln('  $line');
   }
 
-  final int answered = answers.where((ChartAnswer a) => a.isOk).length;
+  // Only coachComposition answers are coaches. Counting the composition answer
+  // here is what produced "1 of 0".
+  final int answered = answers
+      .where((ChartAnswer a) =>
+          a.isOk && a.path.toLowerCase().contains('coachcomposition'))
+      .length;
   buffer
     ..writeln('coaches answered: $answered of $coachCount')
     ..writeln('timeouts: ${timeouts.isEmpty ? 'none' : timeouts.join(', ')}')
     ..writeln('read time: ${readSeconds ?? 0} seconds')
     ..writeln('skipped SL coaches: ${skippedCoaches.length}'
         '${skippedCoaches.isEmpty ? '' : ' (${skippedCoaches.join(', ')})'}');
+
+  // The chart's own flags, values only for these keys and nothing else.
+  for (final ChartAnswer answer in answers) {
+    if (!answer.path.toLowerCase().contains('traincomposition')) {
+      continue;
+    }
+    final Object? json = answer.json;
+    if (json is! Map<String, dynamic>) {
+      continue;
+    }
+    final Object? dto = json['chartStatusResponseDto'];
+    buffer.writeln('chart flags:');
+    if (dto is Map<String, dynamic>) {
+      for (final String key in <String>[
+        'chartOneFlag',
+        'chartTwoFlag',
+        'messageType',
+        'chartStatus',
+        'messageIndex',
+        'remoteStationCode',
+      ]) {
+        buffer.writeln('  $key = ${dto[key]}');
+      }
+    } else {
+      buffer.writeln('  chartStatusResponseDto missing');
+    }
+    buffer.writeln('  error = ${json['error']}');
+    break;
+  }
 
   // The composition answer lists the page's own vacant count per coach; this is
   // printed next to our count for comparison only, never interpreted.
@@ -627,6 +661,20 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
 
     final ChartStatus status = ChartStatus.parse(composition.json);
     final List<ChartCoach> coaches = ChartCoaches.parse(composition.json);
+    if (coaches.isEmpty) {
+      setState(() {
+        _running = false;
+        _status = ChartStatus.parse(composition.json);
+        _coaches = const <ChartCoach>[];
+        _progress = '';
+        _readSeconds = DateTime.now().difference(startedAt).inSeconds;
+        _error = 'Is train ke dabbe ki list nahi mili. Shayad chart abhi bana '
+            'nahi (chart train chalne se lagbhag 4 ghante pehle banta hai). '
+            'Baad me dobara dekho.';
+        _debugReport = _captureText();
+      });
+      return;
+    }
     final DateTime? originFromResponse = ChartStatus.originDate(
       composition.json,
     );
