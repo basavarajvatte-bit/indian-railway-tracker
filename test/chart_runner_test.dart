@@ -195,6 +195,21 @@ void main() {
     expect(report, contains('berth 1-8: 1=L, 2=U'));
   });
 
+  test('the report says how long the whole lookup took', () {
+    final String report = buildSeatPlanReport(
+      train: '12138',
+      from: 'BRZ',
+      to: 'CSTM',
+      date: '2026-12-20',
+      log: const <String>[],
+      answers: const <ChartAnswer>[],
+      timeouts: const <String>[],
+      coachCount: 0,
+      readSeconds: 42,
+    );
+    expect(report, contains('read time: 42 seconds'));
+  });
+
   test('the shape helper gives names only, never a value', () {
     final Object json = <String, dynamic>{
       'bdd': <dynamic>[
