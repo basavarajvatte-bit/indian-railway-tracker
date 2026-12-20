@@ -220,6 +220,14 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   String? _scheduleDebug;
   bool _forceRefresh = false;
   List<CoachVacancies> _vacancies = const <CoachVacancies>[];
+  int _coachesRead = 0;
+  List<String> _missingCoaches = const <String>[];
+  String _lastTrain = '';
+  String _lastFrom = '';
+  String _lastJDate = '';
+  String _lastRemote = '';
+  String _lastSource = '';
+  List<StopTime> _lastStops = const <StopTime>[];
 
   @override
   void initState() {
@@ -540,6 +548,14 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       _status = status;
       _coaches = coaches;
       _vacancies = vacancies;
+      _coachesRead = coachesRead;
+      _missingCoaches = missingCoaches;
+      _lastTrain = train;
+      _lastFrom = from;
+      _lastJDate = jDate;
+      _lastRemote = remoteStation;
+      _lastSource = stops.first.code;
+      _lastStops = stops;
       _progress = '';
       // Honest: the berth-level fields are still not verified, so no plan is
       // invented from the coach summary alone.
@@ -552,6 +568,69 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
         _progress =
             'Origin date response me ${originFromResponse.toIso8601String().split('T').first} hai.';
       }
+    });
+  }
+
+  /// Reads only the coaches that were missed, inside the same limits.
+  Future<void> _readMissingCoaches() async {
+    if (_running || _missingCoaches.isEmpty) {
+      return;
+    }
+    final List<String> todo = List<String>.of(_missingCoaches);
+    setState(() {
+      _running = true;
+      _progress = 'Baaki dabbe padhe ja rahe hain...';
+    });
+
+    final List<String> still = <String>[];
+    int read = _coachesRead;
+    for (int i = 0; i < todo.length; i++) {
+      final String name = todo[i];
+      setState(() => _progress =
+          'Dabba $name padha ja raha hai (${i + 1}/${todo.length})...');
+      String cls = '';
+      for (final ChartCoach coach in _coaches) {
+        if (coach.name == name) {
+          cls = coach.cls;
+          break;
+        }
+      }
+      final ChartAnswer answer = await _runner!.call(
+        path: IrctcChartApi.coachCompositionPath,
+        matchKey: '$name|$cls',
+        body: <String, Object?>{
+          'trainNo': _lastTrain,
+          'boardingStation': _lastFrom,
+          'remoteStation': _lastRemote,
+          'trainSourceStation': _lastSource,
+          'jDate': _lastJDate,
+          'coach': name,
+          'cls': cls,
+        },
+      );
+      final Object? json = answer.json;
+      final Object? bdd = json is Map<String, dynamic> ? json['bdd'] : null;
+      if (answer.isOk && bdd is List<dynamic> && bdd.isNotEmpty) {
+        read++;
+      } else {
+        still.add(name);
+      }
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+
+    final List<CoachVacancies> vacancies = _collectVacancies(
+      coaches: _coaches,
+      stops: _lastStops,
+      fromCode: _lastFrom,
+      toCode: _to.text.trim().toUpperCase(),
+    );
+
+    setState(() {
+      _running = false;
+      _progress = '';
+      _coachesRead = read;
+      _missingCoaches = still;
+      _vacancies = vacancies;
     });
   }
 
@@ -909,6 +988,24 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                   icon: const Icon(Icons.copy_all_outlined),
                   label: const Text('Debug report copy karo'),
                 ),
+              ],
+              if (_coaches.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 8),
+                Text(
+                  '$_coachesRead me se ${_coaches.length} dabbe padhe gaye',
+                  style: theme.textTheme.bodyMedium,
+                ),
+                if (_missingCoaches.isNotEmpty)
+                  Text(
+                    'Dabba ${_missingCoaches.join(', ')} ka data nahi mila',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                if (_missingCoaches.isNotEmpty)
+                  TextButton.icon(
+                    onPressed: _running ? null : _readMissingCoaches,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Baaki dabbe dobara padho'),
+                  ),
               ],
               if (_vacancies.isNotEmpty) ...<Widget>[
                 const SizedBox(height: 12),
