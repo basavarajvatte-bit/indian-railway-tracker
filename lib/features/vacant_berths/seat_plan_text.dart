@@ -1,4 +1,5 @@
 import 'berth_parser.dart';
+import 'journey_planner.dart';
 
 /// The note that must appear with every plan, word for word.
 const String kPlanDisclaimer =
@@ -113,3 +114,83 @@ String readTimeLine(DateTime at) {
   return 'Chart padha gaya: ${two(local.day)}-${two(local.month)}-${local.year} '
       '${two(local.hour)}:${two(local.minute)}';
 }
+
+/// "4 ghante 5 min", "45 min", "2 ghante". Never a guess: minutes are given.
+String durationText(int minutes) {
+  if (minutes <= 0) {
+    return '';
+  }
+  final int hours = minutes ~/ 60;
+  final int mins = minutes % 60;
+  if (hours == 0) {
+    return '$mins min';
+  }
+  if (mins == 0) {
+    return '$hours ghante';
+  }
+  return '$hours ghante $mins min';
+}
+
+/// Minutes from one stop's departure to another's arrival, honouring day
+/// offsets so an overnight leg is not negative.
+int? legMinutes(StopTime from, StopTime to) {
+  final String? dep = from.departure ?? from.arrival;
+  final String? arr = to.arrival ?? to.departure;
+  if (dep == null || arr == null) {
+    return null;
+  }
+  final int? depMin = _hhmm(dep);
+  final int? arrMin = _hhmm(arr);
+  if (depMin == null || arrMin == null) {
+    return null;
+  }
+  final int startDay = from.day;
+  final int endDay = to.day;
+  final int minutes = (endDay - startDay) * 24 * 60 + (arrMin - depMin);
+  return minutes < 0 ? null : minutes;
+}
+
+int? _hhmm(String value) {
+  final List<String> parts = value.split(':');
+  if (parts.length != 2) {
+    return null;
+  }
+  final int? h = int.tryParse(parts[0]);
+  final int? m = int.tryParse(parts[1]);
+  if (h == null || m == null) {
+    return null;
+  }
+  return h * 60 + m;
+}
+
+/// The bracket that follows a vacant stretch: time, distance and quota, with
+/// only what is actually known.
+String stretchDetail({
+  required int? minutes,
+  required int? km,
+  required String quota,
+}) {
+  final List<String> parts = <String>[];
+  final String time = minutes == null ? '' : durationText(minutes);
+  if (time.isNotEmpty) {
+    parts.add(time);
+  }
+  if (km != null && km > 0) {
+    parts.add('$km km');
+  }
+  final String q = quota.trim().toUpperCase();
+  if (q.isNotEmpty) {
+    if (q == 'GN' || q == 'TQ' || q == 'PT') {
+      parts.add('quota $q');
+    } else {
+      parts.add('quota $q, TTE hi allot karta hai');
+    }
+  }
+  return parts.isEmpty ? '' : ' (${parts.join(', ')})';
+}
+
+/// The line every plan must start with.
+const String kPlanHeader =
+    'Ye plan tab kaam aata hai jab aapke paas valid ticket ho (jaise Current '
+    'ticket) ya TTE ne berth allot ki ho. Bina valid ticket ke reserved dabbe '
+    'me baithna jurm hai.';
