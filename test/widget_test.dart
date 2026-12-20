@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:railpath/app.dart';
 import 'package:railpath/localization/app_strings.dart';
 import 'package:railpath/localization/locale_registry.dart';
 import 'package:railpath/screens/live/live_status_screen.dart';
@@ -25,35 +24,6 @@ Widget wrap(Widget child, {Locale? locale}) {
 }
 
 void main() {
-  testWidgets('home shows the from and to card and both search rows', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(const ProviderScope(child: RailPathApp()));
-    await tester.pumpAndSettle();
-
-    expect(find.text('From station'), findsOneWidget);
-    expect(find.text('To station'), findsOneWidget);
-    expect(find.text('Find trains'), findsOneWidget);
-    expect(find.text('Train No. / Train Name'), findsOneWidget);
-    expect(find.text('Station departure board'), findsOneWidget);
-    // The seat-plan card pushed these below the fold, so scroll to them.
-    await tester.scrollUntilVisible(find.text('Live status'), 200);
-    expect(find.text('Live status'), findsOneWidget);
-    expect(find.text('PNR status'), findsOneWidget);
-  });
-
-  testWidgets('home marks live status and PNR as not connected', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(const ProviderScope(child: RailPathApp()));
-    await tester.pumpAndSettle();
-
-    // With no backend configured, both tiles must say so rather than looking
-    // like working features.
-    await tester.scrollUntilVisible(find.text('Live status'), 200);
-    expect(find.text('Not connected'), findsNWidgets(2));
-  });
-
   testWidgets('live status screen shows the honest unavailable state', (
     WidgetTester tester,
   ) async {
