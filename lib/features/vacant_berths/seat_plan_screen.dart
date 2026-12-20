@@ -65,42 +65,112 @@ String buildSeatPlanReport({
     ..writeln('timeouts: ${timeouts.isEmpty ? 'none' : timeouts.join(', ')}');
 
   // Only coachComposition carries the berth fields; trainComposition never does.
+  const List<String> berthKeys = <String>[
+    'berthNo',
+    'berthCode',
+    'from',
+    'to',
+    'enable',
+    'cabinCoupeNameNo',
+  ];
+  const List<String> splitKeys = <String>[
+    'splitNo',
+    'from',
+    'to',
+    'quota',
+    'occupancy'
+  ];
+  const List<String> distinctKeys = <String>[
+    'berthCode',
+    'occupancy',
+    'quota',
+    'enable',
+    'from',
+    'to'
+  ];
+
   final List<ChartAnswer> coachAnswers = answers
-      .where(
-        (ChartAnswer a) =>
-            a.isOk && a.path.toLowerCase().contains('coachcomposition'),
-      )
+      .where((ChartAnswer a) =>
+          a.isOk && a.path.toLowerCase().contains('coachcomposition'))
       .toList(growable: false);
-  final List<String> seenCoaches = <String>[];
+
+  Map<String, Set<String>> distinct = <String, Set<String>>{};
+  bool printedSample = false;
+
   for (final ChartAnswer answer in coachAnswers) {
     final Object? json = answer.json;
     if (json is! Map<String, dynamic>) {
       continue;
     }
-    final String coachName = json['coachName']?.toString() ?? '';
-    if (coachName.isNotEmpty && seenCoaches.contains(coachName)) {
+    final Object? bdd = json['bdd'];
+    if (bdd is! List<dynamic>) {
       continue;
     }
-    if (coachName.isNotEmpty) {
-      seenCoaches.add(coachName);
-    }
-    buffer.writeln('coach answer: ${answer.path}');
-    if (coachName.isNotEmpty) {
-      buffer.writeln('  coachName: $coachName');
-    }
-    json.forEach((String key, Object? value) {
-      if (value is List<dynamic>) {
-        buffer.writeln('  $key: ${value.length} items');
+    buffer.writeln(
+        'coach: ${json['coachName'] ?? answer.path} · ${bdd.length} berths');
+
+    if (!printedSample && bdd.isNotEmpty) {
+      printedSample = true;
+      buffer.writeln('  sample berths:');
+      for (final Object? berth in bdd.take(6)) {
+        if (berth is! Map<String, dynamic>) {
+          continue;
+        }
+        final List<String> parts = <String>[];
+        for (final String key in berthKeys) {
+          if (berth.containsKey(key)) {
+            parts.add('$key=${berth[key]}');
+          }
+        }
+        buffer.writeln('    - ${parts.join(', ')}');
+        final Object? bsd = berth['bsd'];
+        if (bsd is List<dynamic>) {
+          for (final Object? split in bsd) {
+            if (split is! Map<String, dynamic>) {
+              continue;
+            }
+            final List<String> sp = <String>[];
+            for (final String key in splitKeys) {
+              if (split.containsKey(key)) {
+                sp.add('$key=${split[key]}');
+              }
+            }
+            buffer.writeln('        bsd: ${sp.join(', ')}');
+          }
+        }
       }
-    });
-    for (final String path in ChartShape.paths(json)) {
-      buffer.writeln('  $path');
     }
-    // Two coaches is enough to learn the shape without a huge report.
-    if (seenCoaches.length >= 2) {
-      break;
+
+    void collect(Map<String, dynamic> node) {
+      node.forEach((String key, Object? value) {
+        if (distinctKeys.contains(key) &&
+            (value is String || value is num || value is bool)) {
+          (distinct[key] ??= <String>{}).add(value.toString());
+        }
+        if (value is Map<String, dynamic>) {
+          collect(value);
+        } else if (value is List<dynamic>) {
+          for (final Object? item in value) {
+            if (item is Map<String, dynamic>) {
+              collect(item);
+            }
+          }
+        }
+      });
     }
+
+    collect(json);
   }
+
+  if (distinct.isNotEmpty) {
+    buffer.writeln('distinct values across all coaches:');
+    distinct.forEach((String key, Set<String> values) {
+      final List<String> list = values.toList()..sort();
+      final int limit = key == 'from' || key == 'to' ? 10 : 40;
+      buffer.writeln('  $key: ${list.take(limit).join(', ')}');
+    });
+  }
+
   return buffer.toString();
 }
 

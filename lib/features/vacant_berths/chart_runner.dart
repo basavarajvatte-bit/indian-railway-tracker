@@ -100,6 +100,8 @@ class ChartRunner {
   Completer<ChartAnswer>? _pending;
   String _currentId = '';
   int _nextId = 0;
+  final Map<String, String> _idToKey = <String, String>{};
+  String _currentKey = '';
   final List<String> log = <String>[];
   final List<ChartAnswer> answers = <ChartAnswer>[];
 
@@ -129,7 +131,11 @@ class ChartRunner {
       }
       // A late answer to an older request must never complete this one.
       final String id = decoded['id']?.toString() ?? '';
-      if (!acceptsAnswer(_currentId, id)) {
+      // A late answer to an older request is still the right answer if it belongs
+      // to the same coach and class, so match on that key as well as the id.
+      final String? key = _idToKey[id];
+      final bool sameKey = key != null && key == _currentKey;
+      if (!acceptsAnswer(_currentId, id) && !sameKey) {
         log.add('late answer ignored for id $id');
         return;
       }
@@ -153,9 +159,11 @@ class ChartRunner {
   Future<ChartAnswer> call({
     required String path,
     required Map<String, Object?> body,
-    Duration timeout = const Duration(seconds: 30),
+    String matchKey = '',
+    Duration timeout = const Duration(seconds: 45),
   }) async {
-    ChartAnswer answer = await _once(path: path, body: body, timeout: timeout);
+    ChartAnswer answer = await _once(
+        path: path, body: body, timeout: timeout, matchKey: matchKey);
 
     // One retry, and only for a timeout or a status 0. Never a third attempt.
     if ((answer.timedOut || answer.status == 0) && _limiter.mayRetry(1)) {
@@ -164,7 +172,12 @@ class ChartRunner {
       if (wait != null && wait > Duration.zero) {
         await Future<void>.delayed(wait);
       }
-      answer = await _once(path: path, body: body, timeout: timeout);
+      answer = await _once(
+        path: path,
+        body: body,
+        timeout: timeout,
+        matchKey: matchKey,
+      );
     }
     answers.add(answer);
     return answer;
@@ -174,6 +187,7 @@ class ChartRunner {
     required String path,
     required Map<String, Object?> body,
     required Duration timeout,
+    String matchKey = '',
   }) async {
     final Duration? wait = _limiter.waitFor();
     if (wait != null && wait > Duration.zero) {
@@ -183,6 +197,10 @@ class ChartRunner {
 
     _nextId++;
     _currentId = 'req$_nextId';
+    _currentKey = matchKey;
+    if (matchKey.isNotEmpty) {
+      _idToKey[_currentId] = matchKey;
+    }
     final Completer<ChartAnswer> completer = Completer<ChartAnswer>();
     _pending = completer;
     final String script = IrctcChartApi.postScript(
