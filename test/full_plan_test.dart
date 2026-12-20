@@ -12,7 +12,75 @@ const List<StopTime> stops = <StopTime>[
 
 String label(String code) => code;
 
+List<CoachVacancies> oneBerth(String quota) => <CoachVacancies>[
+      CoachVacancies(
+        coachName: 'B1',
+        rows: <BerthRow>[
+          BerthRow(
+            coachName: 'B1',
+            berth: const Berth(
+              berthNo: 1,
+              berthCode: 'L',
+              from: 'BCT',
+              to: 'DD',
+              enabled: true,
+              cabin: null,
+              splits: <BerthSplit>[],
+            ),
+            segments: <VacantSegment>[
+              VacantSegment(from: 'BCT', to: 'DD', quota: quota),
+            ],
+          ),
+        ],
+      ),
+    ];
+
 void main() {
+  test('the totals line carries the total, sitting and standing time', () {
+    final String plan = fullPlanText(
+      stops: stops,
+      fromCode: 'BCT',
+      toCode: 'NDLS',
+      vacancies: oneBerth('GN'),
+      label: label,
+    );
+    // BCT 17:00 to NDLS 08:20 the next day is 15 ghante 20 min.
+    expect(plan, contains('Kul safar: 15 ghante 20 min'));
+    expect(plan, contains('baithne ka samay: 4 ghante 5 min'));
+    expect(plan, contains('khade rehne ka samay:'));
+    expect(plan, contains('dabba badalna:'));
+  });
+
+  test('a missing distance shows the time only, never a guess', () {
+    const List<StopTime> noKm = <StopTime>[
+      StopTime(code: 'BCT', day: 1, departure: '17:00'),
+      StopTime(code: 'DD', day: 1, arrival: '21:05'),
+    ];
+    final String line = berthListLine(
+      oneBerth('GN').first.rows.first,
+      noKm,
+      label,
+    );
+    expect(line, contains('4 ghante 5 min'));
+    expect(line, isNot(contains('km')));
+  });
+
+  test('a TTE quota says who allots it, in the berth list too', () {
+    final String line = berthListLine(
+      oneBerth('HO').first.rows.first,
+      stops,
+      label,
+    );
+    expect(line, contains('quota HO, TTE hi allot karta hai'));
+  });
+
+  test('an overnight leg is not negative', () {
+    const StopTime a = StopTime(code: 'BPL', day: 1, departure: '23:50');
+    const StopTime b = StopTime(code: 'NDLS', day: 2, arrival: '03:40');
+    expect(legMinutes(a, b), 230);
+    expect(durationText(230), '3 ghante 50 min');
+  });
+
   test('the plan carries the header, the totals and the steps', () {
     const CoachVacancies coach = CoachVacancies(
       coachName: 'B1',

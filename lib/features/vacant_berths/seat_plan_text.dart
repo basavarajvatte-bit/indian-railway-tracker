@@ -381,3 +381,28 @@ int? _kmBetween(StopTime from, StopTime to) {
   final int diff = b - a;
   return diff > 0 ? diff : null;
 }
+
+/// Distance between two stops in km, when the schedule gives it.
+int? kmBetween(StopTime from, StopTime to) => _kmBetween(from, to);
+
+/// One line of the berth list, with time, distance and quota when known.
+String berthListLine(
+  BerthRow row,
+  List<StopTime> stops,
+  String Function(String code) label,
+) {
+  final List<String> parts = <String>[];
+  for (final VacantSegment segment in row.segments) {
+    final int i = stops.indexWhere((StopTime s) => s.code == segment.from);
+    final int j = stops.indexWhere((StopTime s) => s.code == segment.to);
+    final int? minutes =
+        (i >= 0 && j >= 0 && j > i) ? legMinutes(stops[i], stops[j]) : null;
+    final int? km =
+        (i >= 0 && j >= 0 && j > i) ? _kmBetween(stops[i], stops[j]) : null;
+    parts.add(
+      '${label(segment.from)} se ${label(segment.to)} tak khali'
+      '${stretchDetail(minutes: minutes, km: km, quota: segment.quota)}',
+    );
+  }
+  return 'Berth ${row.berth.berthNo} - ${row.berth.typeLabel}: ${parts.join('; ')}';
+}

@@ -1263,13 +1263,12 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                 Text('Plan', style: theme.textTheme.titleMedium),
                 const SizedBox(height: 6),
                 Text(
-                  seatPlanText(
-                    route: _lastStops.map((StopTime s) => s.code).toList(),
+                  fullPlanText(
+                    stops: _lastStops,
                     fromCode: _lastFrom,
                     toCode: _to.text.trim().toUpperCase(),
                     vacancies: _vacancies,
                     label: StationLabels.label,
-                    missingCoaches: _missingCoaches.length,
                   ),
                   style: theme.textTheme.bodyMedium,
                 ),
@@ -1297,7 +1296,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                             Padding(
                               padding: const EdgeInsets.only(top: 6),
                               child: Text(
-                                berthLine(row, StationLabels.label),
+                                berthListLine(
+                                    row, _lastStops, StationLabels.label),
                                 style: theme.textTheme.bodySmall,
                               ),
                             ),
