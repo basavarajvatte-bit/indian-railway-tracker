@@ -217,17 +217,21 @@ List<StopTime> stoppingStops(List<StopTime> stops, {List<int?>? haltMinutes}) {
   if (stops.length <= 2) {
     return stops;
   }
-  final List<StopTime> out = <StopTime>[];
-  for (int i = 0; i < stops.length; i++) {
+  final List<StopTime> out = <StopTime>[stops.first];
+  for (int i = 1; i < stops.length - 1; i++) {
     final StopTime stop = stops[i];
     final int? halt =
         haltMinutes != null && i < haltMinutes.length ? haltMinutes[i] : null;
-    final bool first = i == 0;
-    final bool last = i == stops.length - 1;
-    final bool hasTime = stop.arrival != null || stop.departure != null;
-    if (first || last || hasTime || (halt != null && halt > 0)) {
+    if (halt != null && halt > 0) {
+      out.add(stop);
+      continue;
+    }
+    final String? a = stop.arrival;
+    final String? d = stop.departure;
+    if (a != null && d != null && a != d) {
       out.add(stop);
     }
   }
+  out.add(stops.last);
   return out;
 }
