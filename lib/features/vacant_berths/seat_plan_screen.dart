@@ -14,6 +14,7 @@ import '../../repositories/train_repository.dart';
 import '../../services/api_client.dart';
 import 'capture_script.dart';
 import 'chart_coaches.dart';
+import 'berth_parser.dart';
 import 'chart_runner.dart';
 import 'chart_status.dart';
 import 'irctc_allowlist.dart';
@@ -21,6 +22,7 @@ import 'irctc_chart_api.dart';
 import 'journey_planner.dart';
 import 'route_picker.dart';
 import 'schedule_fallback.dart';
+import 'seat_plan_text.dart';
 
 /// The first seven characters of the commit this build came from, so a pasted
 /// report says exactly which APK produced it.
@@ -64,6 +66,33 @@ String buildSeatPlanReport({
     ..writeln('coaches answered: $answered of $coachCount')
     ..writeln('timeouts: ${timeouts.isEmpty ? 'none' : timeouts.join(', ')}');
 
+  // The composition answer lists the page's own vacant count per coach; this is
+  // printed next to our count for comparison only, never interpreted.
+  final Map<String, int> cddVacant = <String, int>{};
+  for (final ChartAnswer answer in answers) {
+    if (!answer.isOk ||
+        !answer.path.toLowerCase().contains('traincomposition')) {
+      continue;
+    }
+    final Object? json = answer.json;
+    if (json is! Map<String, dynamic>) {
+      continue;
+    }
+    final Object? cdd = json['cdd'];
+    if (cdd is! List<dynamic>) {
+      continue;
+    }
+    for (final Object? item in cdd) {
+      if (item is Map<String, dynamic>) {
+        final String name = item['coachName']?.toString() ?? '';
+        final Object? vacant = item['vacantBerths'];
+        if (name.isNotEmpty && vacant is num) {
+          cddVacant[name] = vacant.toInt();
+        }
+      }
+    }
+  }
+
   // Only coachComposition carries the berth fields; trainComposition never does.
   const List<String> berthKeys = <String>[
     'berthNo',
@@ -94,8 +123,10 @@ String buildSeatPlanReport({
           a.isOk && a.path.toLowerCase().contains('coachcomposition'))
       .toList(growable: false);
 
-  Map<String, Set<String>> distinct = <String, Set<String>>{};
+  final Map<String, Set<String>> distinct = <String, Set<String>>{};
   bool printedSample = false;
+  bool printedS = false;
+  bool printedB = false;
 
   for (final ChartAnswer answer in coachAnswers) {
     final Object? json = answer.json;
@@ -106,8 +137,52 @@ String buildSeatPlanReport({
     if (bdd is! List<dynamic>) {
       continue;
     }
+    final String name = json['coachName']?.toString() ?? answer.path;
+    // Berths of this coach with at least one free stretch. A comparison with the
+    // page's own count; nothing is concluded from the difference.
+    int ours = 0;
+    for (final Object? berth in bdd) {
+      if (berth is! Map<String, dynamic>) {
+        continue;
+      }
+      final Object? bsd = berth['bsd'];
+      if (bsd is! List<dynamic>) {
+        continue;
+      }
+      for (final Object? split in bsd) {
+        if (split is Map<String, dynamic> && split['occupancy'] == false) {
+          ours++;
+          break;
+        }
+      }
+    }
+    buffer.writeln('coach: $name · ${bdd.length} berths');
     buffer.writeln(
-        'coach: ${json['coachName'] ?? answer.path} · ${bdd.length} berths');
+      'coach $name: cdd.vacantBerths = ${cddVacant[name] ?? 'pata nahi'}, '
+      'hamare hisab se = $ours',
+    );
+
+    // Berth 1-8 for one sleeper and one 3A coach, so R and P can be checked.
+    final bool wantS = name.startsWith('S');
+    final bool wantB = name.startsWith('B');
+    if ((wantS && !printedS) || (wantB && !printedB)) {
+      if (wantS) {
+        printedS = true;
+      } else {
+        printedB = true;
+      }
+      final List<String> first8 = <String>[];
+      for (final Object? berth in bdd) {
+        if (berth is! Map<String, dynamic>) {
+          continue;
+        }
+        final Object? no = berth['berthNo'];
+        if (no is num && no.toInt() >= 1 && no.toInt() <= 8) {
+          first8.add('${no.toInt()}=${berth['berthCode']}');
+        }
+      }
+      buffer.writeln('  berth 1-8: ${first8.join(', ')}');
+    }
 
     if (!printedSample && bdd.isNotEmpty) {
       printedSample = true;
@@ -218,6 +293,16 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   String? _planText;
   String? _scheduleDebug;
   bool _forceRefresh = false;
+  List<CoachVacancies> _vacancies = const <CoachVacancies>[];
+  int _coachesRead = 0;
+  List<String> _missingCoaches = const <String>[];
+  String _lastTrain = '';
+  String _lastFrom = '';
+  String _lastJDate = '';
+  String _lastRemote = '';
+  String _lastSource = '';
+  List<StopTime> _lastStops = const <StopTime>[];
+  DateTime? _lastReadAt;
 
   @override
   void initState() {
@@ -491,6 +576,9 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       return;
     }
 
+    final List<String> missingCoaches = <String>[];
+    int coachesRead = 0;
+
     // Coach by coach, one at a time, with a gap between calls.
     for (int i = 0; i < coaches.length; i++) {
       final ChartCoach coach = coaches[i];
@@ -498,8 +586,9 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
         () =>
             _progress = 'Coach ${i + 1}/${coaches.length} padha ja raha hai...',
       );
-      await _runner!.call(
+      final ChartAnswer coachAnswer = await _runner!.call(
         path: IrctcChartApi.coachCompositionPath,
+        matchKey: '${coach.name}|${coach.cls}',
         body: <String, Object?>{
           'trainNo': train,
           'boardingStation': from,
@@ -510,17 +599,45 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
           'cls': coach.cls,
         },
       );
+      final Object? coachJson = coachAnswer.json;
+      final Object? bdd =
+          coachJson is Map<String, dynamic> ? coachJson['bdd'] : null;
+      if (coachAnswer.isOk && bdd is List<dynamic> && bdd.isNotEmpty) {
+        coachesRead++;
+      } else {
+        // No berth list means no data: never count it as zero vacant berths.
+        missingCoaches.add(coach.name);
+      }
       await Future<void>.delayed(const Duration(seconds: 2));
     }
+
+    final List<CoachVacancies> vacancies = _collectVacancies(
+      coaches: coaches,
+      stops: stops,
+      fromCode: from,
+      toCode: to,
+    );
 
     setState(() {
       _running = false;
       _status = status;
       _coaches = coaches;
+      _vacancies = vacancies;
+      _coachesRead = coachesRead;
+      _missingCoaches = missingCoaches;
+      _lastTrain = train;
+      _lastFrom = from;
+      _lastJDate = jDate;
+      _lastRemote = remoteStation;
+      _lastSource = stops.first.code;
+      _lastStops = stops;
+      _lastReadAt = DateTime.now();
       _progress = '';
       // Honest: the berth-level fields are still not verified, so no plan is
       // invented from the coach summary alone.
-      _error = 'Chart ke andar berth-level fields abhi verify nahi hue. '
+      _error = '$coachesRead me se ${coaches.length} dabbe padhe gaye. '
+          '${missingCoaches.isEmpty ? '' : 'Dabba ${missingCoaches.join(', ')} ka data nahi mila. '}'
+          'Chart ke andar berth-level fields abhi verify nahi hue. '
           'Neeche se debug report copy karke bhejein, phir main plan banaunga.';
       _debugReport = _captureText();
       if (originFromResponse != null && originFromResponse != origin) {
@@ -528,6 +645,120 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
             'Origin date response me ${originFromResponse.toIso8601String().split('T').first} hai.';
       }
     });
+  }
+
+  /// Reads only the coaches that were missed, inside the same limits.
+  Future<void> _readMissingCoaches() async {
+    if (_running || _missingCoaches.isEmpty) {
+      return;
+    }
+    final List<String> todo = List<String>.of(_missingCoaches);
+    setState(() {
+      _running = true;
+      _progress = 'Baaki dabbe padhe ja rahe hain...';
+    });
+
+    final List<String> still = <String>[];
+    int read = _coachesRead;
+    for (int i = 0; i < todo.length; i++) {
+      final String name = todo[i];
+      setState(() => _progress =
+          'Dabba $name padha ja raha hai (${i + 1}/${todo.length})...');
+      String cls = '';
+      for (final ChartCoach coach in _coaches) {
+        if (coach.name == name) {
+          cls = coach.cls;
+          break;
+        }
+      }
+      final ChartAnswer answer = await _runner!.call(
+        path: IrctcChartApi.coachCompositionPath,
+        matchKey: '$name|$cls',
+        body: <String, Object?>{
+          'trainNo': _lastTrain,
+          'boardingStation': _lastFrom,
+          'remoteStation': _lastRemote,
+          'trainSourceStation': _lastSource,
+          'jDate': _lastJDate,
+          'coach': name,
+          'cls': cls,
+        },
+      );
+      final Object? json = answer.json;
+      final Object? bdd = json is Map<String, dynamic> ? json['bdd'] : null;
+      if (answer.isOk && bdd is List<dynamic> && bdd.isNotEmpty) {
+        read++;
+      } else {
+        still.add(name);
+      }
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+
+    final List<CoachVacancies> vacancies = _collectVacancies(
+      coaches: _coaches,
+      stops: _lastStops,
+      fromCode: _lastFrom,
+      toCode: _to.text.trim().toUpperCase(),
+    );
+
+    setState(() {
+      _running = false;
+      _progress = '';
+      _coachesRead = read;
+      _missingCoaches = still;
+      _vacancies = vacancies;
+    });
+  }
+
+  List<CoachVacancies> _collectVacancies({
+    required List<ChartCoach> coaches,
+    required List<StopTime> stops,
+    required String fromCode,
+    required String toCode,
+  }) {
+    final List<String> route = stops.map((StopTime s) => s.code).toList();
+    final Set<String> halts = route.toSet();
+    final Map<String, String> classByCoach = <String, String>{
+      for (final ChartCoach coach in coaches) coach.name: coach.cls,
+    };
+    final List<CoachVacancies> out = <CoachVacancies>[];
+    for (final ChartAnswer answer
+        in _runner?.answers ?? const <ChartAnswer>[]) {
+      final Object? json = answer.json;
+      if (json is! Map<String, dynamic>) {
+        continue;
+      }
+      final String coachName = json['coachName']?.toString() ?? '';
+      final CoachBerths? parsed = BerthParser.parseCoach(
+        json,
+        halts: halts,
+        classCode: classByCoach[coachName] ?? '',
+      );
+      if (parsed == null || parsed.berths.isEmpty) {
+        continue;
+      }
+      final List<BerthRow> rows = <BerthRow>[];
+      for (final Berth berth in parsed.berths) {
+        final List<VacantSegment> segments = BerthParser.vacantWithin(
+          berth,
+          route: route,
+          fromCode: fromCode,
+          toCode: toCode,
+        );
+        if (segments.isNotEmpty) {
+          rows.add(
+              BerthRow(coachName: coachName, berth: berth, segments: segments));
+        }
+      }
+      rows.sort((BerthRow a, BerthRow b) {
+        if (a.coversWholeJourney != b.coversWholeJourney) {
+          return a.coversWholeJourney ? -1 : 1;
+        }
+        return b.segments.length.compareTo(a.segments.length);
+      });
+      out.add(CoachVacancies(coachName: coachName, rows: rows));
+    }
+    return out;
   }
 
   String _captureText() => buildSeatPlanReport(
@@ -833,6 +1064,72 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                   icon: const Icon(Icons.copy_all_outlined),
                   label: const Text('Debug report copy karo'),
                 ),
+              ],
+              if (_coaches.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 8),
+                Text(
+                  '$_coachesRead me se ${_coaches.length} dabbe padhe gaye',
+                  style: theme.textTheme.bodyMedium,
+                ),
+                if (_missingCoaches.isNotEmpty)
+                  Text(
+                    'Dabba ${_missingCoaches.join(', ')} ka data nahi mila',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                if (_missingCoaches.isNotEmpty)
+                  TextButton.icon(
+                    onPressed: _running ? null : _readMissingCoaches,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Baaki dabbe dobara padho'),
+                  ),
+              ],
+              if (_vacancies.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 12),
+                Text('Plan', style: theme.textTheme.titleMedium),
+                const SizedBox(height: 6),
+                Text(
+                  seatPlanText(
+                    route: _lastStops.map((StopTime s) => s.code).toList(),
+                    fromCode: _lastFrom,
+                    toCode: _to.text.trim().toUpperCase(),
+                    vacancies: _vacancies,
+                    label: StationLabels.label,
+                    missingCoaches: _missingCoaches.length,
+                  ),
+                  style: theme.textTheme.bodyMedium,
+                ),
+                if (_lastReadAt != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      readTimeLine(_lastReadAt!),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+              ],
+              if (_vacancies.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 12),
+                Text('Berth list', style: theme.textTheme.titleMedium),
+                for (final CoachVacancies coach in _vacancies)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text('Dabba ${coach.coachName}'),
+                          for (final BerthRow row in coach.rows.take(10))
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Text(
+                                berthLine(row, StationLabels.label),
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
               ],
               if (_planText != null) ...<Widget>[
                 const SizedBox(height: 12),
