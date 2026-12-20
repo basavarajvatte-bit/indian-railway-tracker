@@ -206,3 +206,32 @@ class ScheduleParser {
     return '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
   }
 }
+
+/// Only the stations the train actually stops at.
+///
+/// The first and last stations are always kept. A middle station is kept when it
+/// has a halt, which the pack gives as haltMinutes when present, otherwise as a
+/// gap between arrival and departure. The pack's halt_minutes column is null for
+/// every row of 16345 and 12952, so the time difference is what is used.
+List<StopTime> stoppingStops(List<StopTime> stops, {List<int?>? haltMinutes}) {
+  if (stops.length <= 2) {
+    return stops;
+  }
+  final List<StopTime> out = <StopTime>[stops.first];
+  for (int i = 1; i < stops.length - 1; i++) {
+    final StopTime stop = stops[i];
+    final int? halt =
+        haltMinutes != null && i < haltMinutes.length ? haltMinutes[i] : null;
+    if (halt != null && halt > 0) {
+      out.add(stop);
+      continue;
+    }
+    final String? a = stop.arrival;
+    final String? d = stop.departure;
+    if (a != null && d != null && a != d) {
+      out.add(stop);
+    }
+  }
+  out.add(stops.last);
+  return out;
+}

@@ -421,7 +421,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       if (stops.length < 2) {
         _error = 'Is train ka route nahi mila.';
       } else {
-        _route = stops;
+        // Only stations the train really stops at can be a From or a To.
+        _route = stoppingStops(stops);
       }
     });
   }
