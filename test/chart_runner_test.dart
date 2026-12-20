@@ -210,6 +210,64 @@ void main() {
     expect(report, contains('read time: 42 seconds'));
   });
 
+  test('coaches answered counts only coachComposition answers', () {
+    const ChartAnswer composition = ChartAnswer(
+      path: '/online-charts/api/trainComposition',
+      status: 200,
+      body:
+          '{"cdd":[{"coachName":"B1"}],"chartStatusResponseDto":{"chartOneFlag":true}}',
+    );
+    const ChartAnswer coach = ChartAnswer(
+      path: '/online-charts/api/coachComposition',
+      status: 200,
+      body: '{"coachName":"B1","bdd":[{"berthNo":1,"berthCode":"L","bsd":[]}]}',
+    );
+
+    final String report = buildSeatPlanReport(
+      train: '16345',
+      from: 'VEER',
+      to: 'TVC',
+      date: '2026-12-21',
+      log: const <String>[],
+      answers: const <ChartAnswer>[composition, coach],
+      timeouts: const <String>[],
+      coachCount: 1,
+    );
+
+    expect(report, contains('coaches answered: 1 of 1'));
+    expect(report, isNot(contains('2 of 1')));
+  });
+
+  test('the chart flags and the error are printed with their values', () {
+    const ChartAnswer composition = ChartAnswer(
+      path: '/online-charts/api/trainComposition',
+      status: 200,
+      body:
+          '{"chartStatusResponseDto":{"chartOneFlag":true,"chartTwoFlag":false,'
+          '"messageType":"C","chartStatus":"PREPARED","messageIndex":3,'
+          '"remoteStationCode":"VEER"},"error":null}',
+    );
+
+    final String report = buildSeatPlanReport(
+      train: '16345',
+      from: 'VEER',
+      to: 'TVC',
+      date: '2026-12-21',
+      log: const <String>[],
+      answers: const <ChartAnswer>[composition],
+      timeouts: const <String>[],
+      coachCount: 0,
+    );
+
+    expect(report, contains('chartOneFlag = true'));
+    expect(report, contains('chartTwoFlag = false'));
+    expect(report, contains('messageType = C'));
+    expect(report, contains('chartStatus = PREPARED'));
+    expect(report, contains('messageIndex = 3'));
+    expect(report, contains('remoteStationCode = VEER'));
+    expect(report, contains('error = null'));
+  });
+
   test('the shape helper gives names only, never a value', () {
     final Object json = <String, dynamic>{
       'bdd': <dynamic>[
