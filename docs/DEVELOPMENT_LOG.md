@@ -224,3 +224,22 @@ Newest entry first. Every session records what was done, what was checked, and w
 - Owner review of the Phase 0 report.
 - Phase 2: brand decision, foundation screens, offline storage layer.
 - In parallel: submit the Pravah application and the CRIS permission request.
+
+
+## 2026-12-20 — verified IRCTC request shapes
+
+Observed on the official page, in a real capture:
+
+- `POST /online-charts/api/trainComposition` body `{trainNo, jDate, boardingStation}`.
+  Response: `cdd[]` with `coachName`, `classCode`, `positionFromEngine`,
+  `vacantBerths`; `chartStatusResponseDto` with `chartOneFlag`, `chartTwoFlag`,
+  `remoteStationCode`, `chartStatus`; plus `trainStartDate`, `chartOneDate`,
+  `chartTwoDate`, `remote`, `nextRemote`, `avlRemoteForBooking`.
+- `POST /online-charts/api/coachComposition` body `{trainNo, boardingStation,
+  remoteStation, trainSourceStation, jDate, coach, cls}`. Response `{bdd[], coachName}`.
+- `POST /online-charts/api/vacantBerth` body `{trainNo, boardingStation,
+  remoteStation, trainSourceStation, jDate, cls, chartType}`.
+
+**Still unverified:** the fields inside `bdd[]` (berth number, type, occupied
+flag, boarding and destination station), the exact meaning of `remote` and
+`nextRemote`, and the `vacantBerth` response. Nothing is guessed from these.

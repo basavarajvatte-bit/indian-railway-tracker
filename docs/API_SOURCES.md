@@ -142,3 +142,21 @@ This text lives in `docs/DATA_ATTRIBUTION.md` and is shown in the app's About sc
 
 If Phase 0 fails, this row stays here marked unverified and the module stays
 hidden. No sample data will be presented as a real chart.
+
+
+---
+
+## S13 — IRCTC online-charts API (verified shapes, 20 Dec 2026)
+
+Read-only, from the phone, through the official page in a WebView. Shapes as
+observed, field names only:
+
+| Call | Body | Response fields seen |
+|---|---|---|
+| `POST /online-charts/api/trainComposition` | trainNo, jDate, boardingStation | cdd[] (coachName, classCode, positionFromEngine, vacantBerths), chartStatusResponseDto (chartOneFlag, chartTwoFlag, remoteStationCode, chartStatus), trainStartDate, chartOneDate, chartTwoDate, remote, nextRemote, avlRemoteForBooking |
+| `POST /online-charts/api/coachComposition` | trainNo, boardingStation, remoteStation, trainSourceStation, jDate, coach, cls | bdd[], coachName |
+| `POST /online-charts/api/vacantBerth` | trainNo, boardingStation, remoteStation, trainSourceStation, jDate, cls, chartType | not captured yet |
+
+`jDate` is the train's **origin** date. `remoteStation` must be the
+`remoteStationCode` from the composition response; it is never the boarding
+station.

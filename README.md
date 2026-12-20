@@ -28,6 +28,12 @@ explicit approval.
 
 ## What works today
 
+**Seat plan (beta).** A one-tap screen takes a train number, loads its stations
+from the offline pack (or the Worker schedule), opens the official IRCTC charts
+page inside the app and reads the chart through that page's own session. It shows
+the chart status and the coach list with vacant counts. Berth-level fields are
+still unverified, so it does **not** show a seat plan yet.
+
 **The offline pack holds only some trains.** It is built from the DataMeet
 dataset: 5,208 trains, and only 52 of the 22xxx series. A train that is not in
 the pack gets a clear "this train is not in the offline timetable" message

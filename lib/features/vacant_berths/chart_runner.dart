@@ -38,6 +38,10 @@ class ChartAnswer {
 /// The page does the fetching, so its cookies and headers stay inside the page.
 /// Nothing is copied out except the response body, and that is parsed with the
 /// personal fields dropped.
+/// Cache key for one chart read: train, origin date and boarding station.
+String chartCacheKey(String train, String jDate, String boarding) =>
+    '${train.trim()}|${jDate.trim()}|${boarding.trim().toUpperCase()}';
+
 /// Field names and array counts only. Never a value.
 class ChartShape {
   const ChartShape._();
@@ -206,6 +210,12 @@ class ChartRunner {
       );
     }
   }
+
+  /// A chart answer from the last ten minutes, if there is one.
+  ChartAnswer? cached(String key) => _limiter.cached<ChartAnswer>(key);
+
+  /// Remembers an answer for ten minutes.
+  void remember(String key, ChartAnswer answer) => _limiter.store(key, answer);
 
   void reset() {
     log.clear();

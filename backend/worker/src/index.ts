@@ -38,6 +38,15 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
+    // A cheap lock, not a secret: the app sends this header. Anything inside an
+    // APK can be forged, so this only stops casual abuse.
+    if (request.headers.get('X-RailPath-Install') === null) {
+      return new Response(JSON.stringify({ error: 'install_header_required' }), {
+        status: 400,
+        headers: { 'content-type': 'application/json' },
+      });
+    }
+
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
 

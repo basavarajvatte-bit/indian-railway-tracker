@@ -2,6 +2,25 @@
 
 All notable changes to this project are recorded here. Format follows Keep a Changelog; versioning follows Semantic Versioning.
 
+## [0.21.0]
+
+### Fixed
+- a release build can no longer be signed with the committed debug key: without
+  the release keystore secrets, any Release task fails with a clear message
+- the IRCTC allowlist keeps only the verified `/online-charts/api` paths; the old
+  `/bin/...` guesses are refused
+- both WebViews refuse to navigate anywhere except `irctc.co.in`
+- `remoteStation` now comes from `chartStatusResponseDto.remoteStationCode`,
+  never from the boarding station
+- `remoteStationCode` joined the capture value allowlist (a station code, not
+  personal data)
+
+### Added
+- `chartCacheKey` and cache helpers on `ChartRunner` (ten-minute cache)
+- a Node test that runs the capture script and proves no personal value and no
+  header value is ever recorded
+- the Worker refuses requests without the `X-RailPath-Install` header
+
 ## [Unreleased]
 
 ### Added
