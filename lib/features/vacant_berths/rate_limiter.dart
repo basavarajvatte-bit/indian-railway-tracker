@@ -3,7 +3,7 @@
 class ChartRateLimiter {
   ChartRateLimiter({
     this.maxPerMinute = 30,
-    this.minGap = const Duration(seconds: 2),
+    this.minGap = const Duration(seconds: 1),
     this.cacheFor = const Duration(minutes: 10),
     this.maxRetries = 1,
     DateTime Function()? clock,

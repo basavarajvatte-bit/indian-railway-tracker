@@ -45,6 +45,7 @@ String buildSeatPlanReport({
   required List<String> timeouts,
   required int coachCount,
   String? scheduleNote,
+  int? readSeconds,
   List<String> skippedCoaches = const <String>[],
 }) {
   final StringBuffer buffer = StringBuffer()
@@ -66,6 +67,7 @@ String buildSeatPlanReport({
   buffer
     ..writeln('coaches answered: $answered of $coachCount')
     ..writeln('timeouts: ${timeouts.isEmpty ? 'none' : timeouts.join(', ')}')
+    ..writeln('read time: ${readSeconds ?? 0} seconds')
     ..writeln('skipped SL coaches: ${skippedCoaches.length}'
         '${skippedCoaches.isEmpty ? '' : ' (${skippedCoaches.join(', ')})'}');
 
@@ -310,6 +312,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   String _lastSource = '';
   List<StopTime> _lastStops = const <StopTime>[];
   DateTime? _lastReadAt;
+  int? _readSeconds;
 
   @override
   void initState() {
@@ -476,6 +479,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       return;
     }
 
+    final DateTime startedAt = DateTime.now();
     setState(() {
       _running = true;
       _error = null;
@@ -601,6 +605,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       final ChartAnswer coachAnswer = await _runner!.call(
         path: IrctcChartApi.coachCompositionPath,
         matchKey: '${coach.name}|${coach.cls}',
+        timeout: const Duration(seconds: 20),
         body: <String, Object?>{
           'trainNo': train,
           'boardingStation': from,
@@ -616,11 +621,20 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
           coachJson is Map<String, dynamic> ? coachJson['bdd'] : null;
       if (coachAnswer.isOk && bdd is List<dynamic> && bdd.isNotEmpty) {
         coachesRead++;
+        // Show what we have now, without waiting for the whole train.
+        setState(() {
+          _coachesRead = coachesRead;
+          _vacancies = _collectVacancies(
+            coaches: readable,
+            stops: stops,
+            fromCode: from,
+            toCode: to,
+          );
+        });
       } else {
         // No berth list means no data: never count it as zero vacant berths.
         missingCoaches.add(coach.name);
       }
-      await Future<void>.delayed(const Duration(seconds: 2));
     }
 
     final List<CoachVacancies> vacancies = _collectVacancies(
@@ -645,6 +659,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       _lastSource = stops.first.code;
       _lastStops = stops;
       _lastReadAt = DateTime.now();
+      _readSeconds = DateTime.now().difference(startedAt).inSeconds;
       _progress = '';
       // Honest: the berth-level fields are still not verified, so no plan is
       // invented from the coach summary alone.
@@ -693,6 +708,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       final ChartAnswer answer = await _runner!.call(
         path: IrctcChartApi.coachCompositionPath,
         matchKey: '$name|$cls',
+        timeout: const Duration(seconds: 20),
         body: <String, Object?>{
           'trainNo': _lastTrain,
           'boardingStation': _lastFrom,
@@ -710,7 +726,6 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       } else {
         still.add(name);
       }
-      await Future<void>.delayed(const Duration(seconds: 2));
     }
 
     final List<CoachVacancies> vacancies = _collectVacancies(
@@ -790,6 +805,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
         timeouts: _runner?.timeouts ?? const <String>[],
         coachCount: _coaches.length,
         skippedCoaches: _skippedCoaches,
+        readSeconds: _readSeconds,
         scheduleNote: _scheduleDebug,
       );
 
