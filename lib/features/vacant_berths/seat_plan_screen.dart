@@ -14,6 +14,7 @@ import '../../repositories/train_repository.dart';
 import '../../services/api_client.dart';
 import 'capture_script.dart';
 import 'chart_coaches.dart';
+import 'berth_parser.dart';
 import 'chart_runner.dart';
 import 'chart_status.dart';
 import 'irctc_allowlist.dart';
@@ -218,6 +219,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   String? _planText;
   String? _scheduleDebug;
   bool _forceRefresh = false;
+  List<CoachVacancies> _vacancies = const <CoachVacancies>[];
 
   @override
   void initState() {
@@ -526,10 +528,18 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       await Future<void>.delayed(const Duration(seconds: 2));
     }
 
+    final List<CoachVacancies> vacancies = _collectVacancies(
+      coaches: coaches,
+      stops: stops,
+      fromCode: from,
+      toCode: to,
+    );
+
     setState(() {
       _running = false;
       _status = status;
       _coaches = coaches;
+      _vacancies = vacancies;
       _progress = '';
       // Honest: the berth-level fields are still not verified, so no plan is
       // invented from the coach summary alone.
@@ -543,6 +553,57 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
             'Origin date response me ${originFromResponse.toIso8601String().split('T').first} hai.';
       }
     });
+  }
+
+  List<CoachVacancies> _collectVacancies({
+    required List<ChartCoach> coaches,
+    required List<StopTime> stops,
+    required String fromCode,
+    required String toCode,
+  }) {
+    final List<String> route = stops.map((StopTime s) => s.code).toList();
+    final Set<String> halts = route.toSet();
+    final Map<String, String> classByCoach = <String, String>{
+      for (final ChartCoach coach in coaches) coach.name: coach.cls,
+    };
+    final List<CoachVacancies> out = <CoachVacancies>[];
+    for (final ChartAnswer answer
+        in _runner?.answers ?? const <ChartAnswer>[]) {
+      final Object? json = answer.json;
+      if (json is! Map<String, dynamic>) {
+        continue;
+      }
+      final String coachName = json['coachName']?.toString() ?? '';
+      final CoachBerths? parsed = BerthParser.parseCoach(
+        json,
+        halts: halts,
+        classCode: classByCoach[coachName] ?? '',
+      );
+      if (parsed == null || parsed.berths.isEmpty) {
+        continue;
+      }
+      final List<BerthRow> rows = <BerthRow>[];
+      for (final Berth berth in parsed.berths) {
+        final List<VacantSegment> segments = BerthParser.vacantWithin(
+          berth,
+          route: route,
+          fromCode: fromCode,
+          toCode: toCode,
+        );
+        if (segments.isNotEmpty) {
+          rows.add(
+              BerthRow(coachName: coachName, berth: berth, segments: segments));
+        }
+      }
+      rows.sort((BerthRow a, BerthRow b) {
+        if (a.coversWholeJourney != b.coversWholeJourney) {
+          return a.coversWholeJourney ? -1 : 1;
+        }
+        return b.segments.length.compareTo(a.segments.length);
+      });
+      out.add(CoachVacancies(coachName: coachName, rows: rows));
+    }
+    return out;
   }
 
   String _captureText() => buildSeatPlanReport(
@@ -848,6 +909,30 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                   icon: const Icon(Icons.copy_all_outlined),
                   label: const Text('Debug report copy karo'),
                 ),
+              ],
+              if (_vacancies.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 12),
+                Text('Berth list', style: theme.textTheme.titleMedium),
+                for (final CoachVacancies coach in _vacancies)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text('Dabba ${coach.coachName}'),
+                          for (final BerthRow row in coach.rows.take(10))
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Text(
+                                berthLine(row, StationLabels.label),
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
               ],
               if (_planText != null) ...<Widget>[
                 const SizedBox(height: 12),

@@ -235,3 +235,34 @@ class BerthParser {
     return null;
   }
 }
+
+/// One berth with the stretches where it is free inside the user's journey.
+class BerthRow {
+  const BerthRow(
+      {required this.coachName, required this.berth, required this.segments});
+
+  final String coachName;
+  final Berth berth;
+  final List<VacantSegment> segments;
+
+  bool get coversWholeJourney => segments.length == 1;
+}
+
+/// All the free berths of one coach, best first.
+class CoachVacancies {
+  const CoachVacancies({required this.coachName, required this.rows});
+
+  final String coachName;
+  final List<BerthRow> rows;
+
+  int get freeCount => rows.length;
+}
+
+/// "Berth 45 - Lower (L): Surat (ST) se Vadodara (BRC) tak khali (quota GN)"
+String berthLine(BerthRow row, String Function(String code) label) {
+  final String stretches = row.segments
+      .map((VacantSegment s) =>
+          '${label(s.from)} se ${label(s.to)} tak khali (quota ${s.quota})')
+      .join('; ');
+  return 'Berth ${row.berth.berthNo} - ${row.berth.typeLabel}: $stretches';
+}
