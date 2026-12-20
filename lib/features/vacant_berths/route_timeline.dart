@@ -10,6 +10,8 @@ class TimelineStop {
     this.coachName,
     this.berthNo,
     this.typeName,
+    this.toCode,
+    this.quota,
     this.isLive = false,
     this.passed = false,
   });
@@ -18,6 +20,10 @@ class TimelineStop {
   final String? coachName;
   final int? berthNo;
   final String? typeName;
+
+  /// Where the free stretch ends, so the badge can say "TNA se PNVL tak".
+  final String? toCode;
+  final String? quota;
   final bool isLive;
   final bool passed;
 
@@ -35,13 +41,17 @@ List<TimelineStop> buildTimeline({
   final List<TimelineStop> out = <TimelineStop>[];
   for (final StopTime stop in stops) {
     BerthRow? best;
+    VacantSegment? bestSegment;
     for (final CoachVacancies coach in vacancies) {
       for (final BerthRow row in coach.rows) {
         for (final VacantSegment segment in row.segments) {
           if (segment.from != stop.code) {
             continue;
           }
-          best ??= row;
+          if (best == null) {
+            best = row;
+            bestSegment = segment;
+          }
         }
       }
     }
@@ -51,6 +61,8 @@ List<TimelineStop> buildTimeline({
         coachName: best?.coachName,
         berthNo: best?.berth.berthNo,
         typeName: best?.berth.typeName,
+        toCode: bestSegment?.to,
+        quota: bestSegment?.quota,
         isLive: liveCode != null && liveCode == stop.code,
         passed: passedCodes.contains(stop.code),
       ),
@@ -167,7 +179,9 @@ class RouteTimeline extends StatelessWidget {
                                 ),
                                 child: Text(
                                   '🪑 ${rows[i].coachName} · berth ${rows[i].berthNo}'
-                                  '${rows[i].typeName == null ? '' : ' (${rows[i].typeName})'}',
+                                  '${rows[i].typeName == null ? '' : ' (${rows[i].typeName})'}'
+                                  '${rows[i].toCode == null ? '' : ' · ${label(rows[i].stop.code)} se ${label(rows[i].toCode!)} tak khali'}'
+                                  '${rows[i].quota == null || rows[i].quota!.isEmpty ? '' : ' · quota ${rows[i].quota}'}',
                                   style: theme.textTheme.bodySmall,
                                 ),
                               ),

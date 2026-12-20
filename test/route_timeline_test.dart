@@ -43,6 +43,9 @@ void main() {
     expect(rows[0].canSit, isTrue);
     expect(rows[0].coachName, 'B4');
     expect(rows[0].berthNo, 23);
+    // The badge must say where the free stretch ends.
+    expect(rows[0].toCode, 'PNVL');
+    expect(rows[0].quota, 'GN');
     expect(rows[1].canSit, isFalse);
     expect(rows[1].isLive, isTrue);
     expect(rows[2].canSit, isFalse);
