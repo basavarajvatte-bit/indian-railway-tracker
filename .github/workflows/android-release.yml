@@ -17,6 +17,7 @@ jobs:
     env:
       BACKEND_BASE_URL: ${{ vars.BACKEND_BASE_URL || 'https://railpath-api.basavarajvatte.workers.dev' }}
       # Where the app downloads the offline timetable pack from.
+      GIT_SHA: ${{ github.sha }}
       RAILPACK_URL: ${{ vars.RAILPACK_URL || 'https://github.com/basavarajvatte-bit/indian-railway-tracker/releases/download/v0.7.0/railpack.sqlite' }}
     steps:
       - uses: actions/checkout@v4
@@ -76,7 +77,8 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             if flutter build apk --release --dart-define=BACKEND_BASE_URL="$BACKEND_BASE_URL" \
-            --dart-define=RAILPACK_URL="$RAILPACK_URL"; then
+            --dart-define=RAILPACK_URL="$RAILPACK_URL" \
+              --dart-define=GIT_SHA="$GIT_SHA"; then
               exit 0
             fi
             echo "Attempt ${attempt} failed. Retrying in 20s."
@@ -89,7 +91,8 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             if flutter build appbundle --release --dart-define=BACKEND_BASE_URL="$BACKEND_BASE_URL" \
-            --dart-define=RAILPACK_URL="$RAILPACK_URL"; then
+            --dart-define=RAILPACK_URL="$RAILPACK_URL" \
+              --dart-define=GIT_SHA="$GIT_SHA"; then
               exit 0
             fi
             echo "Attempt ${attempt} failed. Retrying in 20s."

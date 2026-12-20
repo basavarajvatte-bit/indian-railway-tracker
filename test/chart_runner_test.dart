@@ -115,6 +115,40 @@ void main() {
     expect(report, contains('build: '));
   });
 
+  test('the report takes the coachComposition answers, not trainComposition',
+      () {
+    const ChartAnswer composition = ChartAnswer(
+      path: '/online-charts/api/trainComposition',
+      status: 200,
+      body: '{"cdd":[{"coachName":"S1"}],"trainNo":"22159"}',
+    );
+    const ChartAnswer coach = ChartAnswer(
+      path: '/online-charts/api/coachComposition',
+      status: 200,
+      body:
+          '{"coachName":"S4","bdd":[{"bsd":[{"berthNo":45,"occupancy":false}]}]}',
+    );
+
+    final String report = buildSeatPlanReport(
+      train: '22159',
+      from: 'SUR',
+      to: 'KOU',
+      date: '2026-12-20',
+      log: const <String>[],
+      answers: const <ChartAnswer>[composition, coach],
+      timeouts: const <String>[],
+      coachCount: 10,
+    );
+
+    expect(
+        report, contains('coach answer: /online-charts/api/coachComposition'));
+    expect(report, contains('coachName: S4'));
+    expect(report, contains('bdd[0].bsd[0].berthNo'));
+    // The composition answer must not fill the berth section.
+    expect(report,
+        isNot(contains('coach answer: /online-charts/api/trainComposition')));
+  });
+
   test('the shape helper gives names only, never a value', () {
     final Object json = <String, dynamic>{
       'bdd': <dynamic>[

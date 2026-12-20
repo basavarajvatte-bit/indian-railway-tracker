@@ -63,24 +63,42 @@ String buildSeatPlanReport({
     ..writeln('coaches answered: $answered of $coachCount')
     ..writeln('timeouts: ${timeouts.isEmpty ? 'none' : timeouts.join(', ')}');
 
-  for (final ChartAnswer answer in answers) {
-    if (!answer.isOk) {
+  // Only coachComposition carries the berth fields; trainComposition never does.
+  final List<ChartAnswer> coachAnswers = answers
+      .where(
+        (ChartAnswer a) =>
+            a.isOk && a.path.toLowerCase().contains('coachcomposition'),
+      )
+      .toList(growable: false);
+  final List<String> seenCoaches = <String>[];
+  for (final ChartAnswer answer in coachAnswers) {
+    final Object? json = answer.json;
+    if (json is! Map<String, dynamic>) {
       continue;
     }
-    final Object? json = answer.json;
-    if (json is Map<String, dynamic>) {
-      buffer.writeln('first good coach: ${answer.path}');
-      buffer.writeln('  top fields: ${json.keys.join(', ')}');
-      json.forEach((String key, Object? value) {
-        if (value is List<dynamic>) {
-          buffer.writeln('  $key: ${value.length} items');
-        }
-      });
-      for (final String path in ChartShape.paths(json)) {
-        buffer.writeln('  $path');
-      }
+    final String coachName = json['coachName']?.toString() ?? '';
+    if (coachName.isNotEmpty && seenCoaches.contains(coachName)) {
+      continue;
     }
-    break;
+    if (coachName.isNotEmpty) {
+      seenCoaches.add(coachName);
+    }
+    buffer.writeln('coach answer: ${answer.path}');
+    if (coachName.isNotEmpty) {
+      buffer.writeln('  coachName: $coachName');
+    }
+    json.forEach((String key, Object? value) {
+      if (value is List<dynamic>) {
+        buffer.writeln('  $key: ${value.length} items');
+      }
+    });
+    for (final String path in ChartShape.paths(json)) {
+      buffer.writeln('  $path');
+    }
+    // Two coaches is enough to learn the shape without a huge report.
+    if (seenCoaches.length >= 2) {
+      break;
+    }
   }
   return buffer.toString();
 }
