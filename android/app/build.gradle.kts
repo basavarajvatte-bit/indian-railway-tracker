@@ -65,6 +65,16 @@ android {
 
     buildTypes {
         release {
+            // A release signed with the committed debug key would be a lie: the
+            // key is public in this repository. Fail the release build instead.
+            if (!hasReleaseKeystore &&
+                gradle.startParameter.taskNames.any { it.contains("Release") }) {
+                throw GradleException(
+                    "Release signing keystore is missing. Add KEYSTORE_BASE64, " +
+                        "KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD as repository " +
+                        "secrets; a release is never signed with the debug key."
+                )
+            }
             // Without a keystore this signs with the debug key, which works but
             // means every build has a different signature and cannot update over
             // the previous install. The release workflow supplies the keystore.
