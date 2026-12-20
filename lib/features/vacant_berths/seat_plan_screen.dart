@@ -26,6 +26,7 @@ import 'irctc_chart_api.dart';
 import 'journey_planner.dart';
 import 'route_picker.dart';
 import 'schedule_fallback.dart';
+import 'route_map_screen.dart';
 import 'route_timeline.dart';
 import 'seat_plan_text.dart';
 
@@ -1339,6 +1340,16 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                   ),
                   style: theme.textTheme.bodyMedium,
                 ),
+                if (_lastStops.any((StopTime s) => s.lat != null))
+                  TextButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => RouteMapScreen(stops: _lastStops),
+                      ),
+                    ),
+                    icon: const Icon(Icons.map_outlined),
+                    label: const Text('Map par dekho'),
+                  ),
                 if (_lastReadAt != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
