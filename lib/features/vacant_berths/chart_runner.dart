@@ -102,6 +102,7 @@ class ChartRunner {
   int _nextId = 0;
   final Map<String, String> _idToKey = <String, String>{};
   String _currentKey = '';
+  DateTime _currentStartedAt = DateTime.now();
   final List<String> log = <String>[];
   final List<ChartAnswer> answers = <ChartAnswer>[];
 
@@ -145,7 +146,10 @@ class ChartRunner {
         body: decoded['body']?.toString() ?? '',
         id: id,
       );
-      log.add('${answer.path} -> ${answer.status}');
+      final double secs =
+          DateTime.now().difference(_currentStartedAt).inMilliseconds / 1000;
+      log.add(
+          '${answer.path} -> ${answer.status} (${secs.toStringAsFixed(1)}s)');
       pending.complete(answer);
     } on FormatException {
       log.add('unreadable answer -> 0');
@@ -194,6 +198,7 @@ class ChartRunner {
       await Future<void>.delayed(wait);
     }
     _limiter.recordCall();
+    _currentStartedAt = DateTime.now();
 
     _nextId++;
     _currentId = 'req$_nextId';
@@ -215,7 +220,9 @@ class ChartRunner {
     try {
       return await completer.future.timeout(timeout);
     } on TimeoutException {
-      log.add('$path -> timeout');
+      final double secs =
+          DateTime.now().difference(_currentStartedAt).inMilliseconds / 1000;
+      log.add('$path -> timeout (${secs.toStringAsFixed(1)}s)');
       if (!timeouts.contains(path)) {
         timeouts.add(path);
       }
