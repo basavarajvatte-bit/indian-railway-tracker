@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../core/time_format.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -183,8 +185,8 @@ class _TrainSearchScreenState extends ConsumerState<TrainSearchScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        '${train.fromCode} ${train.departure}  →  '
-                        '${train.toCode} ${train.arrival}',
+                        '${train.fromCode} ${formatClock(train.departure)}  →  '
+                        '${train.toCode} ${formatClock(train.arrival)}',
                       ),
                       const SizedBox(height: 10),
                       ProvenanceBadge(meta: train.meta),

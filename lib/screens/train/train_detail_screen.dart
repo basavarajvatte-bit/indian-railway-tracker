@@ -106,7 +106,8 @@ class _TrainDetailScreenState extends ConsumerState<TrainDetailScreen> {
     }
     final String hh = remindAt.hour.toString().padLeft(2, '0');
     final String mm = remindAt.minute.toString().padLeft(2, '0');
-    messenger.showSnackBar(SnackBar(content: Text(s.reminderSetAt('$hh:$mm'))));
+    messenger.showSnackBar(
+        SnackBar(content: Text(s.reminderSetAt(formatClock('$hh:$mm')))));
   }
 
   @override
