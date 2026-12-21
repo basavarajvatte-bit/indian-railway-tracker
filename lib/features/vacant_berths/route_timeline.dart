@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'berth_parser.dart';
+import 'group_planner.dart';
+import 'seat_plan_text.dart';
 import 'journey_planner.dart';
 
 /// A station on the timeline, with what is free there.
@@ -59,6 +61,7 @@ List<TimelineStop> buildTimeline({
   required List<CoachVacancies> vacancies,
   required Set<String> passedCodes,
   String? liveCode,
+  GroupPlan? group,
 }) {
   final List<TimelineStop> out = <TimelineStop>[];
   for (final StopTime stop in stops) {
@@ -77,8 +80,28 @@ List<TimelineStop> buildTimeline({
         }
       }
     }
+    final List<TimelineSeat> seats = <TimelineSeat>[];
+    for (final PassengerPlan passenger
+        in group?.passengers ?? const <PassengerPlan>[]) {
+      for (final PlanStep step in passenger.steps) {
+        if (step.from != stop.code) {
+          continue;
+        }
+        seats.add(
+          TimelineSeat(
+            label: passenger.label,
+            coachName: step.coachName,
+            berthNo: step.berthNo,
+            standing: !step.isSitting,
+          ),
+        );
+        break;
+      }
+    }
+
     out.add(
       TimelineStop(
+        seats: seats,
         stop: stop,
         coachName: best?.coachName,
         berthNo: best?.berth.berthNo,
@@ -187,7 +210,35 @@ class RouteTimeline extends StatelessWidget {
                             '${rows[i].passed ? '  ·  nikal gayi' : ''}',
                             style: theme.textTheme.bodySmall,
                           ),
-                          if (rows[i].canSit)
+                          if (rows[i].seats.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Wrap(
+                                spacing: 6,
+                                runSpacing: 4,
+                                children: <Widget>[
+                                  for (final TimelineSeat seat in rows[i].seats)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: seat.standing
+                                            ? theme.colorScheme.errorContainer
+                                            : theme
+                                                .colorScheme.secondaryContainer,
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        seat.text,
+                                        style: theme.textTheme.labelSmall,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          if (rows[i].canSit && rows[i].seats.isEmpty)
                             Padding(
                               padding: const EdgeInsets.only(top: 4),
                               child: Container(
