@@ -4,7 +4,7 @@ description: >-
   timetables, offline schedules and journey reminders. Every value shown
   carries its source and timestamp.
 publish_to: "none"
-version: 0.28.0+50
+version: 0.29.0+51
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
