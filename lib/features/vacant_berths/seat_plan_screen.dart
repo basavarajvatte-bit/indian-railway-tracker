@@ -948,6 +948,52 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     return out;
   }
 
+  /// The text the copy button puts on the clipboard: the old single string for
+  /// one passenger, one line per passenger otherwise. Pure, so it can be tested.
+  String planCopyText({
+    required GroupPlan group,
+    required List<StopTime> stops,
+    required String fromCode,
+    required String toCode,
+    required String Function(String code) label,
+    required bool singlePassengerText,
+  }) {
+    if (singlePassengerText) {
+      return fullPlanText(
+        stops: stops,
+        fromCode: fromCode,
+        toCode: toCode,
+        vacancies: const <CoachVacancies>[],
+        label: label,
+      );
+    }
+    final StringBuffer buffer = StringBuffer('TTE ko dikhane ki list:');
+    for (final PassengerPlan passenger in group.passengers) {
+      final List<PlanStep> sitting =
+          passenger.steps.where((PlanStep s) => s.isSitting).toList();
+      if (sitting.isEmpty) {
+        buffer.writeln('\n${passenger.label}  koi berth nahi mili');
+        continue;
+      }
+      for (final PlanStep step in sitting) {
+        buffer.writeln(
+          '\n${passenger.label}  ${label(step.from)} se ${label(step.to)}  '
+          'Dabba ${step.coachName} berth ${step.berthNo} (${step.typeName})',
+        );
+      }
+    }
+    for (final PassengerPlan passenger in group.passengers) {
+      if (passenger.seated) {
+        continue;
+      }
+      buffer.writeln(
+        '\n${passenger.label} ko ${label(passenger.steps.first.from)} se '
+        '${label(passenger.steps.last.to)} tak seat nahi mili',
+      );
+    }
+    return buffer.toString();
+  }
+
   /// The list to show a TTE, one line per passenger.
   String _tteList(GroupPlan group) {
     final StringBuffer buffer = StringBuffer('TTE ko dikhane ki list:');
@@ -1499,6 +1545,29 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                     icon: const Icon(Icons.map_outlined),
                     label: const Text('Map par dekho'),
                   ),
+                TextButton.icon(
+                  onPressed: () async {
+                    final ScaffoldMessengerState messenger =
+                        ScaffoldMessenger.of(context);
+                    await Clipboard.setData(
+                      ClipboardData(
+                        text: planCopyText(
+                          group: _currentGroup,
+                          stops: _lastStops,
+                          fromCode: _lastFrom,
+                          toCode: _to.text.trim().toUpperCase(),
+                          label: StationLabels.label,
+                          singlePassengerText: _passengerCount == 1,
+                        ),
+                      ),
+                    );
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('Plan copy ho gaya')),
+                    );
+                  },
+                  icon: const Icon(Icons.copy_all_outlined),
+                  label: const Text('Plan copy karo'),
+                ),
                 if (_lastReadAt != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
@@ -1594,4 +1663,50 @@ class _EndChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The text the copy button puts on the clipboard: the old single passenger
+/// string, or one labelled line per passenger. Pure, so it can be tested.
+String planCopyText({
+  required GroupPlan group,
+  required List<StopTime> stops,
+  required String fromCode,
+  required String toCode,
+  required String Function(String code) label,
+  required bool singlePassengerText,
+}) {
+  if (singlePassengerText) {
+    return fullPlanText(
+      stops: stops,
+      fromCode: fromCode,
+      toCode: toCode,
+      vacancies: const <CoachVacancies>[],
+      label: label,
+    );
+  }
+  final StringBuffer buffer = StringBuffer('TTE ko dikhane ki list:');
+  for (final PassengerPlan passenger in group.passengers) {
+    final List<PlanStep> sitting =
+        passenger.steps.where((PlanStep s) => s.isSitting).toList();
+    if (sitting.isEmpty) {
+      buffer.writeln('\n${passenger.label}  koi berth nahi mili');
+      continue;
+    }
+    for (final PlanStep step in sitting) {
+      buffer.writeln(
+        '\n${passenger.label}  ${label(step.from)} se ${label(step.to)}  '
+        'Dabba ${step.coachName} berth ${step.berthNo} (${step.typeName})',
+      );
+    }
+  }
+  for (final PassengerPlan passenger in group.passengers) {
+    if (passenger.seated) {
+      continue;
+    }
+    buffer.writeln(
+      '\n${passenger.label} ko ${label(passenger.steps.first.from)} se '
+      '${label(passenger.steps.last.to)} tak seat nahi mili',
+    );
+  }
+  return buffer.toString();
 }
