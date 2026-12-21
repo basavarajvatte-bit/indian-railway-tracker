@@ -24,6 +24,9 @@ class ChartAnswer {
 
   bool get isOk => status == 200 && body.trim().isNotEmpty;
 
+  /// IRCTC refused the request. Never retried: the app backs off instead.
+  bool get isBlocked => status == 403 || status == 401;
+
   Object? get json {
     try {
       return jsonDecode(body);
@@ -169,8 +172,11 @@ class ChartRunner {
     ChartAnswer answer = await _once(
         path: path, body: body, timeout: timeout, matchKey: matchKey);
 
-    // One retry, and only for a timeout or a status 0. Never a third attempt.
-    if ((answer.timedOut || answer.status == 0) && _limiter.mayRetry(1)) {
+    // One retry, and only for a timeout or a status 0. A refusal is never
+    // retried.
+    if ((answer.timedOut || answer.status == 0) &&
+        !answer.isBlocked &&
+        _limiter.mayRetry(1)) {
       log.add('retrying ${answer.path} once');
       final Duration? wait = _limiter.waitFor();
       if (wait != null && wait > Duration.zero) {
