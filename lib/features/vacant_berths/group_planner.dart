@@ -36,21 +36,28 @@ class GroupPlan {
 
 /// A berth stretch that is already taken by someone else.
 class Reserved {
-  const Reserved(this.coachName, this.berthNo, this.fromCode);
+  const Reserved(this.coachName, this.berthNo, this.fromIndex, this.toIndex);
 
   final String coachName;
   final int berthNo;
-  final String fromCode;
+
+  /// Station indices on the stops list, so a half used berth blocks only the
+  /// part that was actually taken.
+  final int fromIndex;
+  final int toIndex;
+
+  bool covers(int index) => fromIndex <= index && index < toIndex;
 
   @override
   bool operator ==(Object other) =>
       other is Reserved &&
       other.coachName == coachName &&
       other.berthNo == berthNo &&
-      other.fromCode == fromCode;
+      other.fromIndex == fromIndex &&
+      other.toIndex == toIndex;
 
   @override
-  int get hashCode => Object.hash(coachName, berthNo, fromCode);
+  int get hashCode => Object.hash(coachName, berthNo, fromIndex, toIndex);
 }
 
 /// Plans for [count] passengers over the same journey.
@@ -127,7 +134,14 @@ GroupPlan planForPassengers({
     plans[index] = plan;
     for (final PlanStep step in plan.steps) {
       if (step.isSitting) {
-        reserved.add(Reserved(step.coachName!, step.berthNo!, step.from));
+        reserved.add(
+          Reserved(
+            step.coachName!,
+            step.berthNo!,
+            stops.indexWhere((StopTime s) => s.code == step.from),
+            stops.indexWhere((StopTime s) => s.code == step.to),
+          ),
+        );
       }
     }
   }
@@ -173,7 +187,14 @@ List<int> _bestOrder({
         if (!step.isSitting) {
           continue;
         }
-        reserved.add(Reserved(step.coachName!, step.berthNo!, step.from));
+        reserved.add(
+          Reserved(
+            step.coachName!,
+            step.berthNo!,
+            stops.indexWhere((StopTime s) => s.code == step.from),
+            stops.indexWhere((StopTime s) => s.code == step.to),
+          ),
+        );
         if (firstCoach == null) {
           firstCoach = step.coachName;
         } else if (sitTogether && step.coachName != firstCoach) {
@@ -227,17 +248,34 @@ PassengerPlan _planOne({
           if (sFrom < 0 || sTo < 0 || sTo <= sFrom) {
             continue;
           }
-          if (reserved.contains(
-              Reserved(row.coachName, row.berth.berthNo, segment.from))) {
+          if (!(sFrom <= i && i < sTo)) {
             continue;
           }
-          if (sFrom <= i && i < sTo) {
-            if (sTo > bestEnd) {
-              bestEnd = sTo;
-              best = row;
-            } else if (sTo == bestEnd && previous != null && row == previous) {
-              best = row;
+          // How far this berth can be used from here: until its own segment
+          // ends, or until a part already taken by someone else starts.
+          int end = sTo;
+          bool blocked = false;
+          for (final Reserved r in reserved) {
+            if (r.coachName != row.coachName ||
+                r.berthNo != row.berth.berthNo) {
+              continue;
             }
+            if (r.covers(i)) {
+              blocked = true;
+              break;
+            }
+            if (r.fromIndex > i && r.fromIndex < end) {
+              end = r.fromIndex;
+            }
+          }
+          if (blocked || end <= i) {
+            continue;
+          }
+          if (end > bestEnd) {
+            bestEnd = end;
+            best = row;
+          } else if (end == bestEnd && previous != null && row == previous) {
+            best = row;
           }
         }
       }
@@ -254,8 +292,10 @@ PassengerPlan _planOne({
       continue;
     }
     final VacantSegment segment = best.segments.firstWhere(
-      (VacantSegment s) =>
-          stops.indexWhere((StopTime x) => x.code == s.from) <= i,
+      (VacantSegment s) {
+        final int sFrom = stops.indexWhere((StopTime x) => x.code == s.from);
+        return sFrom <= i;
+      },
       orElse: () => best!.segments.first,
     );
     steps.add(PlanStep(
