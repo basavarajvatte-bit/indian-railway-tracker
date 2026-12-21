@@ -80,3 +80,28 @@ String reportRefusalLines({
   }
   return buffer.toString();
 }
+
+/// Whether a lookup may start at all. A cool-down blocks it before any request
+/// is made.
+bool shouldStartLookup({
+  required bool cooldownActive,
+  required bool alreadyRunning,
+}) =>
+    !cooldownActive && !alreadyRunning;
+
+/// Whether the coach loop must stop now. A refusal stops it immediately; a
+/// timeout only ends the single coach that timed out.
+bool shouldStopCoachLoop({
+  required bool blocked,
+  required bool timedOut,
+  required int coachesRead,
+  required int coachesPlanned,
+}) {
+  if (blocked) {
+    return true;
+  }
+  if (timedOut) {
+    return false;
+  }
+  return coachesRead >= coachesPlanned;
+}

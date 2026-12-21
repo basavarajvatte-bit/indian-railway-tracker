@@ -23,6 +23,7 @@ import 'chart_runner.dart';
 import 'chart_status.dart';
 import 'irctc_allowlist.dart';
 import 'irctc_chart_api.dart';
+import 'irctc_cooldown.dart';
 import 'group_planner.dart';
 import 'journey_planner.dart';
 import 'route_picker.dart';
@@ -53,6 +54,9 @@ String buildSeatPlanReport({
   required int coachCount,
   String? scheduleNote,
   int? readSeconds,
+  String? pageTitle,
+  int? httpStatus,
+  int cooldownSecondsLeft = 0,
   int passengerCount = 1,
   int? seatedCount,
   List<String> skippedCoaches = const <String>[],
@@ -343,6 +347,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   String? _planText;
   String? _scheduleDebug;
   bool _forceRefresh = false;
+  final IrctcCooldown _cooldown = IrctcCooldown();
+  String? _pageTitle;
 
   /// Sleeper coaches are skipped by default: the plan is meant for the rest.
   bool _seeSleeper = false;
@@ -613,6 +619,16 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       return;
     }
 
+    if (!shouldStartLookup(
+      cooldownActive: _cooldown.isActive,
+      alreadyRunning: _running,
+    )) {
+      setState(() {
+        _error = _cooldown.isActive ? _cooldown.message : _error;
+      });
+      return;
+    }
+
     final DateTime startedAt = DateTime.now();
     _lookupCount++;
     String two(int v) => v.toString().padLeft(2, '0');
@@ -688,6 +704,18 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
         _error =
             'IRCTC page se jawab nahi aaya (status ${composition.status}). '
             'Page pe login/captcha ho to pehle woh poora karein.';
+        _debugReport = _captureText();
+      });
+      return;
+    }
+
+    if (composition.isBlocked) {
+      _cooldown.start();
+      setState(() {
+        _running = false;
+        _progress = '';
+        _error = _cooldown.message;
+        _readSeconds = DateTime.now().difference(startedAt).inSeconds;
         _debugReport = _captureText();
       });
       return;
@@ -769,6 +797,15 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
           'cls': coach.cls,
         },
       );
+      if (coachAnswer.isBlocked) {
+        _cooldown.start();
+        missingCoaches.addAll(
+          readable
+              .skip(i)
+              .map((ChartCoach c) => '${c.name} (403 se pehle rok diya)'),
+        );
+        break;
+      }
       final Object? coachJson = coachAnswer.json;
       final Object? bdd =
           coachJson is Map<String, dynamic> ? coachJson['bdd'] : null;
