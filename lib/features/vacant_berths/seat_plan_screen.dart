@@ -348,6 +348,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   bool _seeSleeper = false;
   int _passengerCount = 1;
   bool _sitTogether = true;
+  GroupPlan? _group;
+  Object? _groupKey;
   List<String> _skippedCoaches = const <String>[];
   List<CoachVacancies> _vacancies = const <CoachVacancies>[];
   int _coachesRead = 0;
@@ -498,6 +500,30 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     final int next =
         route.indexWhere((StopTime s) => s.code == live.nextStationCode);
     return next > 0;
+  }
+
+  /// The group plan, recomputed only when one of its inputs changes.
+  GroupPlan get _currentGroup {
+    final Object key = Object.hash(
+      _lastStops.length,
+      _lastFrom,
+      _to.text.trim().toUpperCase(),
+      identityHashCode(_vacancies),
+      _passengerCount,
+      _sitTogether,
+    );
+    if (_group == null || _groupKey != key) {
+      _groupKey = key;
+      _group = planForPassengers(
+        stops: _lastStops,
+        fromCode: _lastFrom,
+        toCode: _to.text.trim().toUpperCase(),
+        vacancies: _vacancies,
+        count: _passengerCount,
+        sitTogether: _sitTogether,
+      );
+    }
+    return _group!;
   }
 
   List<StopTime> get _visibleStops =>
@@ -922,6 +948,38 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     return out;
   }
 
+  /// The list to show a TTE, one line per passenger.
+  String _tteList(GroupPlan group) {
+    final StringBuffer buffer = StringBuffer('TTE ko dikhane ki list:');
+    for (final PassengerPlan passenger in group.passengers) {
+      final List<PlanStep> sitting =
+          passenger.steps.where((PlanStep s) => s.isSitting).toList();
+      if (sitting.isEmpty) {
+        buffer.writeln('\n${passenger.label}  koi berth nahi mili');
+        continue;
+      }
+      for (final PlanStep step in sitting) {
+        buffer.writeln(
+          '\n${passenger.label}  ${StationLabels.label(step.from)} se '
+          '${StationLabels.label(step.to)}  Dabba ${step.coachName} '
+          'berth ${step.berthNo} (${step.typeName})',
+        );
+      }
+    }
+    for (final PassengerPlan passenger in group.passengers) {
+      if (passenger.seated) {
+        continue;
+      }
+      final PlanStep first = passenger.steps.first;
+      final PlanStep last = passenger.steps.last;
+      buffer.writeln(
+        '\n${passenger.label} ko ${StationLabels.label(first.from)} se '
+        '${StationLabels.label(last.to)} tak seat nahi mili',
+      );
+    }
+    return buffer.toString();
+  }
+
   String _captureText() => buildSeatPlanReport(
         train: _train.text.trim(),
         from: _from.text.trim(),
@@ -1099,6 +1157,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                           child: SingleChildScrollView(
                             child: RouteTimeline(
                               rows: buildTimeline(
+                                group: _currentGroup,
                                 stops: _visibleStops,
                                 vacancies: _vacancies,
                                 passedCodes: const <String>{},
@@ -1367,14 +1426,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                 Text('Plan', style: theme.textTheme.titleMedium),
                 Builder(
                   builder: (BuildContext context) {
-                    final GroupPlan group = planForPassengers(
-                      stops: _lastStops,
-                      fromCode: _lastFrom,
-                      toCode: _to.text.trim().toUpperCase(),
-                      vacancies: _vacancies,
-                      count: _passengerCount,
-                      sitTogether: _sitTogether,
-                    );
+                    final GroupPlan group = _currentGroup;
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
@@ -1426,13 +1478,15 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  fullPlanText(
-                    stops: _lastStops,
-                    fromCode: _lastFrom,
-                    toCode: _to.text.trim().toUpperCase(),
-                    vacancies: _vacancies,
-                    label: StationLabels.label,
-                  ),
+                  _passengerCount > 1
+                      ? _tteList(_currentGroup)
+                      : fullPlanText(
+                          stops: _lastStops,
+                          fromCode: _lastFrom,
+                          toCode: _to.text.trim().toUpperCase(),
+                          vacancies: _vacancies,
+                          label: StationLabels.label,
+                        ),
                   style: theme.textTheme.bodyMedium,
                 ),
                 if (_lastStops.any((StopTime s) => s.lat != null))
