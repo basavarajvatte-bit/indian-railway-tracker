@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/time_format.dart';
 import 'berth_parser.dart';
 import 'group_planner.dart';
 import 'seat_plan_text.dart';
@@ -149,11 +150,11 @@ class RouteTimeline extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: <Widget>[
                         Text(
-                          rows[i].stop.arrival ?? '',
+                          formatClock(rows[i].stop.arrival),
                           style: theme.textTheme.bodySmall,
                         ),
                         Text(
-                          rows[i].stop.departure ?? '',
+                          formatClock(rows[i].stop.departure),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
