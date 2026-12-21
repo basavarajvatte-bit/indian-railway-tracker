@@ -23,6 +23,7 @@ import 'chart_runner.dart';
 import 'chart_status.dart';
 import 'irctc_allowlist.dart';
 import 'irctc_chart_api.dart';
+import 'group_planner.dart';
 import 'journey_planner.dart';
 import 'route_picker.dart';
 import 'schedule_fallback.dart';
@@ -52,6 +53,8 @@ String buildSeatPlanReport({
   required int coachCount,
   String? scheduleNote,
   int? readSeconds,
+  int passengerCount = 1,
+  int? seatedCount,
   List<String> skippedCoaches = const <String>[],
 }) {
   final StringBuffer buffer = StringBuffer()
@@ -79,6 +82,8 @@ String buildSeatPlanReport({
     ..writeln('coaches answered: $answered of $coachCount')
     ..writeln('timeouts: ${timeouts.isEmpty ? 'none' : timeouts.join(', ')}')
     ..writeln('read time: ${readSeconds ?? 0} seconds')
+    ..writeln('passengers: $passengerCount')
+    ..writeln('seated: ${seatedCount ?? 0} of $passengerCount')
     ..writeln('skipped SL coaches: ${skippedCoaches.length}'
         '${skippedCoaches.isEmpty ? '' : ' (${skippedCoaches.join(', ')})'}');
 
@@ -341,6 +346,10 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
 
   /// Sleeper coaches are skipped by default: the plan is meant for the rest.
   bool _seeSleeper = false;
+  int _passengerCount = 1;
+  bool _sitTogether = true;
+  GroupPlan? _group;
+  Object? _groupKey;
   List<String> _skippedCoaches = const <String>[];
   List<CoachVacancies> _vacancies = const <CoachVacancies>[];
   int _coachesRead = 0;
@@ -491,6 +500,30 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     final int next =
         route.indexWhere((StopTime s) => s.code == live.nextStationCode);
     return next > 0;
+  }
+
+  /// The group plan, recomputed only when one of its inputs changes.
+  GroupPlan get _currentGroup {
+    final Object key = Object.hash(
+      _lastStops.length,
+      _lastFrom,
+      _to.text.trim().toUpperCase(),
+      identityHashCode(_vacancies),
+      _passengerCount,
+      _sitTogether,
+    );
+    if (_group == null || _groupKey != key) {
+      _groupKey = key;
+      _group = planForPassengers(
+        stops: _lastStops,
+        fromCode: _lastFrom,
+        toCode: _to.text.trim().toUpperCase(),
+        vacancies: _vacancies,
+        count: _passengerCount,
+        sitTogether: _sitTogether,
+      );
+    }
+    return _group!;
   }
 
   List<StopTime> get _visibleStops =>
@@ -915,6 +948,84 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     return out;
   }
 
+  /// The text the copy button puts on the clipboard: the old single string for
+  /// one passenger, one line per passenger otherwise. Pure, so it can be tested.
+  String planCopyText({
+    required GroupPlan group,
+    required List<StopTime> stops,
+    required String fromCode,
+    required String toCode,
+    required String Function(String code) label,
+    required bool singlePassengerText,
+  }) {
+    if (singlePassengerText) {
+      return fullPlanText(
+        stops: stops,
+        fromCode: fromCode,
+        toCode: toCode,
+        vacancies: const <CoachVacancies>[],
+        label: label,
+      );
+    }
+    final StringBuffer buffer = StringBuffer('TTE ko dikhane ki list:');
+    for (final PassengerPlan passenger in group.passengers) {
+      final List<PlanStep> sitting =
+          passenger.steps.where((PlanStep s) => s.isSitting).toList();
+      if (sitting.isEmpty) {
+        buffer.writeln('\n${passenger.label}  koi berth nahi mili');
+        continue;
+      }
+      for (final PlanStep step in sitting) {
+        buffer.writeln(
+          '\n${passenger.label}  ${label(step.from)} se ${label(step.to)}  '
+          'Dabba ${step.coachName} berth ${step.berthNo} (${step.typeName})',
+        );
+      }
+    }
+    for (final PassengerPlan passenger in group.passengers) {
+      if (passenger.seated) {
+        continue;
+      }
+      buffer.writeln(
+        '\n${passenger.label} ko ${label(passenger.steps.first.from)} se '
+        '${label(passenger.steps.last.to)} tak seat nahi mili',
+      );
+    }
+    return buffer.toString();
+  }
+
+  /// The list to show a TTE, one line per passenger.
+  String _tteList(GroupPlan group) {
+    final StringBuffer buffer = StringBuffer('TTE ko dikhane ki list:');
+    for (final PassengerPlan passenger in group.passengers) {
+      final List<PlanStep> sitting =
+          passenger.steps.where((PlanStep s) => s.isSitting).toList();
+      if (sitting.isEmpty) {
+        buffer.writeln('\n${passenger.label}  koi berth nahi mili');
+        continue;
+      }
+      for (final PlanStep step in sitting) {
+        buffer.writeln(
+          '\n${passenger.label}  ${StationLabels.label(step.from)} se '
+          '${StationLabels.label(step.to)}  Dabba ${step.coachName} '
+          'berth ${step.berthNo} (${step.typeName})',
+        );
+      }
+    }
+    for (final PassengerPlan passenger in group.passengers) {
+      if (passenger.seated) {
+        continue;
+      }
+      final PlanStep first = passenger.steps.first;
+      final PlanStep last = passenger.steps.last;
+      buffer.writeln(
+        '\n${passenger.label} ko ${StationLabels.label(first.from)} se '
+        '${StationLabels.label(last.to)} tak seat nahi mili',
+      );
+    }
+    return buffer.toString();
+  }
+
   String _captureText() => buildSeatPlanReport(
         train: _train.text.trim(),
         from: _from.text.trim(),
@@ -928,6 +1039,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
             .length,
         skippedCoaches: _skippedCoaches,
         readSeconds: _readSeconds,
+        passengerCount: _passengerCount,
         scheduleNote: _scheduleDebug,
       );
 
@@ -1091,6 +1203,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                           child: SingleChildScrollView(
                             child: RouteTimeline(
                               rows: buildTimeline(
+                                group: _currentGroup,
                                 stops: _visibleStops,
                                 vacancies: _vacancies,
                                 passedCodes: const <String>{},
@@ -1328,16 +1441,98 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
               ],
               if (_vacancies.isNotEmpty) ...<Widget>[
                 const SizedBox(height: 12),
+                Row(
+                  children: <Widget>[
+                    Text('Passengers', style: theme.textTheme.bodyMedium),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: _passengerCount > 1
+                          ? () => setState(() => _passengerCount--)
+                          : null,
+                      icon: const Icon(Icons.remove_circle_outline),
+                    ),
+                    Text('$_passengerCount'),
+                    IconButton(
+                      onPressed: _passengerCount < 6
+                          ? () => setState(() => _passengerCount++)
+                          : null,
+                      icon: const Icon(Icons.add_circle_outline),
+                    ),
+                  ],
+                ),
+                SwitchListTile(
+                  value: _sitTogether,
+                  onChanged: (bool v) => setState(() => _sitTogether = v),
+                  title: const Text('Saath baithna hai'),
+                  dense: true,
+                ),
+              ],
+              if (_vacancies.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 12),
                 Text('Plan', style: theme.textTheme.titleMedium),
+                Builder(
+                  builder: (BuildContext context) {
+                    final GroupPlan group = _currentGroup;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'Sab milakar kul khade: '
+                          '${group.totalStandingMinutes} min',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        for (final PassengerPlan p in group.passengers)
+                          Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(10),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    p.label,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  for (final PlanStep step in p.steps)
+                                    Text(
+                                      '${StationLabels.label(step.from)} se '
+                                      '${StationLabels.label(step.to)}  '
+                                      '${step.isSitting ? 'Dabba ${step.coachName}, berth ${step.berthNo} (${step.typeName})' : 'Khade rehna'}'
+                                      '${step.km == null ? '' : '   ${step.km} km'}'
+                                      '${step.minutes == null ? '' : ', ${step.minutes} min'}',
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                  Text(
+                                    'baitha ${p.sittingMinutes} min, '
+                                    'khada ${p.standingMinutes} min',
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        if (group.seatedCount < group.passengers.length)
+                          Text(
+                            '${group.passengers.firstWhere((PassengerPlan p) => !p.seated).label} ko '
+                            'seat nahi mili',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                      ],
+                    );
+                  },
+                ),
                 const SizedBox(height: 6),
                 Text(
-                  fullPlanText(
-                    stops: _lastStops,
-                    fromCode: _lastFrom,
-                    toCode: _to.text.trim().toUpperCase(),
-                    vacancies: _vacancies,
-                    label: StationLabels.label,
-                  ),
+                  _passengerCount > 1
+                      ? _tteList(_currentGroup)
+                      : fullPlanText(
+                          stops: _lastStops,
+                          fromCode: _lastFrom,
+                          toCode: _to.text.trim().toUpperCase(),
+                          vacancies: _vacancies,
+                          label: StationLabels.label,
+                        ),
                   style: theme.textTheme.bodyMedium,
                 ),
                 if (_lastStops.any((StopTime s) => s.lat != null))
@@ -1350,6 +1545,29 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                     icon: const Icon(Icons.map_outlined),
                     label: const Text('Map par dekho'),
                   ),
+                TextButton.icon(
+                  onPressed: () async {
+                    final ScaffoldMessengerState messenger =
+                        ScaffoldMessenger.of(context);
+                    await Clipboard.setData(
+                      ClipboardData(
+                        text: planCopyText(
+                          group: _currentGroup,
+                          stops: _lastStops,
+                          fromCode: _lastFrom,
+                          toCode: _to.text.trim().toUpperCase(),
+                          label: StationLabels.label,
+                          singlePassengerText: _passengerCount == 1,
+                        ),
+                      ),
+                    );
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('Plan copy ho gaya')),
+                    );
+                  },
+                  icon: const Icon(Icons.copy_all_outlined),
+                  label: const Text('Plan copy karo'),
+                ),
                 if (_lastReadAt != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
@@ -1445,4 +1663,50 @@ class _EndChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The text the copy button puts on the clipboard: the old single passenger
+/// string, or one labelled line per passenger. Pure, so it can be tested.
+String planCopyText({
+  required GroupPlan group,
+  required List<StopTime> stops,
+  required String fromCode,
+  required String toCode,
+  required String Function(String code) label,
+  required bool singlePassengerText,
+}) {
+  if (singlePassengerText) {
+    return fullPlanText(
+      stops: stops,
+      fromCode: fromCode,
+      toCode: toCode,
+      vacancies: const <CoachVacancies>[],
+      label: label,
+    );
+  }
+  final StringBuffer buffer = StringBuffer('TTE ko dikhane ki list:');
+  for (final PassengerPlan passenger in group.passengers) {
+    final List<PlanStep> sitting =
+        passenger.steps.where((PlanStep s) => s.isSitting).toList();
+    if (sitting.isEmpty) {
+      buffer.writeln('\n${passenger.label}  koi berth nahi mili');
+      continue;
+    }
+    for (final PlanStep step in sitting) {
+      buffer.writeln(
+        '\n${passenger.label}  ${label(step.from)} se ${label(step.to)}  '
+        'Dabba ${step.coachName} berth ${step.berthNo} (${step.typeName})',
+      );
+    }
+  }
+  for (final PassengerPlan passenger in group.passengers) {
+    if (passenger.seated) {
+      continue;
+    }
+    buffer.writeln(
+      '\n${passenger.label} ko ${label(passenger.steps.first.from)} se '
+      '${label(passenger.steps.last.to)} tak seat nahi mili',
+    );
+  }
+  return buffer.toString();
 }
