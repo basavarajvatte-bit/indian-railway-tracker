@@ -23,6 +23,7 @@ import 'chart_runner.dart';
 import 'chart_status.dart';
 import 'irctc_allowlist.dart';
 import 'irctc_chart_api.dart';
+import 'group_planner.dart';
 import 'journey_planner.dart';
 import 'route_picker.dart';
 import 'schedule_fallback.dart';
@@ -52,6 +53,8 @@ String buildSeatPlanReport({
   required int coachCount,
   String? scheduleNote,
   int? readSeconds,
+  int passengerCount = 1,
+  int? seatedCount,
   List<String> skippedCoaches = const <String>[],
 }) {
   final StringBuffer buffer = StringBuffer()
@@ -79,6 +82,8 @@ String buildSeatPlanReport({
     ..writeln('coaches answered: $answered of $coachCount')
     ..writeln('timeouts: ${timeouts.isEmpty ? 'none' : timeouts.join(', ')}')
     ..writeln('read time: ${readSeconds ?? 0} seconds')
+    ..writeln('passengers: $passengerCount')
+    ..writeln('seated: ${seatedCount ?? 0} of $passengerCount')
     ..writeln('skipped SL coaches: ${skippedCoaches.length}'
         '${skippedCoaches.isEmpty ? '' : ' (${skippedCoaches.join(', ')})'}');
 
@@ -341,6 +346,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
 
   /// Sleeper coaches are skipped by default: the plan is meant for the rest.
   bool _seeSleeper = false;
+  int _passengerCount = 1;
+  bool _sitTogether = true;
   List<String> _skippedCoaches = const <String>[];
   List<CoachVacancies> _vacancies = const <CoachVacancies>[];
   int _coachesRead = 0;
@@ -928,6 +935,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
             .length,
         skippedCoaches: _skippedCoaches,
         readSeconds: _readSeconds,
+        passengerCount: _passengerCount,
         scheduleNote: _scheduleDebug,
       );
 
@@ -1328,7 +1336,94 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
               ],
               if (_vacancies.isNotEmpty) ...<Widget>[
                 const SizedBox(height: 12),
+                Row(
+                  children: <Widget>[
+                    Text('Passengers', style: theme.textTheme.bodyMedium),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: _passengerCount > 1
+                          ? () => setState(() => _passengerCount--)
+                          : null,
+                      icon: const Icon(Icons.remove_circle_outline),
+                    ),
+                    Text('$_passengerCount'),
+                    IconButton(
+                      onPressed: _passengerCount < 6
+                          ? () => setState(() => _passengerCount++)
+                          : null,
+                      icon: const Icon(Icons.add_circle_outline),
+                    ),
+                  ],
+                ),
+                SwitchListTile(
+                  value: _sitTogether,
+                  onChanged: (bool v) => setState(() => _sitTogether = v),
+                  title: const Text('Saath baithna hai'),
+                  dense: true,
+                ),
+              ],
+              if (_vacancies.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 12),
                 Text('Plan', style: theme.textTheme.titleMedium),
+                Builder(
+                  builder: (BuildContext context) {
+                    final GroupPlan group = planForPassengers(
+                      stops: _lastStops,
+                      fromCode: _lastFrom,
+                      toCode: _to.text.trim().toUpperCase(),
+                      vacancies: _vacancies,
+                      count: _passengerCount,
+                      sitTogether: _sitTogether,
+                    );
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'Sab milakar kul khade: '
+                          '${group.totalStandingMinutes} min',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        for (final PassengerPlan p in group.passengers)
+                          Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(10),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    p.label,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  for (final PlanStep step in p.steps)
+                                    Text(
+                                      '${StationLabels.label(step.from)} se '
+                                      '${StationLabels.label(step.to)}  '
+                                      '${step.isSitting ? 'Dabba ${step.coachName}, berth ${step.berthNo} (${step.typeName})' : 'Khade rehna'}'
+                                      '${step.km == null ? '' : '   ${step.km} km'}'
+                                      '${step.minutes == null ? '' : ', ${step.minutes} min'}',
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                  Text(
+                                    'baitha ${p.sittingMinutes} min, '
+                                    'khada ${p.standingMinutes} min',
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        if (group.seatedCount < group.passengers.length)
+                          Text(
+                            '${group.passengers.firstWhere((PassengerPlan p) => !p.seated).label} ko '
+                            'seat nahi mili',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                      ],
+                    );
+                  },
+                ),
                 const SizedBox(height: 6),
                 Text(
                   fullPlanText(

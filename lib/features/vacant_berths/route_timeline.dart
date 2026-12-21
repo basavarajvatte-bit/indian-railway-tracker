@@ -12,6 +12,7 @@ class TimelineStop {
     this.typeName,
     this.toCode,
     this.quota,
+    this.seats = const <TimelineSeat>[],
     this.isLive = false,
     this.passed = false,
   });
@@ -24,10 +25,31 @@ class TimelineStop {
   /// Where the free stretch ends, so the badge can say "TNA se PNVL tak".
   final String? toCode;
   final String? quota;
+
+  /// One entry per passenger who is sitting from this station onwards.
+  final List<TimelineSeat> seats;
   final bool isLive;
   final bool passed;
 
   bool get canSit => coachName != null && berthNo != null;
+}
+
+/// One passenger's seat on a timeline row.
+class TimelineSeat {
+  const TimelineSeat({
+    required this.label,
+    this.coachName,
+    this.berthNo,
+    this.standing = false,
+  });
+
+  final String label;
+  final String? coachName;
+  final int? berthNo;
+  final bool standing;
+
+  String get text =>
+      standing ? '$label khada' : '$label ${coachName ?? ''}/${berthNo ?? ''}';
 }
 
 /// Builds the rows of the timeline: every stop, plus the best berth that is free
