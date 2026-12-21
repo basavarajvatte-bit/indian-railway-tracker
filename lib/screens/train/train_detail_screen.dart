@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/time_format.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/railpack.dart';
@@ -96,7 +97,7 @@ class _TrainDetailScreenState extends ConsumerState<TrainDetailScreen> {
       id: widget.trainNumber.hashCode & 0x7fffffff,
       title: '${widget.trainNumber} ${first.stationCode}',
       body:
-          '${first.departure ?? ''} · ${first.stationName ?? first.stationCode}',
+          '${formatClock(first.departure)} · ${first.stationName ?? first.stationCode}',
       at: remindAt,
     );
 
@@ -209,8 +210,8 @@ class _StopTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final String arrival = stop.arrival ?? '--:--';
-    final String departure = stop.departure ?? '--:--';
+    final String arrival = formatClock(stop.arrival);
+    final String departure = formatClock(stop.departure);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
