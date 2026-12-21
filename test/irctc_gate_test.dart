@@ -47,4 +47,10 @@ void main() {
       isTrue,
     );
   });
+
+  test('nothing starts before the stored cool-down has been read', () {
+    // While loading, the screen treats the cool-down as active.
+    expect(shouldStartLookup(cooldownActive: true, alreadyRunning: false),
+        isFalse);
+  });
 }

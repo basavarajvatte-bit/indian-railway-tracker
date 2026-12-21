@@ -4,6 +4,9 @@
 /// not try again for five minutes. Nothing about the request is changed.
 const Duration kIrctcCooldown = Duration(minutes: 5);
 
+/// Where the cool-down's end time is kept between app starts.
+const String kCooldownKey = 'irctc_cooldown_until';
+
 class IrctcCooldown {
   IrctcCooldown({
     DateTime Function()? clock,

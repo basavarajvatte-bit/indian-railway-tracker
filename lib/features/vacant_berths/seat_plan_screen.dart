@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../core/config/app_config.dart';
@@ -348,7 +349,34 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   String? _planText;
   String? _scheduleDebug;
   bool _forceRefresh = false;
-  final IrctcCooldown _cooldown = IrctcCooldown();
+  IrctcCooldown _cooldown = IrctcCooldown();
+
+  /// False until the stored cool-down has been read, so nothing starts before
+  /// the app knows whether it is allowed to.
+  bool _cooldownReady = false;
+
+  bool get _cooldownBlocks => !_cooldownReady || _cooldown.isActive;
+
+  Future<void> _loadCooldown() async {
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _cooldown = IrctcCooldown(
+          save: (String value) => prefs.setString(kCooldownKey, value),
+          load: () => prefs.getString(kCooldownKey),
+        );
+        _cooldownReady = true;
+      });
+    } on Exception {
+      if (mounted) {
+        setState(() => _cooldownReady = true);
+      }
+    }
+  }
+
   String? _pageTitle;
 
   /// Sleeper coaches are skipped by default: the plan is meant for the rest.
@@ -417,6 +445,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       )
       ..loadRequest(Uri.parse('https://www.irctc.co.in/online-charts/'));
     _runner = ChartRunner(_web);
+    _loadCooldown();
     StationLabels.load();
   }
 
@@ -631,11 +660,11 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     }
 
     if (!shouldStartLookup(
-      cooldownActive: _cooldown.isActive,
+      cooldownActive: _cooldownBlocks,
       alreadyRunning: _running,
     )) {
       setState(() {
-        _error = _cooldown.isActive ? _cooldown.message : _error;
+        _error = _cooldownBlocks ? _cooldown.message : _error;
       });
       return;
     }
@@ -883,7 +912,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       return;
     }
     if (!shouldStartLookup(
-      cooldownActive: _cooldown.isActive,
+      cooldownActive: _cooldownBlocks,
       alreadyRunning: _running,
     )) {
       setState(() => _error = _cooldown.message);
