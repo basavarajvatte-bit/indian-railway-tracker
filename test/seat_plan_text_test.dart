@@ -192,7 +192,7 @@ void main() {
   test('the read time is shown in local time', () {
     expect(
       readTimeLine(DateTime(2026, 12, 20, 7, 54)),
-      'Chart padha gaya: 20-12-2026 07:54',
+      'Chart padha gaya: 7:54 AM · 20-12-2026',
     );
   });
 }

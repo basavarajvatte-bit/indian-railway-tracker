@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/time_format.dart';
 
 import '../localization/app_strings.dart';
 import '../models/data_meta.dart';
@@ -69,10 +70,5 @@ class ProvenanceBadge extends StatelessWidget {
 
   /// Numeric dd/MM/yyyy HH:mm. Deliberately not locale-formatted: a timestamp
   /// that silently changes format per language is harder to compare.
-  static String _formatTime(DateTime time) {
-    final DateTime local = time.toLocal();
-    String two(int v) => v.toString().padLeft(2, '0');
-    return '${two(local.day)}/${two(local.month)}/${local.year} '
-        '${two(local.hour)}:${two(local.minute)}';
-  }
+  static String _formatTime(DateTime time) => formatDateTime12(time);
 }

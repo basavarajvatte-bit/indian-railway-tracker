@@ -1,4 +1,5 @@
 import 'berth_parser.dart';
+import '../../core/time_format.dart';
 import 'journey_planner.dart';
 
 /// The note that must appear with every plan, word for word.
@@ -109,10 +110,7 @@ String seatPlanText({
 
 /// "Chart padha gaya: 20-12-2026 07:54" in the device's local time.
 String readTimeLine(DateTime at) {
-  String two(int v) => v.toString().padLeft(2, '0');
-  final DateTime local = at.toLocal();
-  return 'Chart padha gaya: ${two(local.day)}-${two(local.month)}-${local.year} '
-      '${two(local.hour)}:${two(local.minute)}';
+  return 'Chart padha gaya: ${formatDateTime12(at)}';
 }
 
 /// "4 ghante 5 min", "45 min", "2 ghante". Never a guess: minutes are given.

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/time_format.dart';
 import '../../core/stations/station_labels.dart';
 import '../../core/errors/app_failure.dart';
 import '../../models/data_meta.dart';
@@ -1375,8 +1376,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 subtitle: Text(
-                                  '${stop.arrival ?? '--:--'} / '
-                                  '${stop.departure ?? '--:--'}  ·  day ${stop.day}'
+                                  '${formatClock(stop.arrival)} / '
+                                  '${formatClock(stop.departure)}  ·  day ${stop.day}'
                                   '${passed ? '  ·  nikal gayi' : ''}'
                                   '${isNext ? '  ·  Agla station' : ''}'
                                   '${isLiveRow && _liveIsAfter ? '  ·  yahan ke baad' : ''}',
