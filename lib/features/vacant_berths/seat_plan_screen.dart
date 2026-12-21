@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../core/config/app_config.dart';
@@ -23,6 +24,8 @@ import 'chart_runner.dart';
 import 'chart_status.dart';
 import 'irctc_allowlist.dart';
 import 'irctc_chart_api.dart';
+import 'irctc_cooldown.dart';
+import 'irctc_web_chart_screen.dart';
 import 'group_planner.dart';
 import 'journey_planner.dart';
 import 'route_picker.dart';
@@ -53,6 +56,9 @@ String buildSeatPlanReport({
   required int coachCount,
   String? scheduleNote,
   int? readSeconds,
+  String? pageTitle,
+  int? httpStatus,
+  int cooldownSecondsLeft = 0,
   int passengerCount = 1,
   int? seatedCount,
   List<String> skippedCoaches = const <String>[],
@@ -343,6 +349,35 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   String? _planText;
   String? _scheduleDebug;
   bool _forceRefresh = false;
+  IrctcCooldown _cooldown = IrctcCooldown();
+
+  /// False until the stored cool-down has been read, so nothing starts before
+  /// the app knows whether it is allowed to.
+  bool _cooldownReady = false;
+
+  bool get _cooldownBlocks => !_cooldownReady || _cooldown.isActive;
+
+  Future<void> _loadCooldown() async {
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _cooldown = IrctcCooldown(
+          save: (String value) => prefs.setString(kCooldownKey, value),
+          load: () => prefs.getString(kCooldownKey),
+        );
+        _cooldownReady = true;
+      });
+    } on Exception {
+      if (mounted) {
+        setState(() => _cooldownReady = true);
+      }
+    }
+  }
+
+  String? _pageTitle;
 
   /// Sleeper coaches are skipped by default: the plan is meant for the rest.
   bool _seeSleeper = false;
@@ -388,6 +423,16 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                   : NavigationDecision.prevent,
           onPageFinished: (String url) async {
             try {
+              final Object title =
+                  await _web.runJavaScriptReturningResult('document.title');
+              final String text = title.toString().replaceAll('"', '').trim();
+              if (text.isNotEmpty && mounted) {
+                setState(() => _pageTitle = text);
+              }
+            } on Exception {
+              // a title is a bonus, not a requirement
+            }
+            try {
               await _web.runJavaScript(CaptureScript.source);
             } on Exception {
               // capture is a bonus, not a requirement
@@ -400,6 +445,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       )
       ..loadRequest(Uri.parse('https://www.irctc.co.in/online-charts/'));
     _runner = ChartRunner(_web);
+    _loadCooldown();
     StationLabels.load();
   }
 
@@ -613,6 +659,16 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       return;
     }
 
+    if (!shouldStartLookup(
+      cooldownActive: _cooldownBlocks,
+      alreadyRunning: _running,
+    )) {
+      setState(() {
+        _error = _cooldownBlocks ? _cooldown.message : _error;
+      });
+      return;
+    }
+
     final DateTime startedAt = DateTime.now();
     _lookupCount++;
     String two(int v) => v.toString().padLeft(2, '0');
@@ -688,6 +744,18 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
         _error =
             'IRCTC page se jawab nahi aaya (status ${composition.status}). '
             'Page pe login/captcha ho to pehle woh poora karein.';
+        _debugReport = _captureText();
+      });
+      return;
+    }
+
+    if (composition.isBlocked) {
+      _cooldown.start();
+      setState(() {
+        _running = false;
+        _progress = '';
+        _error = _cooldown.message;
+        _readSeconds = DateTime.now().difference(startedAt).inSeconds;
         _debugReport = _captureText();
       });
       return;
@@ -769,6 +837,15 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
           'cls': coach.cls,
         },
       );
+      if (coachAnswer.isBlocked) {
+        _cooldown.start();
+        missingCoaches.addAll(
+          readable
+              .skip(i)
+              .map((ChartCoach c) => '${c.name} (403 se pehle rok diya)'),
+        );
+        break;
+      }
       final Object? coachJson = coachAnswer.json;
       final Object? bdd =
           coachJson is Map<String, dynamic> ? coachJson['bdd'] : null;
@@ -834,6 +911,14 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     if (_running || _missingCoaches.isEmpty) {
       return;
     }
+    if (!shouldStartLookup(
+      cooldownActive: _cooldownBlocks,
+      alreadyRunning: _running,
+    )) {
+      setState(() => _error = _cooldown.message);
+      return;
+    }
+
     final List<String> todo = _missingCoaches
         .where((String name) => _seeSleeper || !_skippedCoaches.contains(name))
         .toList(growable: false);
@@ -872,6 +957,13 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
           'cls': cls,
         },
       );
+      if (answer.isBlocked) {
+        _cooldown.start();
+        still.addAll(
+          todo.skip(i).map((String n) => '$n (403 se pehle rok diya)'),
+        );
+        break;
+      }
       final Object? json = answer.json;
       final Object? bdd = json is Map<String, dynamic> ? json['bdd'] : null;
       if (answer.isOk && bdd is List<dynamic> && bdd.isNotEmpty) {
@@ -1039,6 +1131,10 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
             .length,
         skippedCoaches: _skippedCoaches,
         readSeconds: _readSeconds,
+        pageTitle: _pageTitle,
+        httpStatus: _error != null && _error!.contains('403') ? 403 : null,
+        cooldownSecondsLeft:
+            _cooldown.isActive ? _cooldown.minutesLeft * 60 : 0,
         passengerCount: _passengerCount,
         scheduleNote: _scheduleDebug,
       );
@@ -1366,6 +1462,27 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                   label: const Text('Dobara try karo'),
                 ),
               ],
+              TextButton.icon(
+                onPressed: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => IrctcWebChartScreen(
+                        trainNumber: _train.text.trim(),
+                      ),
+                    ),
+                  );
+                  if (!mounted) {
+                    return;
+                  }
+                  // The page has to be loaded again; the cool-down stays.
+                  setState(() => _pageReady = false);
+                  await _web.loadRequest(
+                    Uri.parse('https://www.irctc.co.in/online-charts/'),
+                  );
+                },
+                icon: const Icon(Icons.public),
+                label: const Text('IRCTC page dekho'),
+              ),
               if (_error != null) ...<Widget>[
                 const SizedBox(height: 16),
                 Card(
