@@ -5,16 +5,37 @@
 const Duration kIrctcCooldown = Duration(minutes: 5);
 
 class IrctcCooldown {
-  IrctcCooldown({DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+  IrctcCooldown({
+    DateTime Function()? clock,
+    void Function(String value)? save,
+    String? Function()? load,
+  })  : _clock = clock ?? DateTime.now,
+        _save = save,
+        _load = load {
+    // A cool-down survives closing the app, so opening it again does not reset
+    // the wait.
+    final String? stored = _load?.call();
+    if (stored != null) {
+      _until = DateTime.tryParse(stored);
+    }
+  }
 
   final DateTime Function() _clock;
+  final void Function(String value)? _save;
+  final String? Function()? _load;
   DateTime? _until;
 
   /// Starts the cool-down from now.
-  void start() => _until = _clock().add(kIrctcCooldown);
+  void start() {
+    _until = _clock().add(kIrctcCooldown);
+    _save?.call(_until!.toIso8601String());
+  }
 
   /// Clears it, for a test or for a fresh app start.
-  void clear() => _until = null;
+  void clear() {
+    _until = null;
+    _save?.call('');
+  }
 
   bool get isActive {
     final DateTime? until = _until;
@@ -38,4 +59,24 @@ class IrctcCooldown {
   String get message =>
       'IRCTC ne request roki hai (403). $minutesLeft minute baad dobara '
       'try karein. Baar-baar na dabayein.';
+}
+
+/// The lines the debug report adds about a refusal. Values are a page title and
+/// a status code, nothing personal.
+String reportRefusalLines({
+  String? pageTitle,
+  int? httpStatus,
+  int cooldownSecondsLeft = 0,
+}) {
+  final StringBuffer buffer = StringBuffer();
+  if (pageTitle != null) {
+    buffer.writeln('page title: ${pageTitle.trim()}');
+  }
+  if (httpStatus != null) {
+    buffer.writeln('http status: $httpStatus');
+  }
+  if (cooldownSecondsLeft > 0) {
+    buffer.writeln('cooldown: $cooldownSecondsLeft s left');
+  }
+  return buffer.toString();
 }

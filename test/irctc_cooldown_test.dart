@@ -40,4 +40,37 @@ void main() {
     expect(cooldown.message, contains('3 minute'));
     expect(cooldown.message, contains('Baar-baar na dabayein'));
   });
+
+  test('the cool-down survives a restart through the stored value', () {
+    String stored = '';
+    DateTime now = DateTime(2026, 12, 21, 9);
+    final IrctcCooldown first = IrctcCooldown(
+      clock: () => now,
+      save: (String v) => stored = v,
+      load: () => stored,
+    );
+    first.start();
+
+    // A fresh instance, as if the app was opened again.
+    final IrctcCooldown second = IrctcCooldown(
+      clock: () => now,
+      save: (String v) => stored = v,
+      load: () => stored,
+    );
+    expect(second.isActive, isTrue);
+
+    now = now.add(const Duration(minutes: 6));
+    expect(second.isActive, isFalse);
+  });
+
+  test('the report carries the title, the status and the cool-down', () {
+    final String lines = reportRefusalLines(
+      pageTitle: 'Access Denied',
+      httpStatus: 403,
+      cooldownSecondsLeft: 240,
+    );
+    expect(lines, contains('page title: Access Denied'));
+    expect(lines, contains('http status: 403'));
+    expect(lines, contains('cooldown: 240 s left'));
+  });
 }
