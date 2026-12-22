@@ -468,7 +468,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     try {
       final List<dynamic> stops = await repository.stops(train);
       if (stops.length >= 2) {
-        return stops
+        final List<StopTime> fromPack = stops
             .map(
               (dynamic s) => StopTime(
                 code: s.stationCode as String,
@@ -479,6 +479,22 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
               ),
             )
             .toList(growable: false);
+        // The pack has no distances and no coordinates. One Worker call fills
+        // both in; if it fails the pack stops are still usable.
+        if (!needsWorkerSchedule(fromPack)) {
+          return fromPack;
+        }
+        try {
+          final ApiResponse response =
+              await ref.read(apiClientProvider).get('/v1/schedule/$train');
+          final List<StopTime>? parsed = ScheduleParser.parse(response.data);
+          if (parsed != null && parsed.length >= 2) {
+            return parsed;
+          }
+        } on AppFailure {
+          // fall back to the pack, without distances
+        }
+        return fromPack;
       }
     } on AppFailure {
       // fall through to the Worker schedule
