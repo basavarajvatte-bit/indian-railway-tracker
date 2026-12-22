@@ -34,4 +34,36 @@ void main() {
     );
     expect(skippedCoaches(odd, seeSleeper: false), <String>['B7']);
   });
+
+  test('First AC is skipped unless its switch is on', () {
+    const List<ChartCoach> withFirstAc = <ChartCoach>[
+      ChartCoach(name: 'H1', classCode: '1A', vacantBerths: 4),
+      ChartCoach(name: 'B1', classCode: '3A', vacantBerths: 20),
+    ];
+
+    expect(
+      readableCoaches(withFirstAc, seeSleeper: true)
+          .map((ChartCoach c) => c.name),
+      <String>['B1'],
+    );
+    expect(skippedFirstAc(withFirstAc, seeFirstAc: false), <String>['H1']);
+
+    expect(
+      readableCoaches(withFirstAc, seeSleeper: true, seeFirstAc: true)
+          .map((ChartCoach c) => c.name),
+      <String>['H1', 'B1'],
+    );
+    expect(skippedFirstAc(withFirstAc, seeFirstAc: true), isEmpty);
+  });
+
+  test('a coach with no class code is not skipped', () {
+    const List<ChartCoach> unknown = <ChartCoach>[
+      ChartCoach(name: 'X1', vacantBerths: 3),
+    ];
+    expect(
+      readableCoaches(unknown, seeSleeper: true).map((ChartCoach c) => c.name),
+      <String>['X1'],
+    );
+    expect(skippedFirstAc(unknown, seeFirstAc: false), isEmpty);
+  });
 }
