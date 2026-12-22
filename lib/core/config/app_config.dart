@@ -13,7 +13,7 @@ class AppConfig {
   static const String gitSha =
       String.fromEnvironment('GIT_SHA', defaultValue: 'local');
 
-  static const String appVersion = '0.30.2+58';
+  static const String appVersion = '0.30.4+60';
 
   /// Base URL of our own backend. Empty means "no backend configured", and the
   /// app must then behave exactly as if every remote capability were absent.

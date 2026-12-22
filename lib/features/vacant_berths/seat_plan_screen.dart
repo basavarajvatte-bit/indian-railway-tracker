@@ -33,6 +33,7 @@ import 'route_picker.dart';
 import 'schedule_fallback.dart';
 import 'route_map_screen.dart';
 import 'route_timeline.dart';
+import 'timeline_fullscreen.dart';
 import 'seat_plan_text.dart';
 import 'station_vacancies.dart';
 
@@ -1194,6 +1195,20 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     );
   }
 
+  List<TimelineStop> _timelineRows() => buildTimeline(
+        group: _currentGroup,
+        vacanciesByStation: stationVacancies(
+          stops: _lastStops,
+          fromCode: _lastFrom,
+          toCode: _to.text.trim().toUpperCase(),
+          vacancies: _vacancies,
+        ),
+        stops: _visibleStops,
+        vacancies: _vacancies,
+        passedCodes: const <String>{},
+        liveCode: _live?.currentStationCode,
+      );
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -1320,24 +1335,35 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                         const SizedBox(height: 8),
                         SizedBox(
                           height: 320,
-                          child: SingleChildScrollView(
-                            child: RouteTimeline(
-                              rows: buildTimeline(
-                                group: _currentGroup,
-                                vacanciesByStation: stationVacancies(
-                                  stops: _lastStops,
-                                  fromCode: _lastFrom,
-                                  toCode: _to.text.trim().toUpperCase(),
-                                  vacancies: _vacancies,
+                          child: Column(
+                            children: <Widget>[
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: IconButton(
+                                  tooltip: 'Poori screen',
+                                  icon: const Icon(
+                                    Icons.open_in_full,
+                                    size: 18,
+                                  ),
+                                  onPressed: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => TimelineFullscreen(
+                                        rows: _timelineRows(),
+                                        trainNumber: _train.text.trim(),
+                                        onPick: _tapStation,
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                                stops: _visibleStops,
-                                vacancies: _vacancies,
-                                passedCodes: const <String>{},
-                                liveCode: _live?.currentStationCode,
                               ),
-                              label: StationLabels.label,
-                              onTap: _tapStation,
-                            ),
+                              Expanded(
+                                child: RouteTimeline(
+                                  rows: _timelineRows(),
+                                  label: StationLabels.label,
+                                  onTap: _tapStation,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
