@@ -61,8 +61,8 @@ class _TimelineFullscreenState extends State<TimelineFullscreen> {
       if (_from == null || (_to != null && code != _from)) {
         _from = code;
         _to = null;
-      } else if (_to == null) {
-        _to = code;
+      } else {
+        _to ??= code;
       }
     });
     widget.onPick?.call(code);
