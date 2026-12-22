@@ -73,7 +73,7 @@ class _TimelineFullscreenState extends State<TimelineFullscreen> {
     final String route = widget.rows.isEmpty
         ? ''
         : '${StationLabels.label(widget.rows.first.stop.code)} se '
-              '${StationLabels.label(widget.rows.last.stop.code)}';
+            '${StationLabels.label(widget.rows.last.stop.code)}';
     return Scaffold(
       appBar: AppBar(title: Text('${widget.trainNumber} · $route')),
       body: Column(

@@ -1196,18 +1196,18 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   }
 
   List<TimelineStop> _timelineRows() => buildTimeline(
-    group: _currentGroup,
-    vacanciesByStation: stationVacancies(
-      stops: _lastStops,
-      fromCode: _lastFrom,
-      toCode: _to.text.trim().toUpperCase(),
-      vacancies: _vacancies,
-    ),
-    stops: _visibleStops,
-    vacancies: _vacancies,
-    passedCodes: const <String>{},
-    liveCode: _live?.currentStationCode,
-  );
+        group: _currentGroup,
+        vacanciesByStation: stationVacancies(
+          stops: _lastStops,
+          fromCode: _lastFrom,
+          toCode: _to.text.trim().toUpperCase(),
+          vacancies: _vacancies,
+        ),
+        stops: _visibleStops,
+        vacancies: _vacancies,
+        passedCodes: const <String>{},
+        liveCode: _live?.currentStationCode,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -1345,16 +1345,15 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                                     Icons.open_in_full,
                                     size: 18,
                                   ),
-                                  onPressed: () =>
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute<void>(
-                                          builder: (_) => TimelineFullscreen(
-                                            rows: _timelineRows(),
-                                            trainNumber: _train.text.trim(),
-                                            onPick: _tapStation,
-                                          ),
-                                        ),
+                                  onPressed: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => TimelineFullscreen(
+                                        rows: _timelineRows(),
+                                        trainNumber: _train.text.trim(),
+                                        onPick: _tapStation,
                                       ),
+                                    ),
+                                  ),
                                 ),
                               ),
                               Expanded(
