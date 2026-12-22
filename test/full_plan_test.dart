@@ -47,7 +47,7 @@ void main() {
     // BCT 17:00 to NDLS 08:20 the next day is 15 ghante 20 min.
     expect(plan, contains('Kul safar: 15 ghante 20 min'));
     expect(plan, contains('baithne ka samay: 4 ghante 5 min'));
-    expect(plan, contains('khade rehne ka samay:'));
+    expect(plan, isNot(contains('khade raho')));
     expect(plan, contains('dabba badalna:'));
   });
 
@@ -116,7 +116,6 @@ void main() {
     expect(plan, contains('dabba B1, berth 1'));
     expect(plan, contains('ye berth khali dikh rahi hai'));
     expect(plan, contains('par ye berth chhodni hogi'));
-    expect(plan, contains('khade raho'));
     expect(plan, contains('TTE ko dikhane ke liye:'));
     expect(plan, contains(kPlanDisclaimer));
     expect(plan, isNot(contains('chhup')));

@@ -1595,8 +1595,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Sab milakar kul khade: '
-                          '${group.totalStandingMinutes} min',
+                          'Sab milakar baithne ka samay: '
+                          '${group.passengers.fold<int>(0, (int a, PassengerPlan p) => a + p.sittingMinutes)} min',
                           style: theme.textTheme.bodySmall,
                         ),
                         for (final PassengerPlan p in group.passengers)
@@ -1612,7 +1612,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
-                                  for (final PlanStep step in p.steps)
+                                  for (final PlanStep step in p.steps
+                                      .where((PlanStep s) => s.isSitting))
                                     Text(
                                       '${StationLabels.label(step.from)} se '
                                       '${StationLabels.label(step.to)}  '
