@@ -13,17 +13,18 @@ StationBerth berth(
   String quota = 'GN',
   int? minutes = 70,
   int? km = 75,
-}) => StationBerth(
-  coachName: 'B1',
-  berthNo: no,
-  typeName: 'Lower',
-  fromCode: 'TNA',
-  toCode: 'ROHA',
-  minutes: minutes,
-  km: km,
-  quota: quota,
-  wholeJourney: false,
-);
+}) =>
+    StationBerth(
+      coachName: 'B1',
+      berthNo: no,
+      typeName: 'Lower',
+      fromCode: 'TNA',
+      toCode: 'ROHA',
+      minutes: minutes,
+      km: km,
+      quota: quota,
+      wholeJourney: false,
+    );
 
 Widget wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
 
