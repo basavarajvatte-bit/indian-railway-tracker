@@ -83,11 +83,8 @@ String berthTypeLabel(String code) {
 
 /// One stretch of the user's journey where the berth is free.
 class VacantSegment {
-  const VacantSegment({
-    required this.from,
-    required this.to,
-    required this.quota,
-  });
+  const VacantSegment(
+      {required this.from, required this.to, required this.quota});
 
   final String from;
   final String to;
@@ -151,9 +148,8 @@ class BerthParser {
             from: from,
             to: to,
             quota: (split['quota'] ?? '').toString(),
-            occupancy: split['occupancy'] is bool
-                ? split['occupancy'] as bool
-                : null,
+            occupancy:
+                split['occupancy'] is bool ? split['occupancy'] as bool : null,
           ),
         );
       }
@@ -245,11 +241,8 @@ class BerthParser {
 
 /// One berth with the stretches where it is free inside the user's journey.
 class BerthRow {
-  const BerthRow({
-    required this.coachName,
-    required this.berth,
-    required this.segments,
-  });
+  const BerthRow(
+      {required this.coachName, required this.berth, required this.segments});
 
   final String coachName;
   final Berth berth;
@@ -271,10 +264,8 @@ class CoachVacancies {
 /// "Berth 45 - Lower (L): Surat (ST) se Vadodara (BRC) tak khali (quota GN)"
 String berthLine(BerthRow row, String Function(String code) label) {
   final String stretches = row.segments
-      .map(
-        (VacantSegment s) =>
-            '${label(s.from)} se ${label(s.to)} tak khali (quota ${s.quota})',
-      )
+      .map((VacantSegment s) =>
+          '${label(s.from)} se ${label(s.to)} tak khali (quota ${s.quota})')
       .join('; ');
   return 'Berth ${row.berth.berthNo} - ${row.berth.typeLabel}: $stretches';
 }

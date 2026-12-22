@@ -24,32 +24,25 @@ void main() {
     expect(coaches.last.dx, closeTo(10, 0.001));
   });
 
-  test(
-    'a curve bends between the points and still starts and ends on them',
-    () {
-      final List<Offset> points = <Offset>[
-        Offset.zero,
-        const Offset(50, 50),
-        const Offset(100, 0),
-      ];
-      final List<Offset> smooth = RouteGeometry.smooth(points, samples: 4);
-      expect(smooth.first, points.first);
-      expect(smooth.last, points.last);
-      expect(smooth.length, greaterThan(points.length));
-    },
-  );
+  test('a curve bends between the points and still starts and ends on them',
+      () {
+    final List<Offset> points = <Offset>[
+      Offset.zero,
+      const Offset(50, 50),
+      const Offset(100, 0),
+    ];
+    final List<Offset> smooth = RouteGeometry.smooth(points, samples: 4);
+    expect(smooth.first, points.first);
+    expect(smooth.last, points.last);
+    expect(smooth.length, greaterThan(points.length));
+  });
 
   test('fewer than two points gives no position, not a guess', () {
     expect(RouteGeometry.at(const <Offset>[], 10), isNull);
     expect(RouteGeometry.at(<Offset>[Offset.zero], 10), isNull);
     expect(
-      RouteGeometry.coaches(
-        const <Offset>[],
-        engineDistance: 10,
-        count: 3,
-        gap: 5,
-      ),
-      isEmpty,
-    );
+        RouteGeometry.coaches(const <Offset>[],
+            engineDistance: 10, count: 3, gap: 5),
+        isEmpty);
   });
 }

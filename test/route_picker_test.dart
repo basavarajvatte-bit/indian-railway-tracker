@@ -16,11 +16,8 @@ void main() {
   test('the list filters by code and by name', () {
     expect(RoutePicker.filter(stops, 'kou').single.code, 'KOU');
     expect(
-      RoutePicker.filter(
-        stops,
-        'pune',
-        names: <String, String>{'PUNE': 'Pune Jn'},
-      ).single.code,
+      RoutePicker.filter(stops, 'pune',
+          names: <String, String>{'PUNE': 'Pune Jn'}).single.code,
       'PUNE',
     );
     expect(RoutePicker.filter(stops, 'zzz'), isEmpty);

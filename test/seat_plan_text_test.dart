@@ -10,28 +10,24 @@ CoachVacancies coach(String name, List<BerthRow> rows) =>
     CoachVacancies(coachName: name, rows: rows);
 
 Berth berthOf(int no, String code, List<BerthSplit> splits) => Berth(
-  berthNo: no,
-  berthCode: code,
-  from: 'LTT',
-  to: 'TVC',
-  enabled: true,
-  cabin: null,
-  splits: splits,
-);
+      berthNo: no,
+      berthCode: code,
+      from: 'LTT',
+      to: 'TVC',
+      enabled: true,
+      cabin: null,
+      splits: splits,
+    );
 
-BerthSplit split(
-  int no,
-  String from,
-  String to,
-  bool? occupancy, {
-  String quota = 'GN',
-}) => BerthSplit(
-  splitNo: no,
-  from: from,
-  to: to,
-  quota: quota,
-  occupancy: occupancy,
-);
+BerthSplit split(int no, String from, String to, bool? occupancy,
+        {String quota = 'GN'}) =>
+    BerthSplit(
+      splitNo: no,
+      from: from,
+      to: to,
+      quota: quota,
+      occupancy: occupancy,
+    );
 
 void main() {
   test('a free berth the whole way is a single sit step', () {

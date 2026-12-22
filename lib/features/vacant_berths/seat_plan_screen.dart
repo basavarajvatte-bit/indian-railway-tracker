@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -85,10 +84,8 @@ String buildSeatPlanReport({
   // Only coachComposition answers are coaches. Counting the composition answer
   // here is what produced "1 of 0".
   final int answered = answers
-      .where(
-        (ChartAnswer a) =>
-            a.isOk && a.path.toLowerCase().contains('coachcomposition'),
-      )
+      .where((ChartAnswer a) =>
+          a.isOk && a.path.toLowerCase().contains('coachcomposition'))
       .length;
   buffer
     ..writeln('coaches answered: $answered of $coachCount')
@@ -96,14 +93,10 @@ String buildSeatPlanReport({
     ..writeln('read time: ${readSeconds ?? 0} seconds')
     ..writeln('passengers: $passengerCount')
     ..writeln('seated: ${seatedCount ?? 0} of $passengerCount')
-    ..writeln(
-      'skipped 1A coaches: ${skipped1a.length}'
-      '${skipped1a.isEmpty ? '' : ' (${skipped1a.join(', ')})'}',
-    )
-    ..writeln(
-      'skipped SL coaches: ${skippedCoaches.length}'
-      '${skippedCoaches.isEmpty ? '' : ' (${skippedCoaches.join(', ')})'}',
-    );
+    ..writeln('skipped 1A coaches: ${skipped1a.length}'
+        '${skipped1a.isEmpty ? '' : ' (${skipped1a.join(', ')})'}')
+    ..writeln('skipped SL coaches: ${skippedCoaches.length}'
+        '${skippedCoaches.isEmpty ? '' : ' (${skippedCoaches.join(', ')})'}');
 
   // The chart's own flags, values only for these keys and nothing else.
   for (final ChartAnswer answer in answers) {
@@ -175,7 +168,7 @@ String buildSeatPlanReport({
     'from',
     'to',
     'quota',
-    'occupancy',
+    'occupancy'
   ];
   const List<String> distinctKeys = <String>[
     'berthCode',
@@ -183,14 +176,12 @@ String buildSeatPlanReport({
     'quota',
     'enable',
     'from',
-    'to',
+    'to'
   ];
 
   final List<ChartAnswer> coachAnswers = answers
-      .where(
-        (ChartAnswer a) =>
-            a.isOk && a.path.toLowerCase().contains('coachcomposition'),
-      )
+      .where((ChartAnswer a) =>
+          a.isOk && a.path.toLowerCase().contains('coachcomposition'))
       .toList(growable: false);
 
   final Map<String, Set<String>> distinct = <String, Set<String>>{};
@@ -434,13 +425,12 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
           // Only IRCTC may be opened in this WebView.
           onNavigationRequest: (NavigationRequest request) =>
               IrctcAllowlist.mayNavigate(request.url)
-              ? NavigationDecision.navigate
-              : NavigationDecision.prevent,
+                  ? NavigationDecision.navigate
+                  : NavigationDecision.prevent,
           onPageFinished: (String url) async {
             try {
-              final Object title = await _web.runJavaScriptReturningResult(
-                'document.title',
-              );
+              final Object title =
+                  await _web.runJavaScriptReturningResult('document.title');
               final String text = title.toString().replaceAll('"', '').trim();
               if (text.isNotEmpty && mounted) {
                 setState(() => _pageTitle = text);
@@ -495,9 +485,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
           return fromPack;
         }
         try {
-          final ApiResponse response = await ref
-              .read(apiClientProvider)
-              .get('/v1/schedule/$train');
+          final ApiResponse response =
+              await ref.read(apiClientProvider).get('/v1/schedule/$train');
           final List<StopTime>? parsed = ScheduleParser.parse(response.data);
           if (parsed != null && parsed.length >= 2) {
             return parsed;
@@ -513,9 +502,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
 
     // Not in the pack: ask the Worker for the provider's schedule.
     try {
-      final ApiResponse response = await ref
-          .read(apiClientProvider)
-          .get('/v1/schedule/$train');
+      final ApiResponse response =
+          await ref.read(apiClientProvider).get('/v1/schedule/$train');
       final List<StopTime>? parsed = ScheduleParser.parse(response.data);
       if (parsed != null) {
         return parsed;
@@ -577,9 +565,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       return false;
     }
     // The next visible station is the one after the marker.
-    final int next = route.indexWhere(
-      (StopTime s) => s.code == live.nextStationCode,
-    );
+    final int next =
+        route.indexWhere((StopTime s) => s.code == live.nextStationCode);
     return next > 0;
   }
 
@@ -707,8 +694,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     final DateTime startedAt = DateTime.now();
     _lookupCount++;
     String two(int v) => v.toString().padLeft(2, '0');
-    final String clock =
-        '${two(startedAt.hour)}:${two(startedAt.minute)}:'
+    final String clock = '${two(startedAt.hour)}:${two(startedAt.minute)}:'
         '${two(startedAt.second)}';
     _runner?.log.add('lookup #$_lookupCount start $clock');
     setState(() {
@@ -725,8 +711,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     if (stops.length < 2) {
       setState(() {
         _running = false;
-        _error =
-            'Is train ka schedule nahi mila. Pack me bhi nahi hai aur '
+        _error = 'Is train ka schedule nahi mila. Pack me bhi nahi hai aur '
             'provider se bhi nahi aaya.';
         _debugReport = _captureText();
       });
@@ -760,11 +745,9 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     setState(() => _progress = 'Chart status dekh rahe hain...');
 
     final String cacheKey = chartCacheKey(train, jDate, from);
-    final ChartAnswer? cachedAnswer = _forceRefresh
-        ? null
-        : _runner!.cached(cacheKey);
-    final ChartAnswer composition =
-        cachedAnswer ??
+    final ChartAnswer? cachedAnswer =
+        _forceRefresh ? null : _runner!.cached(cacheKey);
+    final ChartAnswer composition = cachedAnswer ??
         await _runner!.call(
           path: IrctcChartApi.trainCompositionPath,
           body: <String, Object?>{
@@ -809,8 +792,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
         _coaches = const <ChartCoach>[];
         _progress = '';
         _readSeconds = DateTime.now().difference(startedAt).inSeconds;
-        _error =
-            'Is train ke dabbe ki list nahi mili. Shayad chart abhi bana '
+        _error = 'Is train ke dabbe ki list nahi mili. Shayad chart abhi bana '
             'nahi (chart train chalne se lagbhag 4 ghante pehle banta hai). '
             'Baad me dobara dekho.';
         _debugReport = _captureText();
@@ -827,8 +809,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
         _status = status;
         _coaches = coaches;
         _progress = '';
-        _error =
-            'Is train ka chart abhi bana nahi hai. Chart aam taur pe '
+        _error = 'Is train ka chart abhi bana nahi hai. Chart aam taur pe '
             'gaadi chalne se 8-10 ghante pehle banta hai.';
       });
       return;
@@ -853,14 +834,11 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     int coachesRead = 0;
 
     // Coach by coach, one at a time, with a gap between calls.
-    final List<ChartCoach> readable = readableCoaches(
-      coaches,
-      seeSleeper: _seeSleeper,
-      seeFirstAc: _seeFirstAc,
-    );
+    final List<ChartCoach> readable = readableCoaches(coaches,
+        seeSleeper: _seeSleeper, seeFirstAc: _seeFirstAc);
     final List<String> skipped =
         skippedCoaches(coaches, seeSleeper: _seeSleeper) +
-        skippedFirstAc(coaches, seeFirstAc: _seeFirstAc);
+            skippedFirstAc(coaches, seeFirstAc: _seeFirstAc);
 
     for (int i = 0; i < readable.length; i++) {
       final ChartCoach coach = readable[i];
@@ -892,9 +870,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
         break;
       }
       final Object? coachJson = coachAnswer.json;
-      final Object? bdd = coachJson is Map<String, dynamic>
-          ? coachJson['bdd']
-          : null;
+      final Object? bdd =
+          coachJson is Map<String, dynamic> ? coachJson['bdd'] : null;
       if (coachAnswer.isOk && bdd is List<dynamic> && bdd.isNotEmpty) {
         coachesRead++;
         // Show what we have now, without waiting for the whole train.
@@ -980,10 +957,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     int read = _coachesRead;
     for (int i = 0; i < todo.length; i++) {
       final String name = todo[i];
-      setState(
-        () => _progress =
-            'Dabba $name padha ja raha hai (${i + 1}/${todo.length})...',
-      );
+      setState(() => _progress =
+          'Dabba $name padha ja raha hai (${i + 1}/${todo.length})...');
       String cls = '';
       for (final ChartCoach coach in _coaches) {
         if (coach.name == name) {
@@ -1074,8 +1049,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
         );
         if (segments.isNotEmpty) {
           rows.add(
-            BerthRow(coachName: coachName, berth: berth, segments: segments),
-          );
+              BerthRow(coachName: coachName, berth: berth, segments: segments));
         }
       }
       rows.sort((BerthRow a, BerthRow b) {
@@ -1110,9 +1084,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     }
     final StringBuffer buffer = StringBuffer('TTE ko dikhane ki list:');
     for (final PassengerPlan passenger in group.passengers) {
-      final List<PlanStep> sitting = passenger.steps
-          .where((PlanStep s) => s.isSitting)
-          .toList();
+      final List<PlanStep> sitting =
+          passenger.steps.where((PlanStep s) => s.isSitting).toList();
       if (sitting.isEmpty) {
         buffer.writeln('\n${passenger.label}  koi berth nahi mili');
         continue;
@@ -1140,9 +1113,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   String _tteList(GroupPlan group) {
     final StringBuffer buffer = StringBuffer('TTE ko dikhane ki list:');
     for (final PassengerPlan passenger in group.passengers) {
-      final List<PlanStep> sitting = passenger.steps
-          .where((PlanStep s) => s.isSitting)
-          .toList();
+      final List<PlanStep> sitting =
+          passenger.steps.where((PlanStep s) => s.isSitting).toList();
       if (sitting.isEmpty) {
         buffer.writeln('\n${passenger.label}  koi berth nahi mili');
         continue;
@@ -1170,25 +1142,26 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   }
 
   String _captureText() => buildSeatPlanReport(
-    train: _train.text.trim(),
-    from: _from.text.trim(),
-    to: _to.text.trim(),
-    date: _date.toIso8601String().split('T').first,
-    log: _runner?.log ?? const <String>[],
-    answers: _runner?.answers ?? const <ChartAnswer>[],
-    timeouts: _runner?.timeouts ?? const <String>[],
-    coachCount: _coaches
-        .where((ChartCoach c) => _seeSleeper || c.cls.toUpperCase() != 'SL')
-        .length,
-    skippedCoaches: _skippedCoaches,
-    skipped1a: skippedFirstAc(_coaches, seeFirstAc: _seeFirstAc),
-    readSeconds: _readSeconds,
-    pageTitle: _pageTitle,
-    httpStatus: _error != null && _error!.contains('403') ? 403 : null,
-    cooldownSecondsLeft: _cooldown.isActive ? _cooldown.minutesLeft * 60 : 0,
-    passengerCount: _passengerCount,
-    scheduleNote: _scheduleDebug,
-  );
+        train: _train.text.trim(),
+        from: _from.text.trim(),
+        to: _to.text.trim(),
+        date: _date.toIso8601String().split('T').first,
+        log: _runner?.log ?? const <String>[],
+        answers: _runner?.answers ?? const <ChartAnswer>[],
+        timeouts: _runner?.timeouts ?? const <String>[],
+        coachCount: _coaches
+            .where((ChartCoach c) => _seeSleeper || c.cls.toUpperCase() != 'SL')
+            .length,
+        skippedCoaches: _skippedCoaches,
+        skipped1a: skippedFirstAc(_coaches, seeFirstAc: _seeFirstAc),
+        readSeconds: _readSeconds,
+        pageTitle: _pageTitle,
+        httpStatus: _error != null && _error!.contains('403') ? 403 : null,
+        cooldownSecondsLeft:
+            _cooldown.isActive ? _cooldown.minutesLeft * 60 : 0,
+        passengerCount: _passengerCount,
+        scheduleNote: _scheduleDebug,
+      );
 
   Future<void> _copyDebug() async {
     final String text = _debugReport ?? _captureText();
@@ -1296,7 +1269,10 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                       Row(
                         children: <Widget>[
                           Expanded(
-                            child: _EndChip(label: 'Kahan se', code: _fromCode),
+                            child: _EndChip(
+                              label: 'Kahan se',
+                              code: _fromCode,
+                            ),
                           ),
                           IconButton(
                             tooltip: 'Badlo',
@@ -1304,7 +1280,10 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                             icon: const Icon(Icons.swap_horiz),
                           ),
                           Expanded(
-                            child: _EndChip(label: 'Kahan tak', code: _toCode),
+                            child: _EndChip(
+                              label: 'Kahan tak',
+                              code: _toCode,
+                            ),
                           ),
                         ],
                       ),
@@ -1385,8 +1364,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                             itemBuilder: (BuildContext context, int index) {
                               final StopTime stop = _visibleStops[index];
                               final bool isFrom = _fromCode == stop.code;
-                              final bool selectable =
-                                  _fromCode == null ||
+                              final bool selectable = _fromCode == null ||
                                   isFrom ||
                                   RoutePicker.canBeDestination(
                                     _route!,
@@ -1395,8 +1373,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                                   );
                               final int liveAt = _liveIndex;
                               final bool isLiveRow = liveAt == index;
-                              final bool passed =
-                                  liveAt >= 0 &&
+                              final bool passed = liveAt >= 0 &&
                                   index < liveAt &&
                                   _live?.meta.kind == DataKind.live;
                               final bool isNext =
@@ -1418,9 +1395,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                                   ),
                                   child: Text(
                                     stop.code,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelSmall,
+                                    style:
+                                        Theme.of(context).textTheme.labelSmall,
                                   ),
                                 ),
                                 title: Text(
@@ -1520,8 +1496,9 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                 onPressed: () async {
                   await Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) =>
-                          IrctcWebChartScreen(trainNumber: _train.text.trim()),
+                      builder: (_) => IrctcWebChartScreen(
+                        trainNumber: _train.text.trim(),
+                      ),
                     ),
                   );
                   if (!mounted) {
@@ -1675,9 +1652,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
-                                  for (final PlanStep step in p.steps.where(
-                                    (PlanStep s) => s.isSitting,
-                                  ))
+                                  for (final PlanStep step in p.steps
+                                      .where((PlanStep s) => s.isSitting))
                                     Text(
                                       '${StationLabels.label(step.from)} se '
                                       '${StationLabels.label(step.to)}  '
@@ -1776,10 +1752,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                               padding: const EdgeInsets.only(top: 6),
                               child: Text(
                                 berthListLine(
-                                  row,
-                                  _lastStops,
-                                  StationLabels.label,
-                                ),
+                                    row, _lastStops, StationLabels.label),
                                 style: theme.textTheme.bodySmall,
                               ),
                             ),
@@ -1872,9 +1845,8 @@ String planCopyText({
   }
   final StringBuffer buffer = StringBuffer('TTE ko dikhane ki list:');
   for (final PassengerPlan passenger in group.passengers) {
-    final List<PlanStep> sitting = passenger.steps
-        .where((PlanStep s) => s.isSitting)
-        .toList();
+    final List<PlanStep> sitting =
+        passenger.steps.where((PlanStep s) => s.isSitting).toList();
     if (sitting.isEmpty) {
       buffer.writeln('\n${passenger.label}  koi berth nahi mili');
       continue;

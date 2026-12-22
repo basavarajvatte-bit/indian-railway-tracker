@@ -12,18 +12,20 @@ const List<StopTime> stops = <StopTime>[
 ];
 
 BerthRow row(String coach, int no, String from, String to) => BerthRow(
-  coachName: coach,
-  berth: Berth(
-    berthNo: no,
-    berthCode: 'L',
-    from: from,
-    to: to,
-    enabled: true,
-    cabin: null,
-    splits: const <BerthSplit>[],
-  ),
-  segments: <VacantSegment>[VacantSegment(from: from, to: to, quota: 'GN')],
-);
+      coachName: coach,
+      berth: Berth(
+        berthNo: no,
+        berthCode: 'L',
+        from: from,
+        to: to,
+        enabled: true,
+        cabin: null,
+        splits: const <BerthSplit>[],
+      ),
+      segments: <VacantSegment>[
+        VacantSegment(from: from, to: to, quota: 'GN'),
+      ],
+    );
 
 void main() {
   test('one passenger behaves exactly like before', () {
@@ -33,9 +35,7 @@ void main() {
       toCode: 'BCT',
       vacancies: <CoachVacancies>[
         CoachVacancies(
-          coachName: 'B2',
-          rows: <BerthRow>[row('B2', 14, 'ST', 'BCT')],
-        ),
+            coachName: 'B2', rows: <BerthRow>[row('B2', 14, 'ST', 'BCT')]),
       ],
       count: 1,
     );
@@ -53,17 +53,13 @@ void main() {
       toCode: 'BCT',
       vacancies: <CoachVacancies>[
         CoachVacancies(
-          coachName: 'B2',
-          rows: <BerthRow>[row('B2', 14, 'ST', 'BCT')],
-        ),
+            coachName: 'B2', rows: <BerthRow>[row('B2', 14, 'ST', 'BCT')]),
       ],
       count: 2,
     );
     expect(plan.seatedCount, 1);
-    expect(
-      plan.passengers.where((PassengerPlan p) => p.standingMinutes > 0),
-      hasLength(1),
-    );
+    expect(plan.passengers.where((PassengerPlan p) => p.standingMinutes > 0),
+        hasLength(1));
     expect(plan.note, contains('1 of 2'));
   });
 
@@ -73,14 +69,11 @@ void main() {
       fromCode: 'ST',
       toCode: 'BCT',
       vacancies: <CoachVacancies>[
-        CoachVacancies(
-          coachName: 'B2',
-          rows: <BerthRow>[
-            row('B2', 14, 'ST', 'BCT'),
-            row('B2', 15, 'ST', 'RTM'),
-            row('B2', 16, 'BRC', 'BCT'),
-          ],
-        ),
+        CoachVacancies(coachName: 'B2', rows: <BerthRow>[
+          row('B2', 14, 'ST', 'BCT'),
+          row('B2', 15, 'ST', 'RTM'),
+          row('B2', 16, 'BRC', 'BCT'),
+        ]),
       ],
       count: 3,
     );
@@ -92,61 +85,39 @@ void main() {
           continue;
         }
         final String key = '${step.coachName}-${step.berthNo}-${step.from}';
-        expect(
-          taken.containsKey(key),
-          isFalse,
-          reason: 'berth given twice: $key',
-        );
+        expect(taken.containsKey(key), isFalse,
+            reason: 'berth given twice: $key');
         taken[key] = 1;
       }
     }
     expect(plan.passengers, hasLength(3));
   });
 
-  test(
-    'a berth free from before the boarding point is still given only once',
-    () {
-      // The berth is free CSMT..TVC; the journey is Thane..Roha.
-      const List<StopTime> longStops = <StopTime>[
-        StopTime(code: 'CSMT', day: 1, departure: '16:00', km: 0),
-        StopTime(
-          code: 'TNA',
-          day: 1,
-          arrival: '16:30',
-          departure: '16:32',
-          km: 20,
-        ),
-        StopTime(
-          code: 'PNVL',
-          day: 1,
-          arrival: '17:05',
-          departure: '17:07',
-          km: 55,
-        ),
-        StopTime(
-          code: 'ROHA',
-          day: 1,
-          arrival: '18:20',
-          departure: '18:22',
-          km: 130,
-        ),
-        StopTime(code: 'TVC', day: 2, arrival: '18:40', km: 900),
-      ];
-      final GroupPlan plan = planForPassengers(
-        stops: longStops,
-        fromCode: 'TNA',
-        toCode: 'ROHA',
-        vacancies: <CoachVacancies>[
-          CoachVacancies(
-            coachName: 'B2',
-            rows: <BerthRow>[row('B2', 14, 'CSMT', 'TVC')],
-          ),
-        ],
-        count: 2,
-      );
-      expect(plan.seatedCount, 1, reason: 'the same berth must not go to both');
-    },
-  );
+  test('a berth free from before the boarding point is still given only once',
+      () {
+    // The berth is free CSMT..TVC; the journey is Thane..Roha.
+    const List<StopTime> longStops = <StopTime>[
+      StopTime(code: 'CSMT', day: 1, departure: '16:00', km: 0),
+      StopTime(
+          code: 'TNA', day: 1, arrival: '16:30', departure: '16:32', km: 20),
+      StopTime(
+          code: 'PNVL', day: 1, arrival: '17:05', departure: '17:07', km: 55),
+      StopTime(
+          code: 'ROHA', day: 1, arrival: '18:20', departure: '18:22', km: 130),
+      StopTime(code: 'TVC', day: 2, arrival: '18:40', km: 900),
+    ];
+    final GroupPlan plan = planForPassengers(
+      stops: longStops,
+      fromCode: 'TNA',
+      toCode: 'ROHA',
+      vacancies: <CoachVacancies>[
+        CoachVacancies(
+            coachName: 'B2', rows: <BerthRow>[row('B2', 14, 'CSMT', 'TVC')]),
+      ],
+      count: 2,
+    );
+    expect(plan.seatedCount, 1, reason: 'the same berth must not go to both');
+  });
 
   test('a reservation covers only the part that was taken', () {
     const Reserved taken = Reserved('B2', 14, 1, 2);
@@ -158,39 +129,21 @@ void main() {
     const List<StopTime> longStops = <StopTime>[
       StopTime(code: 'CSMT', day: 1, departure: '16:00', km: 0),
       StopTime(
-        code: 'TNA',
-        day: 1,
-        arrival: '16:30',
-        departure: '16:32',
-        km: 20,
-      ),
+          code: 'TNA', day: 1, arrival: '16:30', departure: '16:32', km: 20),
       StopTime(
-        code: 'PNVL',
-        day: 1,
-        arrival: '17:05',
-        departure: '17:07',
-        km: 55,
-      ),
+          code: 'PNVL', day: 1, arrival: '17:05', departure: '17:07', km: 55),
       StopTime(
-        code: 'ROHA',
-        day: 1,
-        arrival: '18:20',
-        departure: '18:22',
-        km: 130,
-      ),
+          code: 'ROHA', day: 1, arrival: '18:20', departure: '18:22', km: 130),
     ];
     final GroupPlan plan = planForPassengers(
       stops: longStops,
       fromCode: 'TNA',
       toCode: 'ROHA',
       vacancies: <CoachVacancies>[
-        CoachVacancies(
-          coachName: 'B2',
-          rows: <BerthRow>[
-            row('B2', 14, 'CSMT', 'ROHA'),
-            row('B2', 15, 'CSMT', 'PNVL'),
-          ],
-        ),
+        CoachVacancies(coachName: 'B2', rows: <BerthRow>[
+          row('B2', 14, 'CSMT', 'ROHA'),
+          row('B2', 15, 'CSMT', 'PNVL'),
+        ]),
       ],
       count: 6,
     );
@@ -202,9 +155,8 @@ void main() {
           if (!step.isSitting) {
             continue;
           }
-          final int a = longStops.indexWhere(
-            (StopTime s) => s.code == step.from,
-          );
+          final int a =
+              longStops.indexWhere((StopTime s) => s.code == step.from);
           final int b = longStops.indexWhere((StopTime s) => s.code == step.to);
           if (a <= i && i < b) {
             final String key = '${step.coachName}-${step.berthNo}';

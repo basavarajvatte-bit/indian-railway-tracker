@@ -10,34 +10,36 @@ const List<StopTime> stops = <StopTime>[
 ];
 
 GroupPlan group() => const GroupPlan(
-  passengers: <PassengerPlan>[
-    PassengerPlan(
-      label: 'P1',
-      steps: <PlanStep>[
-        PlanStep(
-          from: 'TNA',
-          to: 'PNVL',
-          minutes: 40,
-          km: 33,
-          coachName: 'B2',
-          berthNo: 14,
-          typeName: 'Lower',
-          quota: 'GN',
+      passengers: <PassengerPlan>[
+        PassengerPlan(
+          label: 'P1',
+          steps: <PlanStep>[
+            PlanStep(
+              from: 'TNA',
+              to: 'PNVL',
+              minutes: 40,
+              km: 33,
+              coachName: 'B2',
+              berthNo: 14,
+              typeName: 'Lower',
+              quota: 'GN',
+            ),
+          ],
+          standingMinutes: 0,
+          sittingMinutes: 40,
+        ),
+        PassengerPlan(
+          label: 'P2',
+          steps: <PlanStep>[
+            PlanStep(from: 'TNA', to: 'PNVL', minutes: 40, km: 33),
+          ],
+          standingMinutes: 40,
+          sittingMinutes: 0,
         ),
       ],
-      standingMinutes: 0,
-      sittingMinutes: 40,
-    ),
-    PassengerPlan(
-      label: 'P2',
-      steps: <PlanStep>[PlanStep(from: 'TNA', to: 'PNVL', minutes: 40, km: 33)],
-      standingMinutes: 40,
-      sittingMinutes: 0,
-    ),
-  ],
-  totalStandingMinutes: 40,
-  note: '',
-);
+      totalStandingMinutes: 40,
+      note: '',
+    );
 
 void main() {
   test('two passengers get one labelled line each', () {

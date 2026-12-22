@@ -14,9 +14,8 @@ void main() {
       client: MockClient((http.Request request) async {
         seen.add(request.headers);
         return http.Response(
-          '{"data":{},"meta":{"source":"t","kind":"live","fetchedAt":"2026-12-20T00:00:00Z"}}',
-          200,
-        );
+            '{"data":{},"meta":{"source":"t","kind":"live","fetchedAt":"2026-12-20T00:00:00Z"}}',
+            200);
       }),
     );
 
@@ -25,8 +24,7 @@ void main() {
 
     expect(seen, hasLength(2));
     for (final Map<String, String> headers in seen) {
-      final String? value =
-          headers[kInstallHeaderName] ??
+      final String? value = headers[kInstallHeaderName] ??
           headers[kInstallHeaderName.toLowerCase()];
       expect(value, AppConfig.installId);
     }
@@ -34,8 +32,8 @@ void main() {
 
   test('the Worker requires the same header the app sends', () {
     // A contract test: if either side renames the header, this fails.
-    final String worker = File('backend/worker/src/index.ts')
-        .readAsStringSync();
+    final String worker =
+        File('backend/worker/src/index.ts').readAsStringSync();
     expect(worker, contains(kInstallHeaderName));
     expect(kInstallHeaderName, 'X-RailPath-Install');
     expect(AppConfig.installId, isNotEmpty);

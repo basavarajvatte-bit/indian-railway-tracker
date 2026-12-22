@@ -86,8 +86,8 @@ List<ChartCoach> readableCoaches(
   List<ChartCoach> coaches, {
   required bool seeSleeper,
   bool seeFirstAc = false,
-}) => coaches
-    .where((ChartCoach c) {
+}) =>
+    coaches.where((ChartCoach c) {
       final String cls = c.cls.toUpperCase();
       if (!seeSleeper && cls == 'SL') {
         return false;
@@ -97,27 +97,28 @@ List<ChartCoach> readableCoaches(
         return false;
       }
       return true;
-    })
-    .toList(growable: false);
+    }).toList(growable: false);
 
 /// The coaches skipped because they are First AC.
 List<String> skippedFirstAc(
   List<ChartCoach> coaches, {
   required bool seeFirstAc,
-}) => seeFirstAc
-    ? const <String>[]
-    : coaches
-          .where((ChartCoach c) => c.cls.toUpperCase() == '1A')
-          .map((ChartCoach c) => c.name)
-          .toList(growable: false);
+}) =>
+    seeFirstAc
+        ? const <String>[]
+        : coaches
+            .where((ChartCoach c) => c.cls.toUpperCase() == '1A')
+            .map((ChartCoach c) => c.name)
+            .toList(growable: false);
 
 /// The coaches that were deliberately not read.
 List<String> skippedCoaches(
   List<ChartCoach> coaches, {
   required bool seeSleeper,
-}) => seeSleeper
-    ? const <String>[]
-    : coaches
-          .where((ChartCoach c) => c.cls.toUpperCase() == 'SL')
-          .map((ChartCoach c) => c.name)
-          .toList(growable: false);
+}) =>
+    seeSleeper
+        ? const <String>[]
+        : coaches
+            .where((ChartCoach c) => c.cls.toUpperCase() == 'SL')
+            .map((ChartCoach c) => c.name)
+            .toList(growable: false);

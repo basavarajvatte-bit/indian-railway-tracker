@@ -4,15 +4,21 @@ import 'package:railpath/features/vacant_berths/models.dart';
 
 /// Jammu Tawi -> ... -> Bhopal -> ... -> Kanyakumari, times made up for the test.
 List<StopTime> jammuToKanyakumari() => const <StopTime>[
-  StopTime(code: 'JAT', day: 1, departure: '09:00', km: 0),
-  StopTime(code: 'LDH', day: 1, arrival: '13:00', departure: '13:10', km: 240),
-  StopTime(code: 'UMB', day: 1, arrival: '15:00', departure: '15:10', km: 380),
-  StopTime(code: 'NDLS', day: 1, arrival: '19:30', departure: '19:45', km: 570),
-  StopTime(code: 'BPL', day: 2, arrival: '05:00', departure: '05:10', km: 1250),
-  StopTime(code: 'NGP', day: 2, arrival: '12:00', departure: '12:10', km: 1650),
-  StopTime(code: 'BZA', day: 3, arrival: '03:00', departure: '03:10', km: 2100),
-  StopTime(code: 'CAPE', day: 3, arrival: '22:00', km: 3100),
-];
+      StopTime(code: 'JAT', day: 1, departure: '09:00', km: 0),
+      StopTime(
+          code: 'LDH', day: 1, arrival: '13:00', departure: '13:10', km: 240),
+      StopTime(
+          code: 'UMB', day: 1, arrival: '15:00', departure: '15:10', km: 380),
+      StopTime(
+          code: 'NDLS', day: 1, arrival: '19:30', departure: '19:45', km: 570),
+      StopTime(
+          code: 'BPL', day: 2, arrival: '05:00', departure: '05:10', km: 1250),
+      StopTime(
+          code: 'NGP', day: 2, arrival: '12:00', departure: '12:10', km: 1650),
+      StopTime(
+          code: 'BZA', day: 3, arrival: '03:00', departure: '03:10', km: 2100),
+      StopTime(code: 'CAPE', day: 3, arrival: '22:00', km: 3100),
+    ];
 
 Berth berth({
   required String coach,
@@ -20,13 +26,14 @@ Berth berth({
   String type = 'LB',
   Occupancy state = Occupancy.vacant,
   List<VacantSegment> segments = const <VacantSegment>[],
-}) => Berth(
-  coach: coach,
-  number: number,
-  type: type,
-  state: state,
-  segments: segments,
-);
+}) =>
+    Berth(
+      coach: coach,
+      number: number,
+      type: type,
+      state: state,
+      segments: segments,
+    );
 
 void main() {
   final List<StopTime> stops = jammuToKanyakumari();

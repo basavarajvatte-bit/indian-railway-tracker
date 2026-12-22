@@ -12,9 +12,9 @@ class IrctcCooldown {
     DateTime Function()? clock,
     void Function(String value)? save,
     String? Function()? load,
-  }) : _clock = clock ?? DateTime.now,
-       _save = save,
-       _load = load {
+  })  : _clock = clock ?? DateTime.now,
+        _save = save,
+        _load = load {
     // A cool-down survives closing the app, so opening it again does not reset
     // the wait.
     final String? stored = _load?.call();
@@ -89,7 +89,8 @@ String reportRefusalLines({
 bool shouldStartLookup({
   required bool cooldownActive,
   required bool alreadyRunning,
-}) => !cooldownActive && !alreadyRunning;
+}) =>
+    !cooldownActive && !alreadyRunning;
 
 /// Whether the coach loop must stop now. A refusal stops it immediately; a
 /// timeout only ends the single coach that timed out.

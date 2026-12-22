@@ -10,25 +10,23 @@ const List<StopTime> stops = <StopTime>[
   StopTime(code: 'F', day: 1, arrival: '14:00', km: 160),
 ];
 
-BerthRow row(
-  String coach,
-  int no,
-  String from,
-  String to, {
-  String quota = 'GN',
-}) => BerthRow(
-  coachName: coach,
-  berth: Berth(
-    berthNo: no,
-    berthCode: 'L',
-    from: from,
-    to: to,
-    enabled: true,
-    cabin: null,
-    splits: const <BerthSplit>[],
-  ),
-  segments: <VacantSegment>[VacantSegment(from: from, to: to, quota: quota)],
-);
+BerthRow row(String coach, int no, String from, String to,
+        {String quota = 'GN'}) =>
+    BerthRow(
+      coachName: coach,
+      berth: Berth(
+        berthNo: no,
+        berthCode: 'L',
+        from: from,
+        to: to,
+        enabled: true,
+        cabin: null,
+        splits: const <BerthSplit>[],
+      ),
+      segments: <VacantSegment>[
+        VacantSegment(from: from, to: to, quota: quota),
+      ],
+    );
 
 void main() {
   test('two berths free from a station both show there', () {
@@ -37,10 +35,10 @@ void main() {
       fromCode: 'A',
       toCode: 'F',
       vacancies: <CoachVacancies>[
-        CoachVacancies(
-          coachName: 'B1',
-          rows: <BerthRow>[row('B1', 1, 'A', 'C'), row('B1', 2, 'B', 'F')],
-        ),
+        CoachVacancies(coachName: 'B1', rows: <BerthRow>[
+          row('B1', 1, 'A', 'C'),
+          row('B1', 2, 'B', 'F'),
+        ]),
       ],
     );
 
@@ -58,9 +56,7 @@ void main() {
       toCode: 'F',
       vacancies: <CoachVacancies>[
         CoachVacancies(
-          coachName: 'B1',
-          rows: <BerthRow>[row('B1', 7, 'A', 'F')],
-        ),
+            coachName: 'B1', rows: <BerthRow>[row('B1', 7, 'A', 'F')]),
       ],
     );
     expect(byStation['B']!.single.wholeJourney, isTrue);
@@ -75,9 +71,7 @@ void main() {
       toCode: 'C',
       vacancies: <CoachVacancies>[
         CoachVacancies(
-          coachName: 'B1',
-          rows: <BerthRow>[row('B1', 7, 'A', 'F')],
-        ),
+            coachName: 'B1', rows: <BerthRow>[row('B1', 7, 'A', 'F')]),
       ],
     );
     expect(byStation['A']!.single.toCode, 'C');
@@ -95,9 +89,7 @@ void main() {
       toCode: 'F',
       vacancies: <CoachVacancies>[
         CoachVacancies(
-          coachName: 'B1',
-          rows: <BerthRow>[row('B1', 9, 'A', 'F')],
-        ),
+            coachName: 'B1', rows: <BerthRow>[row('B1', 9, 'A', 'F')]),
       ],
     );
     expect(byStation['A']!.single.minutes, isNull);
@@ -115,10 +107,10 @@ void main() {
       fromCode: 'A',
       toCode: 'C',
       vacancies: <CoachVacancies>[
-        CoachVacancies(
-          coachName: 'B1',
-          rows: <BerthRow>[row('B1', 1, 'A', 'B'), row('B1', 2, 'A', 'C')],
-        ),
+        CoachVacancies(coachName: 'B1', rows: <BerthRow>[
+          row('B1', 1, 'A', 'B'),
+          row('B1', 2, 'A', 'C'),
+        ]),
       ],
     );
     // The whole journey berth comes first, whatever the numbers are.
@@ -130,12 +122,11 @@ void main() {
     final List<StopTime> big = <StopTime>[
       for (int i = 0; i < 50; i++)
         StopTime(
-          code: 'S$i',
-          day: 1,
-          arrival: '10:00',
-          departure: '10:05',
-          km: i * 10,
-        ),
+            code: 'S$i',
+            day: 1,
+            arrival: '10:00',
+            departure: '10:05',
+            km: i * 10),
     ];
     final List<CoachVacancies> coaches = <CoachVacancies>[
       for (int c = 0; c < 20; c++)

@@ -10,19 +10,15 @@ const List<ChartCoach> coaches = <ChartCoach>[
 
 void main() {
   test('sleeper coaches are skipped by default', () {
-    final List<ChartCoach> readable = readableCoaches(
-      coaches,
-      seeSleeper: false,
-    );
+    final List<ChartCoach> readable =
+        readableCoaches(coaches, seeSleeper: false);
     expect(readable.map((ChartCoach c) => c.name), <String>['B1', 'A1', 'C1']);
     expect(skippedCoaches(coaches, seeSleeper: false), <String>['S1']);
   });
 
   test('the switch makes sleeper readable again', () {
-    final List<ChartCoach> readable = readableCoaches(
-      coaches,
-      seeSleeper: true,
-    );
+    final List<ChartCoach> readable =
+        readableCoaches(coaches, seeSleeper: true);
     expect(readable, hasLength(4));
     expect(skippedCoaches(coaches, seeSleeper: true), isEmpty);
   });
@@ -46,20 +42,15 @@ void main() {
     ];
 
     expect(
-      readableCoaches(
-        withFirstAc,
-        seeSleeper: true,
-      ).map((ChartCoach c) => c.name),
+      readableCoaches(withFirstAc, seeSleeper: true)
+          .map((ChartCoach c) => c.name),
       <String>['B1'],
     );
     expect(skippedFirstAc(withFirstAc, seeFirstAc: false), <String>['H1']);
 
     expect(
-      readableCoaches(
-        withFirstAc,
-        seeSleeper: true,
-        seeFirstAc: true,
-      ).map((ChartCoach c) => c.name),
+      readableCoaches(withFirstAc, seeSleeper: true, seeFirstAc: true)
+          .map((ChartCoach c) => c.name),
       <String>['H1', 'B1'],
     );
     expect(skippedFirstAc(withFirstAc, seeFirstAc: true), isEmpty);
