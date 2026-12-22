@@ -42,6 +42,16 @@ class TimelineStop {
   bool get canSit => coachName != null && berthNo != null;
 }
 
+/// The small line under a station name: the distance when it is known, and a
+/// note for a station already passed. A missing distance is left out entirely.
+String stationSubtitle({int? km, bool passed = false}) {
+  final List<String> parts = <String>[
+    if (km != null) '$km km',
+    if (passed) 'nikal gayi',
+  ];
+  return parts.join('  ·  ');
+}
+
 /// One passenger's seat on a timeline row.
 class TimelineSeat {
   const TimelineSeat({
@@ -251,8 +261,12 @@ class RouteTimeline extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '${rows[i].stop.km ?? '--'} km'
-                            '${rows[i].passed ? '  ·  nikal gayi' : ''}',
+                            // No distance known means the line is left out,
+                            // not filled with a placeholder.
+                            stationSubtitle(
+                              km: rows[i].stop.km,
+                              passed: rows[i].passed,
+                            ),
                             style: theme.textTheme.bodySmall,
                           ),
                           if (rows[i].vacantHere.isNotEmpty)
