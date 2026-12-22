@@ -1195,6 +1195,20 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     );
   }
 
+  List<TimelineStop> _timelineRows() => buildTimeline(
+    group: _currentGroup,
+    vacanciesByStation: stationVacancies(
+      stops: _lastStops,
+      fromCode: _lastFrom,
+      toCode: _to.text.trim().toUpperCase(),
+      vacancies: _vacancies,
+    ),
+    stops: _visibleStops,
+    vacancies: _vacancies,
+    passedCodes: const <String>{},
+    liveCode: _live?.currentStationCode,
+  );
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -1321,55 +1335,36 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                         const SizedBox(height: 8),
                         SizedBox(
                           height: 320,
-                          child: SingleChildScrollView(
-                            child: Column(
+                          child: Column(
                             children: <Widget>[
                               Align(
                                 alignment: Alignment.centerRight,
                                 child: IconButton(
                                   tooltip: 'Poori screen',
-                                  icon: const Icon(Icons.open_in_full, size: 18),
-                                  onPressed: () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => TimelineFullscreen(
-                                        rows: buildTimeline(
-                                          group: _currentGroup,
-                                          vacanciesByStation: stationVacancies(
-                                            stops: _lastStops,
-                                            fromCode: _lastFrom,
-                                            toCode: _to.text.trim().toUpperCase(),
-                                            vacancies: _vacancies,
-                                          ),
-                                          stops: _visibleStops,
-                                          vacancies: _vacancies,
-                                          passedCodes: const <String>{},
-                                          liveCode: _live?.currentStationCode,
-                                        ),
-                                        trainNumber: _train.text.trim(),
-                                        onPick: _tapStation,
-                                      ),
-                                    ),
+                                  icon: const Icon(
+                                    Icons.open_in_full,
+                                    size: 18,
                                   ),
+                                  onPressed: () =>
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => TimelineFullscreen(
+                                            rows: _timelineRows(),
+                                            trainNumber: _train.text.trim(),
+                                            onPick: _tapStation,
+                                          ),
+                                        ),
+                                      ),
                                 ),
                               ),
                               Expanded(
                                 child: RouteTimeline(
-                              rows: buildTimeline(
-                                group: _currentGroup,
-                                vacanciesByStation: stationVacancies(
-                                  stops: _lastStops,
-                                  fromCode: _lastFrom,
-                                  toCode: _to.text.trim().toUpperCase(),
-                                  vacancies: _vacancies,
+                                  rows: _timelineRows(),
+                                  label: StationLabels.label,
+                                  onTap: _tapStation,
                                 ),
-                                stops: _visibleStops,
-                                vacancies: _vacancies,
-                                passedCodes: const <String>{},
-                                liveCode: _live?.currentStationCode,
                               ),
-                              label: StationLabels.label,
-                              onTap: _tapStation,
-                            ),
+                            ],
                           ),
                         ),
                       ],
