@@ -352,3 +352,154 @@ class RouteTimeline extends StatelessWidget {
     );
   }
 }
+
+/// One station card: the pill, the three longest berths, and the full list.
+class StationCard extends StatefulWidget {
+  const StationCard({
+    required this.row,
+    required this.label,
+    this.onTap,
+    super.key,
+  });
+
+  final TimelineStop row;
+  final String Function(String code) label;
+  final void Function(String code)? onTap;
+
+  @override
+  State<StationCard> createState() => _StationCardState();
+}
+
+class _StationCardState extends State<StationCard> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final List<StationBerth> berths = widget.row.vacantHere;
+    return Card(
+      color: TimelineTheme.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(TimelineTheme.cardRadius),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    widget.label(widget.row.stop.code),
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                if (berths.isNotEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: TimelineTheme.deepGreen,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '${berths.length} berth khali',
+                      style: theme.textTheme.labelSmall
+                          ?.copyWith(color: TimelineTheme.green),
+                    ),
+                  ),
+              ],
+            ),
+            if (stationSubtitle(
+                    km: widget.row.stop.km, passed: widget.row.passed)
+                .isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  stationSubtitle(
+                    km: widget.row.stop.km,
+                    passed: widget.row.passed,
+                  ),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+            for (final StationBerth berth in berths.take(3))
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: TimelineTheme.deepGreen,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '${berth.coachName} · berth ${berth.berthNo} '
+                        '(${berth.typeName})',
+                        style: theme.textTheme.labelSmall
+                            ?.copyWith(color: TimelineTheme.green),
+                      ),
+                    ),
+                    Text(
+                      <String>[
+                        '${widget.label(berth.fromCode)} se '
+                            '${widget.label(berth.toCode)} tak',
+                        if (berth.minutes != null) durationText(berth.minutes!),
+                        if (berth.km != null) '${berth.km} km',
+                      ].join(' · '),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    if (TimelineTheme.needsTte(berth.quota))
+                      Text(
+                        'quota ${berth.quota}, TTE hi allot karta hai',
+                        style: theme.textTheme.labelSmall
+                            ?.copyWith(color: TimelineTheme.amber),
+                      ),
+                  ],
+                ),
+              ),
+            if (berths.length > 3)
+              TextButton(
+                onPressed: () => setState(() => _open = !_open),
+                child: Text(
+                  _open ? 'Kam dikhao' : 'Pura dekho (${berths.length} berth)',
+                ),
+              ),
+            if (_open)
+              SizedBox(
+                height: 240,
+                child: ListView.builder(
+                  itemCount: berths.length,
+                  itemBuilder: (BuildContext context, int i) {
+                    final StationBerth berth = berths[i];
+                    return ListTile(
+                      dense: true,
+                      title: Text(
+                        'Dabba ${berth.coachName} · Berth ${berth.berthNo} · '
+                        '${berth.typeName}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      subtitle: Text(
+                        '${widget.label(berth.fromCode)} se '
+                        '${widget.label(berth.toCode)} tak khali',
+                        style: theme.textTheme.labelSmall,
+                      ),
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
