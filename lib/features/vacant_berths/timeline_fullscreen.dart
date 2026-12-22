@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/stations/station_labels.dart';
+import 'route_drawer.dart';
 import 'route_timeline.dart';
 
 /// The same timeline, on a page of its own, so it can be read without the rest
@@ -23,6 +24,7 @@ class TimelineFullscreen extends StatefulWidget {
 
 class _TimelineFullscreenState extends State<TimelineFullscreen> {
   final ScrollController _scroll = ScrollController();
+  final GlobalKey<ScaffoldState> _scaffold = GlobalKey<ScaffoldState>();
   String? _from;
   String? _to;
 
@@ -75,8 +77,26 @@ class _TimelineFullscreenState extends State<TimelineFullscreen> {
         : '${StationLabels.label(widget.rows.first.stop.code)} se '
             '${StationLabels.label(widget.rows.last.stop.code)}';
     return Scaffold(
-      appBar: AppBar(title: Text('${widget.trainNumber} · $route')),
-      body: Column(
+      key: _scaffold,
+      appBar: AppBar(
+        title: Text('${widget.trainNumber} · $route'),
+        actions: <Widget>[
+          IconButton(
+            tooltip: 'Route list',
+            icon: const Icon(Icons.format_list_numbered),
+            onPressed: () => _scaffold.currentState?.openEndDrawer(),
+          ),
+        ],
+      ),
+      endDrawer: RouteDrawer(rows: widget.rows, label: StationLabels.label),
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onHorizontalDragEnd: (DragEndDetails d) {
+          if ((d.primaryVelocity ?? 0) < -300) {
+            _scaffold.currentState?.openEndDrawer();
+          }
+        },
+        child: Column(
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -109,6 +129,7 @@ class _TimelineFullscreenState extends State<TimelineFullscreen> {
             ),
           ),
         ],
+        ),
       ),
     );
   }
