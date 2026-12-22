@@ -14,6 +14,7 @@ class StationBerth {
     required this.km,
     required this.quota,
     required this.wholeJourney,
+    required this.stationCount,
   });
 
   final String coachName;
@@ -27,6 +28,9 @@ class StationBerth {
 
   /// True when it stays free all the way to the user's destination.
   final bool wholeJourney;
+
+  /// How many legs it covers, used when the time and the distance are unknown.
+  final int stationCount;
 }
 
 /// For each halt station between the boarding point and the destination, the
@@ -44,6 +48,10 @@ Map<String, List<StationBerth>> stationVacancies({
     return const <String, List<StationBerth>>{};
   }
 
+  // One index map, built once, instead of searching the list in the loop.
+  final Map<String, int> indexOf = <String, int>{
+    for (int i = 0; i < stops.length; i++) stops[i].code: i,
+  };
   final Map<String, List<StationBerth>> out = <String, List<StationBerth>>{};
   for (int i = from; i < to; i++) {
     final String here = stops[i].code;
@@ -51,10 +59,8 @@ Map<String, List<StationBerth>> stationVacancies({
     for (final CoachVacancies coach in vacancies) {
       for (final BerthRow row in coach.rows) {
         for (final VacantSegment segment in row.segments) {
-          final int sFrom =
-              stops.indexWhere((StopTime s) => s.code == segment.from);
-          final int sTo =
-              stops.indexWhere((StopTime s) => s.code == segment.to);
+          final int sFrom = indexOf[segment.from] ?? -1;
+          final int sTo = indexOf[segment.to] ?? -1;
           if (sFrom < 0 || sTo < 0 || sTo <= sFrom) {
             continue;
           }
@@ -75,6 +81,7 @@ Map<String, List<StationBerth>> stationVacancies({
               toCode: stops[end].code,
               minutes: legMinutes(stops[i], stops[end]),
               km: kmBetween(stops[i], stops[end]),
+              stationCount: end - i,
               quota: segment.quota,
               wholeJourney: end == to,
             ),
@@ -83,15 +90,41 @@ Map<String, List<StationBerth>> stationVacancies({
       }
     }
     // Whole journey first, then the longest stretch first.
-    list.sort((StationBerth a, StationBerth b) {
-      if (a.wholeJourney != b.wholeJourney) {
-        return a.wholeJourney ? -1 : 1;
-      }
-      return (b.minutes ?? 0).compareTo(a.minutes ?? 0);
-    });
+    list.sort(_byLongestStretch);
     if (list.isNotEmpty) {
       out[here] = list;
     }
   }
   return out;
+}
+
+/// Whole journey first, then the longest stretch. A missing time is never
+/// treated as zero: it falls back to the distance, then to the station count.
+int _byLongestStretch(StationBerth a, StationBerth b) {
+  if (a.wholeJourney != b.wholeJourney) {
+    return a.wholeJourney ? -1 : 1;
+  }
+  final int byMinutes = _compareNullableDesc(a.minutes, b.minutes);
+  if (byMinutes != 0) {
+    return byMinutes;
+  }
+  final int byKm = _compareNullableDesc(a.km, b.km);
+  if (byKm != 0) {
+    return byKm;
+  }
+  return b.stationCount.compareTo(a.stationCount);
+}
+
+/// Descending, with a known value always ahead of an unknown one.
+int _compareNullableDesc(int? a, int? b) {
+  if (a == null && b == null) {
+    return 0;
+  }
+  if (a == null) {
+    return 1;
+  }
+  if (b == null) {
+    return -1;
+  }
+  return b.compareTo(a);
 }

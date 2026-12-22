@@ -95,4 +95,60 @@ void main() {
     expect(byStation['A']!.single.minutes, isNull);
     expect(byStation['A']!.single.km, isNull);
   });
+
+  test('a missing time sorts by distance, then by station count', () {
+    const List<StopTime> noTimes = <StopTime>[
+      StopTime(code: 'A', day: 1, km: 0),
+      StopTime(code: 'B', day: 1, km: 50),
+      StopTime(code: 'C', day: 1, km: 20),
+    ];
+    final Map<String, List<StationBerth>> byStation = stationVacancies(
+      stops: noTimes,
+      fromCode: 'A',
+      toCode: 'C',
+      vacancies: <CoachVacancies>[
+        CoachVacancies(coachName: 'B1', rows: <BerthRow>[
+          row('B1', 1, 'A', 'B'),
+          row('B1', 2, 'A', 'C'),
+        ]),
+      ],
+    );
+    // The whole journey berth comes first, whatever the numbers are.
+    expect(byStation['A']!.first.berthNo, 2);
+    expect(byStation['A']!.first.minutes, isNull);
+  });
+
+  test('fifty stations and twenty coaches stay well inside a second', () {
+    final List<StopTime> big = <StopTime>[
+      for (int i = 0; i < 50; i++)
+        StopTime(
+            code: 'S$i',
+            day: 1,
+            arrival: '10:00',
+            departure: '10:05',
+            km: i * 10),
+    ];
+    final List<CoachVacancies> coaches = <CoachVacancies>[
+      for (int c = 0; c < 20; c++)
+        CoachVacancies(
+          coachName: 'C$c',
+          rows: <BerthRow>[
+            for (int b = 1; b <= 40; b++) row('C$c', b, 'S0', 'S49'),
+          ],
+        ),
+    ];
+
+    final Stopwatch watch = Stopwatch()..start();
+    final Map<String, List<StationBerth>> byStation = stationVacancies(
+      stops: big,
+      fromCode: 'S0',
+      toCode: 'S49',
+      vacancies: coaches,
+    );
+    watch.stop();
+
+    expect(byStation.keys, hasLength(49));
+    expect(byStation['S0'], hasLength(800));
+    expect(watch.elapsedMilliseconds, lessThan(1000));
+  });
 }
