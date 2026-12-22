@@ -85,10 +85,31 @@ class ChartCoaches {
 List<ChartCoach> readableCoaches(
   List<ChartCoach> coaches, {
   required bool seeSleeper,
+  bool seeFirstAc = false,
 }) =>
-    coaches
-        .where((ChartCoach c) => seeSleeper || c.cls.toUpperCase() != 'SL')
-        .toList(growable: false);
+    coaches.where((ChartCoach c) {
+      final String cls = c.cls.toUpperCase();
+      if (!seeSleeper && cls == 'SL') {
+        return false;
+      }
+      // First AC is decided by the class code, never by the coach name.
+      if (!seeFirstAc && cls == '1A') {
+        return false;
+      }
+      return true;
+    }).toList(growable: false);
+
+/// The coaches skipped because they are First AC.
+List<String> skippedFirstAc(
+  List<ChartCoach> coaches, {
+  required bool seeFirstAc,
+}) =>
+    seeFirstAc
+        ? const <String>[]
+        : coaches
+            .where((ChartCoach c) => c.cls.toUpperCase() == '1A')
+            .map((ChartCoach c) => c.name)
+            .toList(growable: false);
 
 /// The coaches that were deliberately not read.
 List<String> skippedCoaches(

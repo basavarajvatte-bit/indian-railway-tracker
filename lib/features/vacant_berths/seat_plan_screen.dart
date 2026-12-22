@@ -382,6 +382,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
 
   /// Sleeper coaches are skipped by default: the plan is meant for the rest.
   bool _seeSleeper = false;
+  bool _seeFirstAc = false;
   int _passengerCount = 1;
   bool _sitTogether = true;
   GroupPlan? _group;
@@ -813,10 +814,11 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     int coachesRead = 0;
 
     // Coach by coach, one at a time, with a gap between calls.
-    final List<ChartCoach> readable =
-        readableCoaches(coaches, seeSleeper: _seeSleeper);
+    final List<ChartCoach> readable = readableCoaches(coaches,
+        seeSleeper: _seeSleeper, seeFirstAc: _seeFirstAc);
     final List<String> skipped =
-        skippedCoaches(coaches, seeSleeper: _seeSleeper);
+        skippedCoaches(coaches, seeSleeper: _seeSleeper) +
+            skippedFirstAc(coaches, seeFirstAc: _seeFirstAc);
 
     for (int i = 0; i < readable.length; i++) {
       final ChartCoach coach = readable[i];
@@ -1528,12 +1530,23 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                 ),
               ],
               SwitchListTile(
+                value: _seeFirstAc,
+                onChanged: (bool v) => setState(() => _seeFirstAc = v),
+                title: const Text('First AC (1A) bhi padho'),
+                dense: true,
+              ),
+              SwitchListTile(
                 value: _seeSleeper,
                 onChanged: (bool value) => setState(() => _seeSleeper = value),
                 title: const Text('Sleeper bhi dekho'),
                 subtitle: const Text('Band ho to SL dabbe nahi padhe jaate'),
                 dense: true,
               ),
+              if (!_seeFirstAc && _skippedCoaches.isNotEmpty)
+                Text(
+                  '1A dabbe nahi padhe (switch se chalu karo)',
+                  style: theme.textTheme.bodySmall,
+                ),
               if (_skippedCoaches.isNotEmpty)
                 Text(
                   'Sleeper (SL) nahi dekha',
