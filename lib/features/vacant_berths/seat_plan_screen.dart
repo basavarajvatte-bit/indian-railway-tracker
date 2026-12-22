@@ -1357,10 +1357,12 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                                 ),
                               ),
                               Expanded(
-                                child: RouteTimeline(
-                                  rows: _timelineRows(),
-                                  label: StationLabels.label,
-                                  onTap: _tapStation,
+                                child: SingleChildScrollView(
+                                  child: RouteTimeline(
+                                    rows: _timelineRows(),
+                                    label: StationLabels.label,
+                                    onTap: _tapStation,
+                                  ),
                                 ),
                               ),
                             ],
