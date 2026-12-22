@@ -97,38 +97,38 @@ class _TimelineFullscreenState extends State<TimelineFullscreen> {
           }
         },
         child: Column(
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    'Kahan se: ${_from == null ? '—' : StationLabels.label(_from!)}'
-                    '   ·   Kahan tak: ${_to == null ? '—' : StationLabels.label(_to!)}',
-                    style: Theme.of(context).textTheme.bodySmall,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      'Kahan se: ${_from == null ? '—' : StationLabels.label(_from!)}'
+                      '   ·   Kahan tak: ${_to == null ? '—' : StationLabels.label(_to!)}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   ),
-                ),
-                if (_from != null && _to != null)
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Ho gaya'),
-                  ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: ListView.builder(
-              controller: _scroll,
-              itemCount: widget.rows.length,
-              itemBuilder: (BuildContext context, int i) => RouteTimeline(
-                rows: <TimelineStop>[widget.rows[i]],
-                label: StationLabels.label,
-                onTap: _pick,
+                  if (_from != null && _to != null)
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text('Ho gaya'),
+                    ),
+                ],
               ),
             ),
-          ),
-        ],
+            Expanded(
+              child: ListView.builder(
+                controller: _scroll,
+                itemCount: widget.rows.length,
+                itemBuilder: (BuildContext context, int i) => RouteTimeline(
+                  rows: <TimelineStop>[widget.rows[i]],
+                  label: StationLabels.label,
+                  onTap: _pick,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
