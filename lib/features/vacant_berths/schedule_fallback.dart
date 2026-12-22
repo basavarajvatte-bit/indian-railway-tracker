@@ -276,3 +276,8 @@ List<StopTime> stoppingStops(List<StopTime> stops, {List<int?>? haltMinutes}) {
   }
   return out;
 }
+
+/// The offline pack has no distances at all, so a stop list where every km is
+/// null is not good enough for the timeline: the Worker is asked once.
+bool needsWorkerSchedule(List<StopTime> stops) =>
+    stops.isNotEmpty && stops.every((StopTime s) => s.km == null);

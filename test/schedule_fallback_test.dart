@@ -168,4 +168,36 @@ void main() {
     final List<StopTime> stops = ScheduleParser.parse(payload)!;
     expect(stops.map((StopTime s) => s.code), <String>['AAA', 'CCC']);
   });
+
+  test('distance lands in km, and a missing distance stays null', () {
+    final Map<String, dynamic> payload = <String, dynamic>{
+      'route': <dynamic>[
+        <String, dynamic>{
+          'station': <String, dynamic>{'code': 'SUR'},
+          'isHalt': true,
+          'departure': '20:00',
+          'departureDay': 1,
+          'distance': 0,
+        },
+        <String, dynamic>{
+          'station': <String, dynamic>{'code': 'KOU'},
+          'isHalt': true,
+          'arrival': '06:24',
+          'arrivalDay': 2,
+          'distance': 145.0,
+        },
+        <String, dynamic>{
+          'station': <String, dynamic>{'code': 'TVC'},
+          'isHalt': true,
+          'arrival': '18:40',
+          'arrivalDay': 2,
+        },
+      ],
+    };
+
+    final List<StopTime> stops = ScheduleParser.parse(payload)!;
+    expect(stops.first.km, 0);
+    expect(stops[1].km, 145);
+    expect(stops.last.km, isNull, reason: 'no distance means null, not zero');
+  });
 }

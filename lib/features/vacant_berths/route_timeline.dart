@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/time_format.dart';
 import 'berth_parser.dart';
 import 'station_vacancies.dart';
+import 'timeline_theme.dart';
 import 'group_planner.dart';
 import 'seat_plan_text.dart';
 import 'journey_planner.dart';
@@ -40,6 +41,16 @@ class TimelineStop {
   final bool passed;
 
   bool get canSit => coachName != null && berthNo != null;
+}
+
+/// The small line under a station name: the distance when it is known, and a
+/// note for a station already passed. A missing distance is left out entirely.
+String stationSubtitle({int? km, bool passed = false}) {
+  final List<String> parts = <String>[
+    if (km != null) '$km km',
+    if (passed) 'nikal gayi',
+  ];
+  return parts.join('  ·  ');
 }
 
 /// One passenger's seat on a timeline row.
@@ -140,192 +151,197 @@ class RouteTimeline extends StatelessWidget {
   final String Function(String code) label;
   final void Function(String code)? onTap;
 
-  /// The full list for one station, in a sheet so the timeline stays short.
-  void _showBerths(BuildContext context, TimelineStop row) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (BuildContext context) => DraggableScrollableSheet(
-        expand: false,
-        builder: (BuildContext context, ScrollController controller) =>
-            ListView(
-          controller: controller,
-          padding: const EdgeInsets.all(16),
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        for (final TimelineStop row in rows)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              SizedBox(
+                width: 60,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: <Widget>[
+                    Text(formatClock(row.stop.arrival),
+                        style: const TextStyle(fontSize: 11)),
+                    Text(formatClock(row.stop.departure),
+                        style: const TextStyle(fontSize: 11)),
+                  ],
+                ),
+              ),
+              Column(
+                children: <Widget>[
+                  const SizedBox(height: 6),
+                  Icon(
+                    row.isLive ? Icons.train : Icons.circle,
+                    size: row.isLive ? 14 : 8,
+                    color: row.vacantHere.isEmpty
+                        ? TimelineTheme.grey
+                        : TimelineTheme.green,
+                  ),
+                  Container(width: 2, height: 56, color: TimelineTheme.line),
+                ],
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: StationCard(row: row, label: label, onTap: onTap),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// One station card: the pill, the three longest berths, and the full list.
+class StationCard extends StatefulWidget {
+  const StationCard({
+    required this.row,
+    required this.label,
+    this.onTap,
+    super.key,
+  });
+
+  final TimelineStop row;
+  final String Function(String code) label;
+  final void Function(String code)? onTap;
+
+  @override
+  State<StationCard> createState() => _StationCardState();
+}
+
+class _StationCardState extends State<StationCard> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final List<StationBerth> berths = widget.row.vacantHere;
+    return Card(
+      color: TimelineTheme.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(TimelineTheme.cardRadius),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(
-              '${label(row.stop.code)} · ${row.vacantHere.length} berth khali',
-              style: Theme.of(context).textTheme.titleMedium,
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    widget.label(widget.row.stop.code),
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                if (berths.isNotEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: TimelineTheme.deepGreen,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '${berths.length} berth khali',
+                      style: theme.textTheme.labelSmall
+                          ?.copyWith(color: TimelineTheme.green),
+                    ),
+                  ),
+              ],
             ),
-            const SizedBox(height: 8),
-            for (final StationBerth berth in row.vacantHere)
+            if (stationSubtitle(
+                    km: widget.row.stop.km, passed: widget.row.passed)
+                .isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.only(top: 2),
                 child: Text(
-                  'Dabba ${berth.coachName} · Berth ${berth.berthNo} · '
-                  '${berth.typeName}: ${label(berth.fromCode)} se '
-                  '${label(berth.toCode)} tak khali'
-                  '${berth.minutes == null ? '' : ', ${berth.minutes} min'}'
-                  '${berth.km == null ? '' : ', ${berth.km} km'}'
-                  '${berth.quota == 'GN' || berth.quota == 'TQ' || berth.quota == 'PT' ? ', quota ${berth.quota}' : ', quota ${berth.quota}, TTE hi allot karta hai'}',
-                  style: Theme.of(context).textTheme.bodySmall,
+                  stationSubtitle(
+                    km: widget.row.stop.km,
+                    passed: widget.row.passed,
+                  ),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+            for (final StationBerth berth in berths.take(3))
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: TimelineTheme.deepGreen,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '${berth.coachName} · berth ${berth.berthNo} '
+                        '(${berth.typeName})',
+                        style: theme.textTheme.labelSmall
+                            ?.copyWith(color: TimelineTheme.green),
+                      ),
+                    ),
+                    Text(
+                      <String>[
+                        '${widget.label(berth.fromCode)} se '
+                            '${widget.label(berth.toCode)} tak',
+                        if (berth.minutes != null) durationText(berth.minutes!),
+                        if (berth.km != null) '${berth.km} km',
+                      ].join(' · '),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    if (TimelineTheme.needsTte(berth.quota))
+                      Text(
+                        'quota ${berth.quota}, TTE hi allot karta hai',
+                        style: theme.textTheme.labelSmall
+                            ?.copyWith(color: TimelineTheme.amber),
+                      ),
+                  ],
+                ),
+              ),
+            if (berths.length > 3)
+              TextButton(
+                onPressed: () => setState(() => _open = !_open),
+                child: Text(
+                  _open ? 'Kam dikhao' : 'Pura dekho (${berths.length} berth)',
+                ),
+              ),
+            if (_open)
+              SizedBox(
+                height: 240,
+                child: ListView.builder(
+                  itemCount: berths.length,
+                  itemBuilder: (BuildContext context, int i) {
+                    final StationBerth berth = berths[i];
+                    return ListTile(
+                      dense: true,
+                      title: Text(
+                        'Dabba ${berth.coachName} · Berth ${berth.berthNo} · '
+                        '${berth.typeName}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      subtitle: Text(
+                        '${widget.label(berth.fromCode)} se '
+                        '${widget.label(berth.toCode)} tak khali',
+                        style: theme.textTheme.labelSmall,
+                      ),
+                    );
+                  },
                 ),
               ),
           ],
         ),
       ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Column(
-      children: <Widget>[
-        for (int i = 0; i < rows.length; i++)
-          InkWell(
-            onTap: onTap == null ? null : () => onTap!(rows[i].stop.code),
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  SizedBox(
-                    width: 62,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: <Widget>[
-                        Text(
-                          formatClock(rows[i].stop.arrival),
-                          style: theme.textTheme.bodySmall,
-                        ),
-                        Text(
-                          formatClock(rows[i].stop.departure),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    width: 24,
-                    child: Column(
-                      children: <Widget>[
-                        Container(
-                          width: 2,
-                          height: 6,
-                          color: i == 0
-                              ? Colors.transparent
-                              : theme.colorScheme.outlineVariant,
-                        ),
-                        Icon(
-                          rows[i].isLive ? Icons.train : Icons.circle,
-                          size: rows[i].isLive ? 16 : 10,
-                          color: rows[i].passed
-                              ? theme.colorScheme.outline
-                              : theme.colorScheme.primary,
-                        ),
-                        Expanded(
-                          child: Container(
-                            width: 2,
-                            color: i == rows.length - 1
-                                ? Colors.transparent
-                                : theme.colorScheme.outlineVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 8, bottom: 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            label(rows[i].stop.code),
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: rows[i].passed
-                                  ? theme.colorScheme.outline
-                                  : null,
-                            ),
-                          ),
-                          Text(
-                            '${rows[i].stop.km ?? '--'} km'
-                            '${rows[i].passed ? '  ·  nikal gayi' : ''}',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                          if (rows[i].vacantHere.isNotEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: InkWell(
-                                onTap: () => _showBerths(context, rows[i]),
-                                child: Text(
-                                  '${rows[i].vacantHere.length} berth khali',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          if (rows[i].seats.isNotEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Wrap(
-                                spacing: 6,
-                                runSpacing: 4,
-                                children: <Widget>[
-                                  for (final TimelineSeat seat in rows[i].seats)
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: seat.standing
-                                            ? theme.colorScheme.errorContainer
-                                            : theme
-                                                .colorScheme.secondaryContainer,
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                      child: Text(
-                                        seat.text,
-                                        style: theme.textTheme.labelSmall,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          if (rows[i].canSit && rows[i].seats.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.primaryContainer,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  '🪑 ${rows[i].coachName} · berth ${rows[i].berthNo}'
-                                  '${rows[i].typeName == null ? '' : ' (${rows[i].typeName})'}'
-                                  '${rows[i].toCode == null ? '' : ' · ${label(rows[i].stop.code)} se ${label(rows[i].toCode!)} tak khali'}'
-                                  '${rows[i].quota == null || rows[i].quota!.isEmpty ? '' : ' · quota ${rows[i].quota}'}',
-                                  style: theme.textTheme.bodySmall,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ],
     );
   }
 }

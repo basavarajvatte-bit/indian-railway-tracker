@@ -67,11 +67,11 @@ void main() {
 
   test('a TTE quota says who allots it, in the berth list too', () {
     final String line = berthListLine(
-      oneBerth('HO').first.rows.first,
+      oneBerth('TTE').first.rows.first,
       stops,
       label,
     );
-    expect(line, contains('quota HO, TTE hi allot karta hai'));
+    expect(line, contains('quota TTE, TTE hi allot karta hai'));
   });
 
   test('an overnight leg is not negative', () {
