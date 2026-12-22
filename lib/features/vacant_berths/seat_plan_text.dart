@@ -89,7 +89,7 @@ String seatPlanText({
       while (j < to && !freeOnLeg(j)) {
         j++;
       }
-      buffer.writeln('$step. $fromLabel se ${label(route[j])}: khade raho.');
+      // Standing stays as a gap between sitting steps, not a line of its own.
       i = j;
     } else {
       buffer.writeln(
@@ -302,7 +302,6 @@ String fullPlanText({
     ..writeln();
 
   int sitting = 0;
-  int standing = 0;
   int changes = 0;
   String? lastCoach;
   for (final PlanStep step in steps) {
@@ -312,8 +311,6 @@ String fullPlanText({
         changes++;
       }
       lastCoach = step.coachName;
-    } else {
-      standing += step.minutes ?? 0;
     }
   }
   final int? totalMinutes = legMinutes(stops[from], stops[to]);
@@ -321,7 +318,6 @@ String fullPlanText({
   buffer.writeln(
     'Kul safar: ${totalMinutes == null ? 'samay pata nahi' : durationText(totalMinutes)}'
     ' · baithne ka samay: ${durationText(sitting).isEmpty ? 'koi nahi' : durationText(sitting)}'
-    ' · khade rehne ka samay: ${durationText(standing).isEmpty ? 'koi nahi' : durationText(standing)}'
     ' · dabba badalna: $changes baar',
   );
   buffer.writeln();
@@ -345,7 +341,8 @@ String fullPlanText({
         buffer.writeln('   ${label(step.to)} par ye berth chhodni hogi.');
       }
     } else {
-      buffer.writeln('$n. $where: koi berth khali nahi, khade raho.');
+      // Standing is obvious; it stays as the gap between two sitting steps.
+      continue;
     }
     n++;
   }

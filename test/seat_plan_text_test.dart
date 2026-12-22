@@ -53,7 +53,7 @@ void main() {
     expect(plan, contains(kPlanDisclaimer));
   });
 
-  test('a stretch with no free berth anywhere says to stand', () {
+  test('a stretch with no free berth leaves a gap, no stand line', () {
     final CoachVacancies c = coach('S4', <BerthRow>[
       BerthRow(
         coachName: 'S4',
@@ -73,7 +73,8 @@ void main() {
     );
 
     expect(plan, contains('1. LTT se TNA: dabba S4, berth 23'));
-    expect(plan, contains('2. TNA se TVC: khade raho.'));
+    // Standing is a gap between sitting steps, so no stand line appears.
+    expect(plan, isNot(contains('khade raho')));
   });
 
   test('a berth that began earlier still counts on this leg', () {
@@ -109,8 +110,7 @@ void main() {
     expect(plan, isNot(contains('khade raho')));
   });
 
-  test('consecutive stand legs become one line, and the type is not doubled',
-      () {
+  test('the type is not doubled and standing is not printed', () {
     const List<String> route2 = <String>['A', 'B', 'C', 'E', 'F'];
     final CoachVacancies c = coach('S4', <BerthRow>[
       BerthRow(
@@ -132,7 +132,7 @@ void main() {
 
     expect(plan, contains('1. A se B: dabba S4, berth 10 (Side Lower).'));
     // B to F is one stand line, not three.
-    expect(plan, contains('2. B se F: khade raho.'));
+    expect(plan, isNot(contains('khade raho')));
     expect(plan, isNot(contains('(Side Lower (R))')));
   });
 
@@ -185,7 +185,7 @@ void main() {
     );
 
     expect(plan, contains('Kuch dabbe padhe nahi gaye (2)'));
-    expect(plan, contains('khade raho'));
+    expect(plan, isNot(contains('khade raho')));
     expect(plan, isNot(contains('dabba ')));
   });
 
