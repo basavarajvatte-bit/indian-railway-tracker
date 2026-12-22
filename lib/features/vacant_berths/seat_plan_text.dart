@@ -178,10 +178,10 @@ String stretchDetail({
   }
   final String q = quota.trim().toUpperCase();
   if (q.isNotEmpty) {
-    if (q == 'GN' || q == 'TQ' || q == 'PT') {
-      parts.add('quota $q');
-    } else {
+    if (q == 'TTE') {
       parts.add('quota $q, TTE hi allot karta hai');
+    } else {
+      parts.add('quota $q');
     }
   }
   return parts.isEmpty ? '' : ' (${parts.join(', ')})';

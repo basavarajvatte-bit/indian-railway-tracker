@@ -35,8 +35,19 @@ void main() {
 
   test('a TTE quota says so', () {
     expect(
-      stretchDetail(minutes: 60, km: null, quota: 'HO'),
-      ' (1 ghante, quota HO, TTE hi allot karta hai)',
+      stretchDetail(minutes: 60, km: null, quota: 'TTE'),
+      ' (1 ghante, quota TTE, TTE hi allot karta hai)',
+    );
+  });
+
+  test('other quotas are printed as they are, with no note', () {
+    expect(
+      stretchDetail(minutes: null, km: null, quota: 'SS'),
+      ' (quota SS)',
+    );
+    expect(
+      stretchDetail(minutes: null, km: null, quota: 'GNRS'),
+      ' (quota GNRS)',
     );
   });
 }

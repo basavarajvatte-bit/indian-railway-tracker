@@ -14,9 +14,7 @@ class TimelineTheme {
 
   static const double cardRadius = 16;
 
-  /// A quota other than these three needs a TTE to allot the berth.
-  static bool needsTte(String quota) {
-    final String q = quota.trim().toUpperCase();
-    return q.isNotEmpty && q != 'GN' && q != 'TQ' && q != 'PT';
-  }
+  /// Only the TTE quota needs a TTE to allot the berth. Every other quota is
+  /// printed as the data gives it, with no meaning guessed.
+  static bool needsTte(String quota) => quota.trim().toUpperCase() == 'TTE';
 }
