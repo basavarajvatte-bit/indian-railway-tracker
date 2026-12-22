@@ -63,7 +63,7 @@ void main() {
   });
 
   test('a berth without time or distance keeps null, never zero', () {
-    final StationBerth plain = StationBerth(
+    const StationBerth plain = StationBerth(
       coachName: 'B1',
       berthNo: 9,
       typeName: 'Lower',
