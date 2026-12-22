@@ -5,11 +5,11 @@ import 'package:railpath/features/vacant_berths/route_timeline.dart';
 import 'package:railpath/features/vacant_berths/timeline_fullscreen.dart';
 
 List<TimelineStop> rows(int count) => <TimelineStop>[
-  for (int i = 0; i < count; i++)
-    TimelineStop(
-      stop: StopTime(code: 'S$i', day: 1, km: i * 10),
-    ),
-];
+      for (int i = 0; i < count; i++)
+        TimelineStop(
+          stop: StopTime(code: 'S$i', day: 1, km: i * 10),
+        ),
+    ];
 
 Widget harness({List<TimelineStop>? stops, void Function(String)? onPick}) {
   final List<TimelineStop> list = stops ?? rows(12);
