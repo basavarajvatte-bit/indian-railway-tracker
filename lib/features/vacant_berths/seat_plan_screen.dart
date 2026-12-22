@@ -34,6 +34,7 @@ import 'schedule_fallback.dart';
 import 'route_map_screen.dart';
 import 'route_timeline.dart';
 import 'seat_plan_text.dart';
+import 'station_vacancies.dart';
 
 /// The first seven characters of the commit this build came from, so a pasted
 /// report says exactly which APK produced it.
@@ -63,6 +64,7 @@ String buildSeatPlanReport({
   int passengerCount = 1,
   int? seatedCount,
   List<String> skippedCoaches = const <String>[],
+  List<String> skipped1a = const <String>[],
 }) {
   final StringBuffer buffer = StringBuffer()
     ..writeln('RailPath seat-plan debug')
@@ -91,6 +93,8 @@ String buildSeatPlanReport({
     ..writeln('read time: ${readSeconds ?? 0} seconds')
     ..writeln('passengers: $passengerCount')
     ..writeln('seated: ${seatedCount ?? 0} of $passengerCount')
+    ..writeln('skipped 1A coaches: ${skipped1a.length}'
+        '${skipped1a.isEmpty ? '' : ' (${skipped1a.join(', ')})'}')
     ..writeln('skipped SL coaches: ${skippedCoaches.length}'
         '${skippedCoaches.isEmpty ? '' : ' (${skippedCoaches.join(', ')})'}');
 
@@ -1133,6 +1137,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
             .where((ChartCoach c) => _seeSleeper || c.cls.toUpperCase() != 'SL')
             .length,
         skippedCoaches: _skippedCoaches,
+        skipped1a: skippedFirstAc(_coaches, seeFirstAc: _seeFirstAc),
         readSeconds: _readSeconds,
         pageTitle: _pageTitle,
         httpStatus: _error != null && _error!.contains('403') ? 403 : null,
@@ -1303,6 +1308,12 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                             child: RouteTimeline(
                               rows: buildTimeline(
                                 group: _currentGroup,
+                                vacanciesByStation: stationVacancies(
+                                  stops: _lastStops,
+                                  fromCode: _lastFrom,
+                                  toCode: _to.text.trim().toUpperCase(),
+                                  vacancies: _vacancies,
+                                ),
                                 stops: _visibleStops,
                                 vacancies: _vacancies,
                                 passedCodes: const <String>{},

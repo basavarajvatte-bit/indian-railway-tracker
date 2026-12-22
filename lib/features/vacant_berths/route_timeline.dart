@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/time_format.dart';
 import 'berth_parser.dart';
+import 'station_vacancies.dart';
 import 'group_planner.dart';
 import 'seat_plan_text.dart';
 import 'journey_planner.dart';
@@ -16,6 +17,7 @@ class TimelineStop {
     this.toCode,
     this.quota,
     this.seats = const <TimelineSeat>[],
+    this.vacantHere = const <StationBerth>[],
     this.isLive = false,
     this.passed = false,
   });
@@ -31,6 +33,9 @@ class TimelineStop {
 
   /// One entry per passenger who is sitting from this station onwards.
   final List<TimelineSeat> seats;
+
+  /// Berths free from this station onwards, cut at the destination.
+  final List<StationBerth> vacantHere;
   final bool isLive;
   final bool passed;
 
@@ -63,6 +68,8 @@ List<TimelineStop> buildTimeline({
   required Set<String> passedCodes,
   String? liveCode,
   GroupPlan? group,
+  Map<String, List<StationBerth>> vacanciesByStation =
+      const <String, List<StationBerth>>{},
 }) {
   final List<TimelineStop> out = <TimelineStop>[];
   for (final StopTime stop in stops) {
@@ -103,6 +110,7 @@ List<TimelineStop> buildTimeline({
     out.add(
       TimelineStop(
         seats: seats,
+        vacantHere: vacanciesByStation[stop.code] ?? const <StationBerth>[],
         stop: stop,
         coachName: best?.coachName,
         berthNo: best?.berth.berthNo,
@@ -131,6 +139,42 @@ class RouteTimeline extends StatelessWidget {
   final List<TimelineStop> rows;
   final String Function(String code) label;
   final void Function(String code)? onTap;
+
+  /// The full list for one station, in a sheet so the timeline stays short.
+  void _showBerths(BuildContext context, TimelineStop row) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (BuildContext context) => DraggableScrollableSheet(
+        expand: false,
+        builder: (BuildContext context, ScrollController controller) =>
+            ListView(
+          controller: controller,
+          padding: const EdgeInsets.all(16),
+          children: <Widget>[
+            Text(
+              '${label(row.stop.code)} · ${row.vacantHere.length} berth khali',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            for (final StationBerth berth in row.vacantHere)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  'Dabba ${berth.coachName} · Berth ${berth.berthNo} · '
+                  '${berth.typeName}: ${label(berth.fromCode)} se '
+                  '${label(berth.toCode)} tak khali'
+                  '${berth.minutes == null ? '' : ', ${berth.minutes} min'}'
+                  '${berth.km == null ? '' : ', ${berth.km} km'}'
+                  '${berth.quota == 'GN' || berth.quota == 'TQ' || berth.quota == 'PT' ? ', quota ${berth.quota}' : ', quota ${berth.quota}, TTE hi allot karta hai'}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -211,6 +255,19 @@ class RouteTimeline extends StatelessWidget {
                             '${rows[i].passed ? '  ·  nikal gayi' : ''}',
                             style: theme.textTheme.bodySmall,
                           ),
+                          if (rows[i].vacantHere.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: InkWell(
+                                onTap: () => _showBerths(context, rows[i]),
+                                child: Text(
+                                  '${rows[i].vacantHere.length} berth khali',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                              ),
+                            ),
                           if (rows[i].seats.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(top: 4),
