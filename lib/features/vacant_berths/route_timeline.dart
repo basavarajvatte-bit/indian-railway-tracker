@@ -164,10 +164,14 @@ class RouteTimeline extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: <Widget>[
-                    Text(formatClock(row.stop.arrival),
-                        style: const TextStyle(fontSize: 11)),
-                    Text(formatClock(row.stop.departure),
-                        style: const TextStyle(fontSize: 11)),
+                    Text(
+                      formatClock(row.stop.arrival),
+                      style: const TextStyle(fontSize: 11),
+                    ),
+                    Text(
+                      formatClock(row.stop.departure),
+                      style: const TextStyle(fontSize: 11),
+                    ),
                   ],
                 ),
               ),
@@ -243,8 +247,9 @@ class _StationCardState extends State<StationCard> {
                       widget.label(widget.row.stop.code),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -260,15 +265,17 @@ class _StationCardState extends State<StationCard> {
                     ),
                     child: Text(
                       '${berths.length} berth khali',
-                      style: theme.textTheme.labelSmall
-                          ?.copyWith(color: TimelineTheme.green),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: TimelineTheme.green,
+                      ),
                     ),
                   ),
               ],
             ),
             if (stationSubtitle(
-                    km: widget.row.stop.km, passed: widget.row.passed)
-                .isNotEmpty)
+              km: widget.row.stop.km,
+              passed: widget.row.passed,
+            ).isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
@@ -297,8 +304,9 @@ class _StationCardState extends State<StationCard> {
                       child: Text(
                         '${berth.coachName} · berth ${berth.berthNo} '
                         '(${berth.typeName})',
-                        style: theme.textTheme.labelSmall
-                            ?.copyWith(color: TimelineTheme.green),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: TimelineTheme.green,
+                        ),
                       ),
                     ),
                     Text(
@@ -313,8 +321,9 @@ class _StationCardState extends State<StationCard> {
                     if (TimelineTheme.needsTte(berth.quota))
                       Text(
                         'quota ${berth.quota}, TTE hi allot karta hai',
-                        style: theme.textTheme.labelSmall
-                            ?.copyWith(color: TimelineTheme.amber),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: TimelineTheme.amber,
+                        ),
                       ),
                   ],
                 ),
