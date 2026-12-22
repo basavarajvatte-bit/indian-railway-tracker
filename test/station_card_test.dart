@@ -120,7 +120,8 @@ void main() {
       ),
     );
     expect(find.textContaining('tak'), findsOneWidget);
-    expect(find.textContaining(' km'), findsNothing);
+    // The station line has its own 16 km; the berth chip must not add 75 km.
+    expect(find.textContaining('75 km'), findsNothing);
   });
 
   testWidgets('three stations give three cards', (WidgetTester tester) async {
