@@ -132,7 +132,7 @@ void main() {
               stop: const StopTime(code: 'A', day: 1, km: 0),
               vacantHere: <StationBerth>[berth(1)],
             ),
-            TimelineStop(stop: const StopTime(code: 'B', day: 1, km: 40)),
+            const TimelineStop(stop: StopTime(code: 'B', day: 1, km: 40)),
             TimelineStop(
               stop: const StopTime(code: 'C', day: 1, km: 90),
               vacantHere: <StationBerth>[berth(2)],
