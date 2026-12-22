@@ -19,10 +19,10 @@ class Station {
   bool get hasLocation => latitude != null && longitude != null;
 
   factory Station.fromJson(Map<String, dynamic> json) => Station(
-        code: (json['code'] as String).toUpperCase(),
-        name: json['name'] as String,
-        latitude: (json['latitude'] as num?)?.toDouble(),
-        longitude: (json['longitude'] as num?)?.toDouble(),
-        meta: DataMeta.fromJson(json['meta'] as Map<String, dynamic>),
-      );
+    code: (json['code'] as String).toUpperCase(),
+    name: json['name'] as String,
+    latitude: (json['latitude'] as num?)?.toDouble(),
+    longitude: (json['longitude'] as num?)?.toDouble(),
+    meta: DataMeta.fromJson(json['meta'] as Map<String, dynamic>),
+  );
 }

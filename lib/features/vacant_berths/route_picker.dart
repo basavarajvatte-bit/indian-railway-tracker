@@ -15,10 +15,12 @@ class RoutePicker {
     if (q.isEmpty) {
       return stops;
     }
-    return stops.where((StopTime stop) {
-      final String name = (names[stop.code] ?? '').toLowerCase();
-      return stop.code.toLowerCase().contains(q) || name.contains(q);
-    }).toList(growable: false);
+    return stops
+        .where((StopTime stop) {
+          final String name = (names[stop.code] ?? '').toLowerCase();
+          return stop.code.toLowerCase().contains(q) || name.contains(q);
+        })
+        .toList(growable: false);
   }
 
   /// A destination must come after the boarding station on this train.

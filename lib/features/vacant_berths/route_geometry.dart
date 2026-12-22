@@ -28,15 +28,22 @@ class RouteGeometry {
   }
 
   static Offset _catmullRom(
-      Offset p0, Offset p1, Offset p2, Offset p3, double t) {
+    Offset p0,
+    Offset p1,
+    Offset p2,
+    Offset p3,
+    double t,
+  ) {
     final double t2 = t * t;
     final double t3 = t2 * t;
-    final double x = 0.5 *
+    final double x =
+        0.5 *
         ((2 * p1.dx) +
             (-p0.dx + p2.dx) * t +
             (2 * p0.dx - 5 * p1.dx + 4 * p2.dx - p3.dx) * t2 +
             (-p0.dx + 3 * p1.dx - 3 * p2.dx + p3.dx) * t3);
-    final double y = 0.5 *
+    final double y =
+        0.5 *
         ((2 * p1.dy) +
             (-p0.dy + p2.dy) * t +
             (2 * p0.dy - 5 * p1.dy + 4 * p2.dy - p3.dy) * t2 +
@@ -55,7 +62,9 @@ class RouteGeometry {
 
   /// The point [distance] along the path, and the direction there.
   static ({Offset point, double angle})? at(
-      List<Offset> path, double distance) {
+    List<Offset> path,
+    double distance,
+  ) {
     if (path.length < 2) {
       return null;
     }
@@ -71,17 +80,14 @@ class RouteGeometry {
         final double t = ((distance - walked) / seg).clamp(0.0, 1.0);
         return (
           point: Offset.lerp(a, b, t)!,
-          angle: math.atan2(b.dy - a.dy, b.dx - a.dx)
+          angle: math.atan2(b.dy - a.dy, b.dx - a.dx),
         );
       }
       walked += seg;
     }
     final Offset a = path[path.length - 2];
     final Offset b = path.last;
-    return (
-      point: b,
-      angle: math.atan2(b.dy - a.dy, b.dx - a.dx),
-    );
+    return (point: b, angle: math.atan2(b.dy - a.dy, b.dx - a.dx));
   }
 
   /// Where each coach sits: [count] coaches, [gap] apart, behind the engine.

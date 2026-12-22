@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../core/time_format.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/railpack.dart';
@@ -107,7 +109,8 @@ class _TrainDetailScreenState extends ConsumerState<TrainDetailScreen> {
     final String hh = remindAt.hour.toString().padLeft(2, '0');
     final String mm = remindAt.minute.toString().padLeft(2, '0');
     messenger.showSnackBar(
-        SnackBar(content: Text(s.reminderSetAt(formatClock('$hh:$mm')))));
+      SnackBar(content: Text(s.reminderSetAt(formatClock('$hh:$mm')))),
+    );
   }
 
   @override
@@ -124,13 +127,14 @@ class _TrainDetailScreenState extends ConsumerState<TrainDetailScreen> {
           IconButton(
             tooltip: isFavourite ? s.removeFromFavourites : s.addToFavourites,
             icon: Icon(isFavourite ? Icons.star : Icons.star_border),
-            onPressed: () =>
-                ref.read(libraryControllerProvider.notifier).toggleFavourite(
-                      FavouriteTrain(
-                        number: widget.trainNumber,
-                        name: widget.trainName ?? widget.trainNumber,
-                      ),
-                    ),
+            onPressed: () => ref
+                .read(libraryControllerProvider.notifier)
+                .toggleFavourite(
+                  FavouriteTrain(
+                    number: widget.trainNumber,
+                    name: widget.trainName ?? widget.trainNumber,
+                  ),
+                ),
           ),
         ],
       ),
@@ -159,18 +163,19 @@ class _TrainDetailScreenState extends ConsumerState<TrainDetailScreen> {
                     Expanded(
                       child: FutureBuilder<RailPackMeta?>(
                         future: repository.meta(),
-                        builder: (
-                          BuildContext context,
-                          AsyncSnapshot<RailPackMeta?> meta,
-                        ) {
-                          if (meta.data == null) {
-                            return const SizedBox.shrink();
-                          }
-                          return Text(
-                            s.timetableFrom(meta.data!.snapshotDate),
-                            style: Theme.of(context).textTheme.bodySmall,
-                          );
-                        },
+                        builder:
+                            (
+                              BuildContext context,
+                              AsyncSnapshot<RailPackMeta?> meta,
+                            ) {
+                              if (meta.data == null) {
+                                return const SizedBox.shrink();
+                              }
+                              return Text(
+                                s.timetableFrom(meta.data!.snapshotDate),
+                                style: Theme.of(context).textTheme.bodySmall,
+                              );
+                            },
                       ),
                     ),
                     TextButton.icon(

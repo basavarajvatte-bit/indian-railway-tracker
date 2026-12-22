@@ -24,9 +24,13 @@ void main() {
   });
 
   test('a date time is shown in 12 hour form too', () {
-    expect(formatDateTime12(DateTime(2026, 12, 21, 14, 5)),
-        '2:05 PM · 21-12-2026');
-    expect(formatDateTime12(DateTime(2026, 12, 21, 0, 0)),
-        '12:00 AM · 21-12-2026');
+    expect(
+      formatDateTime12(DateTime(2026, 12, 21, 14, 5)),
+      '2:05 PM · 21-12-2026',
+    );
+    expect(
+      formatDateTime12(DateTime(2026, 12, 21, 0, 0)),
+      '12:00 AM · 21-12-2026',
+    );
   });
 }

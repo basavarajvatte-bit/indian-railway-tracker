@@ -27,10 +27,7 @@ void main() {
       stretchDetail(minutes: 130, km: 145, quota: 'GN'),
       ' (2 ghante 10 min, 145 km, quota GN)',
     );
-    expect(
-      stretchDetail(minutes: null, km: null, quota: 'TQ'),
-      ' (quota TQ)',
-    );
+    expect(stretchDetail(minutes: null, km: null, quota: 'TQ'), ' (quota TQ)');
   });
 
   test('a TTE quota says so', () {
@@ -41,10 +38,7 @@ void main() {
   });
 
   test('other quotas are printed as they are, with no note', () {
-    expect(
-      stretchDetail(minutes: null, km: null, quota: 'SS'),
-      ' (quota SS)',
-    );
+    expect(stretchDetail(minutes: null, km: null, quota: 'SS'), ' (quota SS)');
     expect(
       stretchDetail(minutes: null, km: null, quota: 'GNRS'),
       ' (quota GNRS)',

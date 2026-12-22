@@ -13,47 +13,71 @@ StationBerth berth(
   String quota = 'GN',
   int? minutes = 70,
   int? km = 75,
-}) =>
-    StationBerth(
-      coachName: 'B1',
-      berthNo: no,
-      typeName: 'Lower',
-      fromCode: 'TNA',
-      toCode: 'ROHA',
-      minutes: minutes,
-      km: km,
-      quota: quota,
-      wholeJourney: false,
-    );
+}) => StationBerth(
+  coachName: 'B1',
+  berthNo: no,
+  typeName: 'Lower',
+  fromCode: 'TNA',
+  toCode: 'ROHA',
+  minutes: minutes,
+  km: km,
+  quota: quota,
+  wholeJourney: false,
+);
 
 Widget wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
 
 void main() {
-  testWidgets('the pill shows how many berths are free', (WidgetTester tester) async {
-    await tester.pumpWidget(wrap(StationCard(
-      row: TimelineStop(stop: stop, vacantHere: <StationBerth>[berth(12), berth(13)]),
-      label: label,
-    )));
+  testWidgets('the pill shows how many berths are free', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(
+        StationCard(
+          row: TimelineStop(
+            stop: stop,
+            vacantHere: <StationBerth>[berth(12), berth(13)],
+          ),
+          label: label,
+        ),
+      ),
+    );
     expect(find.text('2 berth khali'), findsOneWidget);
     expect(find.text('Thane (TNA)'), findsOneWidget);
   });
 
   testWidgets('no berth means no pill', (WidgetTester tester) async {
-    await tester.pumpWidget(wrap(const StationCard(
-      row: TimelineStop(stop: stop),
-      label: label,
-    )));
+    await tester.pumpWidget(
+      wrap(
+        const StationCard(
+          row: TimelineStop(stop: stop),
+          label: label,
+        ),
+      ),
+    );
     expect(find.textContaining('berth khali'), findsNothing);
   });
 
-  testWidgets('three chips show and Pura dekho opens the rest', (WidgetTester tester) async {
-    await tester.pumpWidget(wrap(StationCard(
-      row: TimelineStop(
-        stop: stop,
-        vacantHere: <StationBerth>[berth(1), berth(2), berth(3), berth(4), berth(5)],
+  testWidgets('three chips show and Pura dekho opens the rest', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(
+        StationCard(
+          row: TimelineStop(
+            stop: stop,
+            vacantHere: <StationBerth>[
+              berth(1),
+              berth(2),
+              berth(3),
+              berth(4),
+              berth(5),
+            ],
+          ),
+          label: label,
+        ),
       ),
-      label: label,
-    )));
+    );
     expect(find.textContaining('berth 1 ('), findsOneWidget);
     expect(find.textContaining('berth 3 ('), findsOneWidget);
     expect(find.textContaining('berth 4 ('), findsNothing);
@@ -65,35 +89,57 @@ void main() {
   });
 
   testWidgets('the TTE quota carries the note', (WidgetTester tester) async {
-    await tester.pumpWidget(wrap(StationCard(
-      row: TimelineStop(stop: stop, vacantHere: <StationBerth>[berth(1, quota: 'TTE')]),
-      label: label,
-    )));
+    await tester.pumpWidget(
+      wrap(
+        StationCard(
+          row: TimelineStop(
+            stop: stop,
+            vacantHere: <StationBerth>[berth(1, quota: 'TTE')],
+          ),
+          label: label,
+        ),
+      ),
+    );
     expect(find.textContaining('TTE hi allot karta hai'), findsOneWidget);
   });
 
-  testWidgets('a missing time and distance leave those parts out',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(wrap(StationCard(
-      row: TimelineStop(
-        stop: stop,
-        vacantHere: <StationBerth>[berth(1, minutes: null, km: null)],
+  testWidgets('a missing time and distance leave those parts out', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(
+        StationCard(
+          row: TimelineStop(
+            stop: stop,
+            vacantHere: <StationBerth>[berth(1, minutes: null, km: null)],
+          ),
+          label: label,
+        ),
       ),
-      label: label,
-    )));
+    );
     expect(find.textContaining('tak'), findsOneWidget);
     expect(find.textContaining(' km'), findsNothing);
   });
 
   testWidgets('three stations give three cards', (WidgetTester tester) async {
-    await tester.pumpWidget(wrap(RouteTimeline(
-      rows: <TimelineStop>[
-        TimelineStop(stop: const StopTime(code: 'A', day: 1, km: 0), vacantHere: <StationBerth>[berth(1)]),
-        TimelineStop(stop: const StopTime(code: 'B', day: 1, km: 40)),
-        TimelineStop(stop: const StopTime(code: 'C', day: 1, km: 90), vacantHere: <StationBerth>[berth(2)]),
-      ],
-      label: label,
-    )));
+    await tester.pumpWidget(
+      wrap(
+        RouteTimeline(
+          rows: <TimelineStop>[
+            TimelineStop(
+              stop: const StopTime(code: 'A', day: 1, km: 0),
+              vacantHere: <StationBerth>[berth(1)],
+            ),
+            TimelineStop(stop: const StopTime(code: 'B', day: 1, km: 40)),
+            TimelineStop(
+              stop: const StopTime(code: 'C', day: 1, km: 90),
+              vacantHere: <StationBerth>[berth(2)],
+            ),
+          ],
+          label: label,
+        ),
+      ),
+    );
     expect(find.byType(StationCard), findsNWidgets(3));
     expect(find.text('1 berth khali'), findsNWidgets(2));
   });

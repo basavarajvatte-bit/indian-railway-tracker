@@ -13,27 +13,27 @@ const List<StopTime> stops = <StopTime>[
 String label(String code) => code;
 
 List<CoachVacancies> oneBerth(String quota) => <CoachVacancies>[
-      CoachVacancies(
+  CoachVacancies(
+    coachName: 'B1',
+    rows: <BerthRow>[
+      BerthRow(
         coachName: 'B1',
-        rows: <BerthRow>[
-          BerthRow(
-            coachName: 'B1',
-            berth: const Berth(
-              berthNo: 1,
-              berthCode: 'L',
-              from: 'BCT',
-              to: 'DD',
-              enabled: true,
-              cabin: null,
-              splits: <BerthSplit>[],
-            ),
-            segments: <VacantSegment>[
-              VacantSegment(from: 'BCT', to: 'DD', quota: quota),
-            ],
-          ),
+        berth: const Berth(
+          berthNo: 1,
+          berthCode: 'L',
+          from: 'BCT',
+          to: 'DD',
+          enabled: true,
+          cabin: null,
+          splits: <BerthSplit>[],
+        ),
+        segments: <VacantSegment>[
+          VacantSegment(from: 'BCT', to: 'DD', quota: quota),
         ],
       ),
-    ];
+    ],
+  ),
+];
 
 void main() {
   test('the totals line carries the total, sitting and standing time', () {

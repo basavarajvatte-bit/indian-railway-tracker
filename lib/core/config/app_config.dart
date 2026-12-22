@@ -10,8 +10,10 @@ class AppConfig {
   /// speed bump for casual abuse, not a secret.
   static const String installId = 'railpath-android';
 
-  static const String gitSha =
-      String.fromEnvironment('GIT_SHA', defaultValue: 'local');
+  static const String gitSha = String.fromEnvironment(
+    'GIT_SHA',
+    defaultValue: 'local',
+  );
 
   static const String appVersion = '0.30.0+56';
 

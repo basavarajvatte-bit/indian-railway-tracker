@@ -31,16 +31,16 @@ class Train {
   final DataMeta meta;
 
   factory Train.fromJson(Map<String, dynamic> json) => Train(
-        number: json['number'] as String,
-        name: json['name'] as String,
-        category: json['category'] as String? ?? 'Unknown',
-        fromCode: json['fromCode'] as String,
-        toCode: json['toCode'] as String,
-        departure: json['departure'] as String? ?? '--:--',
-        arrival: json['arrival'] as String? ?? '--:--',
-        runningDays: (json['runningDays'] as List<dynamic>? ?? <dynamic>[])
-            .map((dynamic d) => d as int)
-            .toList(growable: false),
-        meta: DataMeta.fromJson(json['meta'] as Map<String, dynamic>),
-      );
+    number: json['number'] as String,
+    name: json['name'] as String,
+    category: json['category'] as String? ?? 'Unknown',
+    fromCode: json['fromCode'] as String,
+    toCode: json['toCode'] as String,
+    departure: json['departure'] as String? ?? '--:--',
+    arrival: json['arrival'] as String? ?? '--:--',
+    runningDays: (json['runningDays'] as List<dynamic>? ?? <dynamic>[])
+        .map((dynamic d) => d as int)
+        .toList(growable: false),
+    meta: DataMeta.fromJson(json['meta'] as Map<String, dynamic>),
+  );
 }

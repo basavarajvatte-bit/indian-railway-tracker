@@ -114,13 +114,14 @@ GroupPlan planForPassengers({
   }
 
   final List<PassengerPlan> plans = List<PassengerPlan>.filled(
-      n,
-      const PassengerPlan(
-        label: '',
-        steps: <PlanStep>[],
-        standingMinutes: 0,
-        sittingMinutes: 0,
-      ));
+    n,
+    const PassengerPlan(
+      label: '',
+      steps: <PlanStep>[],
+      standingMinutes: 0,
+      sittingMinutes: 0,
+    ),
+  );
   final Set<Reserved> reserved = <Reserved>{};
   for (final int index in order) {
     final PassengerPlan plan = _planOne(
@@ -146,8 +147,10 @@ GroupPlan planForPassengers({
     }
   }
 
-  final int totalStanding =
-      plans.fold(0, (int sum, PassengerPlan p) => sum + p.standingMinutes);
+  final int totalStanding = plans.fold(
+    0,
+    (int sum, PassengerPlan p) => sum + p.standingMinutes,
+  );
   final int seated = plans.where((PassengerPlan p) => p.seated).length;
   return GroupPlan(
     passengers: plans,
@@ -241,10 +244,12 @@ PassengerPlan _planOne({
     for (final CoachVacancies coach in vacancies) {
       for (final BerthRow row in coach.rows) {
         for (final VacantSegment segment in row.segments) {
-          final int sFrom =
-              stops.indexWhere((StopTime s) => s.code == segment.from);
-          final int sTo =
-              stops.indexWhere((StopTime s) => s.code == segment.to);
+          final int sFrom = stops.indexWhere(
+            (StopTime s) => s.code == segment.from,
+          );
+          final int sTo = stops.indexWhere(
+            (StopTime s) => s.code == segment.to,
+          );
           if (sFrom < 0 || sTo < 0 || sTo <= sFrom) {
             continue;
           }
@@ -282,32 +287,33 @@ PassengerPlan _planOne({
     }
     if (best == null) {
       final int j = i + 1;
-      steps.add(PlanStep(
-        from: stops[i].code,
-        to: stops[j].code,
-        minutes: legMinutes(stops[i], stops[j]),
-        km: kmBetween(stops[i], stops[j]),
-      ));
+      steps.add(
+        PlanStep(
+          from: stops[i].code,
+          to: stops[j].code,
+          minutes: legMinutes(stops[i], stops[j]),
+          km: kmBetween(stops[i], stops[j]),
+        ),
+      );
       i = j;
       continue;
     }
-    final VacantSegment segment = best.segments.firstWhere(
-      (VacantSegment s) {
-        final int sFrom = stops.indexWhere((StopTime x) => x.code == s.from);
-        return sFrom <= i;
-      },
-      orElse: () => best!.segments.first,
+    final VacantSegment segment = best.segments.firstWhere((VacantSegment s) {
+      final int sFrom = stops.indexWhere((StopTime x) => x.code == s.from);
+      return sFrom <= i;
+    }, orElse: () => best!.segments.first);
+    steps.add(
+      PlanStep(
+        from: stops[i].code,
+        to: stops[bestEnd].code,
+        minutes: legMinutes(stops[i], stops[bestEnd]),
+        km: kmBetween(stops[i], stops[bestEnd]),
+        coachName: best.coachName,
+        berthNo: best.berth.berthNo,
+        typeName: best.berth.typeName,
+        quota: segment.quota,
+      ),
     );
-    steps.add(PlanStep(
-      from: stops[i].code,
-      to: stops[bestEnd].code,
-      minutes: legMinutes(stops[i], stops[bestEnd]),
-      km: kmBetween(stops[i], stops[bestEnd]),
-      coachName: best.coachName,
-      berthNo: best.berth.berthNo,
-      typeName: best.berth.typeName,
-      quota: segment.quota,
-    ));
     previous = best;
     i = bestEnd;
   }

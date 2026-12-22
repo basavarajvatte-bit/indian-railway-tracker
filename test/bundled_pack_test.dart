@@ -42,8 +42,8 @@ void main() {
   });
 
   test('a gzipped pack is unpacked into a readable database', () async {
-    final List<int> raw =
-        File('test/fixtures/railpack.sqlite').readAsBytesSync();
+    final List<int> raw = File('test/fixtures/railpack.sqlite')
+        .readAsBytesSync();
     final Uint8List gz = Uint8List.fromList(gzip.encode(raw));
     final File target = File('${temp.path}/railpack.sqlite');
 

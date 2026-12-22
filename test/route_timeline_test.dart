@@ -64,20 +64,26 @@ void main() {
     expect(rows.last.passed, isFalse);
   });
 
-  test('two passengers at one station give two chips, one of them standing',
-      () {
-    const List<StopTime> longStops = <StopTime>[
-      StopTime(code: 'TNA', day: 1, departure: '11:57', km: 16),
-      StopTime(
-          code: 'PNVL', day: 1, arrival: '12:37', departure: '12:59', km: 49),
-      StopTime(code: 'ROHA', day: 1, arrival: '14:42', km: 124),
-    ];
-    const GroupPlan group = GroupPlan(
-      passengers: <PassengerPlan>[
-        PassengerPlan(
-          label: 'P1',
-          steps: <PlanStep>[
-            PlanStep(
+  test(
+    'two passengers at one station give two chips, one of them standing',
+    () {
+      const List<StopTime> longStops = <StopTime>[
+        StopTime(code: 'TNA', day: 1, departure: '11:57', km: 16),
+        StopTime(
+          code: 'PNVL',
+          day: 1,
+          arrival: '12:37',
+          departure: '12:59',
+          km: 49,
+        ),
+        StopTime(code: 'ROHA', day: 1, arrival: '14:42', km: 124),
+      ];
+      const GroupPlan group = GroupPlan(
+        passengers: <PassengerPlan>[
+          PassengerPlan(
+            label: 'P1',
+            steps: <PlanStep>[
+              PlanStep(
                 from: 'TNA',
                 to: 'PNVL',
                 minutes: 40,
@@ -85,36 +91,38 @@ void main() {
                 coachName: 'B2',
                 berthNo: 14,
                 typeName: 'Lower',
-                quota: 'GN'),
-          ],
-          standingMinutes: 0,
-          sittingMinutes: 40,
-        ),
-        PassengerPlan(
-          label: 'P2',
-          steps: <PlanStep>[
-            PlanStep(from: 'TNA', to: 'PNVL', minutes: 40, km: 33),
-          ],
-          standingMinutes: 40,
-          sittingMinutes: 0,
-        ),
-      ],
-      totalStandingMinutes: 40,
-      note: '',
-    );
+                quota: 'GN',
+              ),
+            ],
+            standingMinutes: 0,
+            sittingMinutes: 40,
+          ),
+          PassengerPlan(
+            label: 'P2',
+            steps: <PlanStep>[
+              PlanStep(from: 'TNA', to: 'PNVL', minutes: 40, km: 33),
+            ],
+            standingMinutes: 40,
+            sittingMinutes: 0,
+          ),
+        ],
+        totalStandingMinutes: 40,
+        note: '',
+      );
 
-    final List<TimelineStop> rows = buildTimeline(
-      stops: longStops,
-      vacancies: const <CoachVacancies>[],
-      passedCodes: const <String>{},
-      group: group,
-    );
+      final List<TimelineStop> rows = buildTimeline(
+        stops: longStops,
+        vacancies: const <CoachVacancies>[],
+        passedCodes: const <String>{},
+        group: group,
+      );
 
-    expect(rows.first.seats, hasLength(2));
-    expect(rows.first.seats.first.text, contains('P1'));
-    expect(rows.first.seats.first.text, contains('B2/14'));
-    expect(rows.first.seats.last.text, contains('P2'));
-    expect(rows.first.seats.last.text, contains('khada'));
-    expect(rows[1].seats, isEmpty);
-  });
+      expect(rows.first.seats, hasLength(2));
+      expect(rows.first.seats.first.text, contains('P1'));
+      expect(rows.first.seats.first.text, contains('B2/14'));
+      expect(rows.first.seats.last.text, contains('P2'));
+      expect(rows.first.seats.last.text, contains('khada'));
+      expect(rows[1].seats, isEmpty);
+    },
+  );
 }

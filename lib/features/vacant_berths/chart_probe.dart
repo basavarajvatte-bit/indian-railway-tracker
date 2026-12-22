@@ -94,7 +94,7 @@ class ProbeReport {
 /// than once, and never treats a failure as success.
 class ChartProbe {
   ChartProbe({http.Client? client, this.timeout = const Duration(seconds: 20)})
-      : _client = client ?? http.Client();
+    : _client = client ?? http.Client();
 
   final http.Client _client;
   final Duration timeout;
@@ -102,10 +102,10 @@ class ChartProbe {
   static const String host = 'www.irctc.co.in';
 
   List<String> endpointsFor(String trainNumber, String date) => <String>[
-        '/online-charts/api/trainComposition?trainNo=$trainNumber',
-        '/online-charts/api/coachComposition?trainNo=$trainNumber',
-        '/online-charts/api/vacantBerth?trainNo=$trainNumber&journeyDate=$date',
-      ];
+    '/online-charts/api/trainComposition?trainNo=$trainNumber',
+    '/online-charts/api/coachComposition?trainNo=$trainNumber',
+    '/online-charts/api/vacantBerth?trainNo=$trainNumber&journeyDate=$date',
+  ];
 
   Future<ProbeReport> run({
     required String trainNumber,
@@ -134,12 +134,14 @@ class ChartProbe {
 
     for (int attempt = 1; attempt <= 2; attempt++) {
       try {
-        final http.Response response = await _client.get(
-          uri,
-          headers: const <String, String>{
-            'accept': 'application/json, text/plain, */*',
-          },
-        ).timeout(timeout);
+        final http.Response response = await _client
+            .get(
+              uri,
+              headers: const <String, String>{
+                'accept': 'application/json, text/plain, */*',
+              },
+            )
+            .timeout(timeout);
 
         final _Shape shape = _readShape(response.body);
         return ProbeResult(

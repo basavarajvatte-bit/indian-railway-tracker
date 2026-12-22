@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/time_format.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -74,16 +75,18 @@ class _TrainSearchScreenState extends ConsumerState<TrainSearchScreen> {
       _total = null;
     });
     try {
-      await ref.read(trainRepositoryProvider).downloadPack(
-        onProgress: (int received, int? total) {
-          if (mounted) {
-            setState(() {
-              _received = received;
-              _total = total;
-            });
-          }
-        },
-      );
+      await ref
+          .read(trainRepositoryProvider)
+          .downloadPack(
+            onProgress: (int received, int? total) {
+              if (mounted) {
+                setState(() {
+                  _received = received;
+                  _total = total;
+                });
+              }
+            },
+          );
       if (!mounted) {
         return;
       }
@@ -157,8 +160,8 @@ class _TrainSearchScreenState extends ConsumerState<TrainSearchScreen> {
         final List<Train> trains = snapshot.data ?? const <Train>[];
         if (trains.isEmpty) {
           // A number that is not in the pack is not "nothing found": say why.
-          final bool looksLikeNumber =
-              RegExp(r'^[0-9]{4,5}$').hasMatch(_lastQuery);
+          final bool looksLikeNumber = RegExp(r'^[0-9]{4,5}$')
+              .hasMatch(_lastQuery);
           return EmptyView(
             message: looksLikeNumber ? s.trainNotInPack : s.noResults,
           );
@@ -221,8 +224,9 @@ class _PackCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppStrings s = AppStrings.of(context);
     final ThemeData theme = Theme.of(context);
-    final double? progress =
-        total != null && total! > 0 ? received / total! : null;
+    final double? progress = total != null && total! > 0
+        ? received / total!
+        : null;
 
     return Padding(
       padding: const EdgeInsets.all(24),

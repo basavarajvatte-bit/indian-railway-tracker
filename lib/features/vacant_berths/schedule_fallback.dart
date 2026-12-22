@@ -51,7 +51,7 @@ class ScheduleParser {
     'lng',
     'lon',
     'long',
-    'longitude'
+    'longitude',
   ];
 
   /// A coordinate from the stop itself or from its nested `station` object.
@@ -103,7 +103,8 @@ class ScheduleParser {
           lat: _double(node, _latKeys),
           lng: _double(node, _lngKeys),
           code: code.toUpperCase(),
-          day: _int(node, _departureDayKeys) ??
+          day:
+              _int(node, _departureDayKeys) ??
               _int(node, _arrivalDayKeys) ??
               _int(node, _dayKeys) ??
               1,
@@ -250,8 +251,9 @@ List<StopTime> stoppingStops(List<StopTime> stops, {List<int?>? haltMinutes}) {
     final StopTime stop = stops[i];
     final bool first = i == 0;
     final bool last = i == stops.length - 1;
-    final int? halt =
-        haltMinutes != null && i < haltMinutes.length ? haltMinutes[i] : null;
+    final int? halt = haltMinutes != null && i < haltMinutes.length
+        ? haltMinutes[i]
+        : null;
     if (first || last) {
       out.add(stop);
       continue;

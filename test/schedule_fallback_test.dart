@@ -47,9 +47,7 @@ void main() {
     final Map<String, dynamic> payload = <String, dynamic>{
       'data': <String, dynamic>{
         'data': <String, dynamic>{
-          'train': <String, dynamic>{
-            'coachPosition': 'ENG-SLRD-GEN-S1-S2',
-          },
+          'train': <String, dynamic>{'coachPosition': 'ENG-SLRD-GEN-S1-S2'},
           'route': <dynamic>[
             <String, dynamic>{
               'sequence': 1,
@@ -127,7 +125,7 @@ void main() {
           'station': <String, dynamic>{
             'code': 'SUR',
             'lat': 17.6599,
-            'lng': 75.9064
+            'lng': 75.9064,
           },
           'isHalt': true,
           'departure': '20:00',

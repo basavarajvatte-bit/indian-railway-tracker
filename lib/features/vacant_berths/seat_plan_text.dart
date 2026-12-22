@@ -241,10 +241,12 @@ String fullPlanText({
     for (final CoachVacancies coach in vacancies) {
       for (final BerthRow row in coach.rows) {
         for (final VacantSegment segment in row.segments) {
-          final int sFrom =
-              stops.indexWhere((StopTime s) => s.code == segment.from);
-          final int sTo =
-              stops.indexWhere((StopTime s) => s.code == segment.to);
+          final int sFrom = stops.indexWhere(
+            (StopTime s) => s.code == segment.from,
+          );
+          final int sTo = stops.indexWhere(
+            (StopTime s) => s.code == segment.to,
+          );
           if (sFrom < 0 || sTo < 0 || sTo <= sFrom) {
             continue;
           }
@@ -347,8 +349,9 @@ String fullPlanText({
     n++;
   }
 
-  final List<PlanStep> sittingSteps =
-      steps.where((PlanStep s) => s.isSitting).toList(growable: false);
+  final List<PlanStep> sittingSteps = steps
+      .where((PlanStep s) => s.isSitting)
+      .toList(growable: false);
   if (sittingSteps.isNotEmpty) {
     buffer
       ..writeln()
@@ -390,10 +393,12 @@ String berthListLine(
   for (final VacantSegment segment in row.segments) {
     final int i = stops.indexWhere((StopTime s) => s.code == segment.from);
     final int j = stops.indexWhere((StopTime s) => s.code == segment.to);
-    final int? minutes =
-        (i >= 0 && j >= 0 && j > i) ? legMinutes(stops[i], stops[j]) : null;
-    final int? km =
-        (i >= 0 && j >= 0 && j > i) ? _kmBetween(stops[i], stops[j]) : null;
+    final int? minutes = (i >= 0 && j >= 0 && j > i)
+        ? legMinutes(stops[i], stops[j])
+        : null;
+    final int? km = (i >= 0 && j >= 0 && j > i)
+        ? _kmBetween(stops[i], stops[j])
+        : null;
     parts.add(
       '${label(segment.from)} se ${label(segment.to)} tak khali'
       '${stretchDetail(minutes: minutes, km: km, quota: segment.quota)}',

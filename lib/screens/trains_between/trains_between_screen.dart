@@ -54,13 +54,15 @@ class _TrainsBetweenScreenState extends ConsumerState<TrainsBetweenScreen> {
       _received = 0;
     });
     try {
-      await ref.read(trainRepositoryProvider).downloadPack(
-        onProgress: (int received, int? total) {
-          if (mounted) {
-            setState(() => _received = received);
-          }
-        },
-      );
+      await ref
+          .read(trainRepositoryProvider)
+          .downloadPack(
+            onProgress: (int received, int? total) {
+              if (mounted) {
+                setState(() => _received = received);
+              }
+            },
+          );
       if (mounted) {
         setState(() => _downloading = false);
         _load();
@@ -82,63 +84,64 @@ class _TrainsBetweenScreenState extends ConsumerState<TrainsBetweenScreen> {
       appBar: AppBar(title: Text(s.searchResults)),
       body: FutureBuilder<List<TrainsBetweenResult>>(
         future: _results,
-        builder: (
-          BuildContext context,
-          AsyncSnapshot<List<TrainsBetweenResult>> snapshot,
-        ) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const LoadingView();
-          }
-          if (snapshot.hasError) {
-            final Object error = snapshot.error!;
-            if (error is DataUnavailableFailure) {
-              return _PackCard(
-                downloading: _downloading,
-                received: _received,
-                onDownload: _download,
-              );
-            }
-            return ErrorView(
-              message: error is AppFailure ? error.message : s.errorGeneric,
-              onRetry: _load,
-            );
-          }
-          final List<TrainsBetweenResult> rows =
-              snapshot.data ?? const <TrainsBetweenResult>[];
-          return ListView.separated(
-            padding: const EdgeInsets.only(bottom: 24),
-            itemCount: rows.isEmpty ? 2 : rows.length + 1,
-            separatorBuilder: (_, __) => const Divider(height: 1),
-            itemBuilder: (BuildContext context, int index) {
-              if (index == 0) {
-                return _Header(
-                  fromCode: widget.fromCode,
-                  toCode: widget.toCode,
-                  fromName: widget.fromName,
-                  toName: widget.toName,
+        builder:
+            (
+              BuildContext context,
+              AsyncSnapshot<List<TrainsBetweenResult>> snapshot,
+            ) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const LoadingView();
+              }
+              if (snapshot.hasError) {
+                final Object error = snapshot.error!;
+                if (error is DataUnavailableFailure) {
+                  return _PackCard(
+                    downloading: _downloading,
+                    received: _received,
+                    onDownload: _download,
+                  );
+                }
+                return ErrorView(
+                  message: error is AppFailure ? error.message : s.errorGeneric,
+                  onRetry: _load,
                 );
               }
-              if (rows.isEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    s.noTrainsBetween,
-                    textAlign: TextAlign.center,
-                  ),
-                );
-              }
-              final TrainsBetweenResult row = rows[index - 1];
-              return _ResultRow(
-                row: row,
-                fromCode: widget.fromCode,
-                toCode: widget.toCode,
-                onTap: () => context.push(
-                  Routes.train(row.train.number, name: row.train.name),
-                ),
+              final List<TrainsBetweenResult> rows =
+                  snapshot.data ?? const <TrainsBetweenResult>[];
+              return ListView.separated(
+                padding: const EdgeInsets.only(bottom: 24),
+                itemCount: rows.isEmpty ? 2 : rows.length + 1,
+                separatorBuilder: (_, __) => const Divider(height: 1),
+                itemBuilder: (BuildContext context, int index) {
+                  if (index == 0) {
+                    return _Header(
+                      fromCode: widget.fromCode,
+                      toCode: widget.toCode,
+                      fromName: widget.fromName,
+                      toName: widget.toName,
+                    );
+                  }
+                  if (rows.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        s.noTrainsBetween,
+                        textAlign: TextAlign.center,
+                      ),
+                    );
+                  }
+                  final TrainsBetweenResult row = rows[index - 1];
+                  return _ResultRow(
+                    row: row,
+                    fromCode: widget.fromCode,
+                    toCode: widget.toCode,
+                    onTap: () => context.push(
+                      Routes.train(row.train.number, name: row.train.name),
+                    ),
+                  );
+                },
               );
             },
-          );
-        },
       ),
     );
   }

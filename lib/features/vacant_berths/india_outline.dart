@@ -20,14 +20,19 @@ class IndiaOutline {
       throw const FormatException('outline needs bbox and rings');
     }
     return IndiaOutline(
-      bbox:
-          box.map((Object? v) => (v as num).toDouble()).toList(growable: false),
+      bbox: box
+          .map((Object? v) => (v as num).toDouble())
+          .toList(growable: false),
       rings: ringList
-          .map((Object? ring) => (ring as List<dynamic>)
-              .map((Object? point) => (point as List<dynamic>)
-                  .map((Object? v) => (v as num).toDouble())
-                  .toList(growable: false))
-              .toList(growable: false))
+          .map(
+            (Object? ring) => (ring as List<dynamic>)
+                .map(
+                  (Object? point) => (point as List<dynamic>)
+                      .map((Object? v) => (v as num).toDouble())
+                      .toList(growable: false),
+                )
+                .toList(growable: false),
+          )
           .toList(growable: false),
     );
   }

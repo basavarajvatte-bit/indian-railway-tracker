@@ -11,7 +11,7 @@ const List<String> list12952 = <String>[
   'RTM',
   'BRC',
   'ST',
-  'BCT'
+  'BCT',
 ];
 
 const List<String> list16345 = <String>[
@@ -75,8 +75,9 @@ void main() {
       s('BCT', '08:35', null),
     ];
 
-    final List<String> kept =
-        stoppingStops(stops).map((StopTime x) => x.code).toList();
+    final List<String> kept = stoppingStops(stops)
+        .map((StopTime x) => x.code)
+        .toList();
 
     expect(kept, list12952);
     expect(kept, isNot(contains('NZM')));
@@ -105,9 +106,10 @@ void main() {
       s('C', null, null),
       s('D', '12:00'),
     ];
-    expect(
-      stoppingStops(stops).map((StopTime x) => x.code).toList(),
-      <String>['A', 'B', 'D'],
-    );
+    expect(stoppingStops(stops).map((StopTime x) => x.code).toList(), <String>[
+      'A',
+      'B',
+      'D',
+    ]);
   });
 }

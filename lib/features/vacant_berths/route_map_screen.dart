@@ -34,8 +34,9 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
 
   Future<void> _load() async {
     try {
-      final String raw =
-          await rootBundle.loadString('assets/data/india_outline.json');
+      final String raw = await rootBundle.loadString(
+        'assets/data/india_outline.json',
+      );
       if (mounted) {
         setState(() => _outline = IndiaOutline.parse(raw));
       }
@@ -56,49 +57,49 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
       body: _error != null
           ? Center(child: Text(_error!))
           : outline == null
-              ? const Center(child: CircularProgressIndicator())
-              : Column(
-                  children: <Widget>[
-                    Expanded(
-                      child: InteractiveViewer(
-                        minScale: 1,
-                        maxScale: 8,
-                        onInteractionUpdate: (ScaleUpdateDetails d) =>
-                            setState(() => _scale = d.scale),
-                        child: RepaintBoundary(
-                          child: CustomPaint(
-                            painter: RouteMapPainter(
-                              outline: outline,
-                              stops: widget.stops,
-                              showLabels: _scale > 1.6,
-                              label: StationLabels.label,
-                              colours: theme.colorScheme,
-                            ),
-                            child: const SizedBox.expand(),
-                          ),
+          ? const Center(child: CircularProgressIndicator())
+          : Column(
+              children: <Widget>[
+                Expanded(
+                  child: InteractiveViewer(
+                    minScale: 1,
+                    maxScale: 8,
+                    onInteractionUpdate: (ScaleUpdateDetails d) =>
+                        setState(() => _scale = d.scale),
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: RouteMapPainter(
+                          outline: outline,
+                          stops: widget.stops,
+                          showLabels: _scale > 1.6,
+                          label: StationLabels.label,
+                          colours: theme.colorScheme,
                         ),
+                        child: const SizedBox.expand(),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        children: <Widget>[
-                          if (missing > 0)
-                            Text(
-                              '$missing stations ki location nahi mili',
-                              style: theme.textTheme.bodySmall,
-                            ),
-                          Text(
-                            'Rail line ka andaza, asli patri nahi. '
-                            'Made with Natural Earth.',
-                            style: theme.textTheme.bodySmall,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    children: <Widget>[
+                      if (missing > 0)
+                        Text(
+                          '$missing stations ki location nahi mili',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      Text(
+                        'Rail line ka andaza, asli patri nahi. '
+                        'Made with Natural Earth.',
+                        style: theme.textTheme.bodySmall,
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }
@@ -135,8 +136,12 @@ class RouteMapPainter extends CustomPainter {
       }
       final Path path = Path();
       for (int i = 0; i < ring.length; i++) {
-        final Offset p =
-            outline.project(ring[i][0], ring[i][1], size.width, size.height);
+        final Offset p = outline.project(
+          ring[i][0],
+          ring[i][1],
+          size.width,
+          size.height,
+        );
         i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
       }
       path.close();
@@ -146,8 +151,10 @@ class RouteMapPainter extends CustomPainter {
 
     final List<StopTime> points = drawable;
     final List<Offset> route = points
-        .map((StopTime s) =>
-            outline.project(s.lng!, s.lat!, size.width, size.height))
+        .map(
+          (StopTime s) =>
+              outline.project(s.lng!, s.lat!, size.width, size.height),
+        )
         .toList(growable: false);
 
     if (route.length >= 2) {

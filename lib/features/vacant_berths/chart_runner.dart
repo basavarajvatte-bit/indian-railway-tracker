@@ -89,8 +89,8 @@ class ChartRunner {
     this.controller, {
     ChartRateLimiter? limiter,
     Future<void> Function(String script)? jsRunner,
-  })  : _limiter = limiter ?? ChartRateLimiter(),
-        _jsRunner = jsRunner;
+  }) : _limiter = limiter ?? ChartRateLimiter(),
+       _jsRunner = jsRunner;
 
   static const String channel = 'RailPathChart';
 
@@ -152,7 +152,8 @@ class ChartRunner {
       final double secs =
           DateTime.now().difference(_currentStartedAt).inMilliseconds / 1000;
       log.add(
-          '${answer.path} -> ${answer.status} (${secs.toStringAsFixed(1)}s)');
+        '${answer.path} -> ${answer.status} (${secs.toStringAsFixed(1)}s)',
+      );
       pending.complete(answer);
     } on FormatException {
       log.add('unreadable answer -> 0');
@@ -170,7 +171,11 @@ class ChartRunner {
     Duration timeout = const Duration(seconds: 45),
   }) async {
     ChartAnswer answer = await _once(
-        path: path, body: body, timeout: timeout, matchKey: matchKey);
+      path: path,
+      body: body,
+      timeout: timeout,
+      matchKey: matchKey,
+    );
 
     // One retry, and only for a timeout or a status 0. A refusal is never
     // retried.

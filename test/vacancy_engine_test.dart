@@ -3,9 +3,9 @@ import 'package:railpath/features/vacant_berths/models.dart';
 import 'package:railpath/features/vacant_berths/vacancy_engine.dart';
 
 List<StopPoint> stops(int count) => List<StopPoint>.generate(
-      count,
-      (int i) => StopPoint(code: 'S$i', km: i * 100),
-    );
+  count,
+  (int i) => StopPoint(code: 'S$i', km: i * 100),
+);
 
 void main() {
   group('vacant segments', () {

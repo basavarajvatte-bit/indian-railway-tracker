@@ -81,10 +81,10 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   static String _themeLabel(AppStrings s, ThemeMode mode) => switch (mode) {
-        ThemeMode.system => s.themeSystem,
-        ThemeMode.light => s.themeLight,
-        ThemeMode.dark => s.themeDark,
-      };
+    ThemeMode.system => s.themeSystem,
+    ThemeMode.light => s.themeLight,
+    ThemeMode.dark => s.themeDark,
+  };
 }
 
 class _SectionHeader extends StatelessWidget {
@@ -98,9 +98,7 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
       child: Text(
         title,
-        style: Theme.of(context)
-            .textTheme
-            .labelLarge
+        style: Theme.of(context).textTheme.labelLarge
             ?.copyWith(color: Theme.of(context).colorScheme.primary),
       ),
     );

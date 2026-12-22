@@ -3,12 +3,18 @@ import 'package:railpath/features/vacant_berths/irctc_cooldown.dart';
 
 void main() {
   test('an active cool-down means the lookup does not start', () {
-    expect(shouldStartLookup(cooldownActive: true, alreadyRunning: false),
-        isFalse);
-    expect(shouldStartLookup(cooldownActive: false, alreadyRunning: false),
-        isTrue);
-    expect(shouldStartLookup(cooldownActive: false, alreadyRunning: true),
-        isFalse);
+    expect(
+      shouldStartLookup(cooldownActive: true, alreadyRunning: false),
+      isFalse,
+    );
+    expect(
+      shouldStartLookup(cooldownActive: false, alreadyRunning: false),
+      isTrue,
+    );
+    expect(
+      shouldStartLookup(cooldownActive: false, alreadyRunning: true),
+      isFalse,
+    );
   });
 
   test('a refusal in the middle of the coach list stops the loop', () {
@@ -50,7 +56,9 @@ void main() {
 
   test('nothing starts before the stored cool-down has been read', () {
     // While loading, the screen treats the cool-down as active.
-    expect(shouldStartLookup(cooldownActive: true, alreadyRunning: false),
-        isFalse);
+    expect(
+      shouldStartLookup(cooldownActive: true, alreadyRunning: false),
+      isFalse,
+    );
   });
 }
