@@ -241,6 +241,8 @@ class _StationCardState extends State<StationCard> {
                         : () => widget.onTap!(widget.row.stop.code),
                     child: Text(
                       widget.label(widget.row.stop.code),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyMedium
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
