@@ -146,4 +146,55 @@ void main() {
     expect(find.byType(StationCard), findsNWidgets(3));
     expect(find.text('1 berth khali'), findsNWidgets(2));
   });
+
+  testWidgets('tapping the station picks it, as the old row did',
+      (WidgetTester tester) async {
+    final List<String> picked = <String>[];
+    await tester.pumpWidget(wrap(StationCard(
+      row: TimelineStop(stop: stop, vacantHere: <StationBerth>[berth(1)]),
+      label: label,
+      onTap: picked.add,
+    )));
+
+    await tester.tap(find.text('Thane (TNA)'));
+    await tester.pumpAndSettle();
+    expect(picked, <String>['TNA']);
+  });
+
+  testWidgets('the Pura dekho button does not pick the station',
+      (WidgetTester tester) async {
+    final List<String> picked = <String>[];
+    await tester.pumpWidget(wrap(StationCard(
+      row: TimelineStop(
+        stop: stop,
+        vacantHere: <StationBerth>[berth(1), berth(2), berth(3), berth(4)],
+      ),
+      label: label,
+      onTap: picked.add,
+    )));
+
+    await tester.tap(find.text('Pura dekho (4 berth)'));
+    await tester.pumpAndSettle();
+    expect(picked, isEmpty);
+  });
+
+  testWidgets('a tap works even before any berth data exists',
+      (WidgetTester tester) async {
+    final List<String> picked = <String>[];
+    await tester.pumpWidget(wrap(const StationCard(
+      row: TimelineStop(stop: stop),
+      label: label,
+    )));
+    // No onTap given: nothing to call, and nothing throws.
+    expect(find.text('Thane (TNA)'), findsOneWidget);
+
+    await tester.pumpWidget(wrap(StationCard(
+      row: const TimelineStop(stop: stop),
+      label: label,
+      onTap: picked.add,
+    )));
+    await tester.tap(find.text('Thane (TNA)'));
+    await tester.pumpAndSettle();
+    expect(picked, <String>['TNA']);
+  });
 }

@@ -232,10 +232,18 @@ class _StationCardState extends State<StationCard> {
             Row(
               children: <Widget>[
                 Expanded(
-                  child: Text(
-                    widget.label(widget.row.stop.code),
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                  // Tapping the station picks it as Kahan se / Kahan tak, as
+                  // the old row did. The chips and the buttons keep their own
+                  // taps.
+                  child: InkWell(
+                    onTap: widget.onTap == null
+                        ? null
+                        : () => widget.onTap!(widget.row.stop.code),
+                    child: Text(
+                      widget.label(widget.row.stop.code),
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ),
                 if (berths.isNotEmpty)
