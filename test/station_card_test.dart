@@ -24,6 +24,7 @@ StationBerth berth(
       km: km,
       quota: quota,
       wholeJourney: false,
+      stationCount: 2,
     );
 
 Widget wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
