@@ -199,9 +199,8 @@ CrossCheckResult crossCheck({
       errors.add('Dabba ${coach.coachName} ka chart data maujood hi nahi hai');
     }
     for (final BerthRow row in coach.rows) {
-      actual['${coach.coachName}/${row.berth.berthNo}'] = row.segments
-          .map((VacantSegment s) => '${s.from}-${s.to}')
-          .join(', ');
+      actual['${coach.coachName}/${row.berth.berthNo}'] =
+          row.segments.map((VacantSegment s) => '${s.from}-${s.to}').join(', ');
     }
   }
 

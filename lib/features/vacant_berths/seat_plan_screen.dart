@@ -1674,9 +1674,9 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                     IconButton(
                       onPressed: _passengerCount > 1
                           ? () => setState(() {
-                              _passengerCount--;
-                              _crossCheckText = null;
-                            })
+                                _passengerCount--;
+                                _crossCheckText = null;
+                              })
                           : null,
                       icon: const Icon(Icons.remove_circle_outline),
                     ),
@@ -1684,9 +1684,9 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                     IconButton(
                       onPressed: _passengerCount < 6
                           ? () => setState(() {
-                              _passengerCount++;
-                              _crossCheckText = null;
-                            })
+                                _passengerCount++;
+                                _crossCheckText = null;
+                              })
                           : null,
                       icon: const Icon(Icons.add_circle_outline),
                     ),
