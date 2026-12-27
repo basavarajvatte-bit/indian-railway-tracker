@@ -251,6 +251,9 @@ class ChartRunner {
   void reset() {
     log.clear();
     answers.clear();
+    // A late answer from an earlier search must not be matched by coach name.
+    _idToKey.clear();
+    _currentKey = '';
     timeouts.clear();
     _pending = null;
     _currentId = '';
