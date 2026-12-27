@@ -23,6 +23,7 @@ import 'chart_coaches.dart';
 import 'berth_parser.dart';
 import 'chart_runner.dart';
 import 'chart_status.dart';
+import 'cross_check.dart';
 import 'irctc_allowlist.dart';
 import 'irctc_chart_api.dart';
 import 'irctc_cooldown.dart';
@@ -398,6 +399,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
   List<String> _missingCoaches = const <String>[];
   String _lastTrain = '';
   String _lastFrom = '';
+  String _lastTo = '';
+  String? _crossCheckText;
   String _lastJDate = '';
   String _lastRemote = '';
   String _lastSource = '';
@@ -697,6 +700,8 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     String two(int v) => v.toString().padLeft(2, '0');
     final String clock = '${two(startedAt.hour)}:${two(startedAt.minute)}:'
         '${two(startedAt.second)}';
+    // Nothing from an earlier search may mix into this one.
+    _runner?.reset();
     _runner?.log.add('lookup #$_lookupCount start $clock');
     setState(() {
       _running = true;
@@ -705,6 +710,11 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       _coaches = const <ChartCoach>[];
       _planText = null;
       _debugReport = null;
+      _crossCheckText = null;
+      _vacancies = const <CoachVacancies>[];
+      _coachesRead = 0;
+      _missingCoaches = const <String>[];
+      _skippedCoaches = const <String>[];
       _progress = 'Schedule dekh rahe hain...';
     });
 
@@ -748,6 +758,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     final String cacheKey = chartCacheKey(train, jDate, from);
     final ChartAnswer? cachedAnswer =
         _forceRefresh ? null : _runner!.cached(cacheKey);
+    _forceRefresh = false;
     final ChartAnswer composition = cachedAnswer ??
         await _runner!.call(
           path: IrctcChartApi.trainCompositionPath,
@@ -908,6 +919,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       _skippedCoaches = skipped;
       _lastTrain = train;
       _lastFrom = from;
+      _lastTo = to;
       _lastJDate = jDate;
       _lastRemote = remoteStation;
       _lastSource = stops.first.code;
@@ -951,6 +963,7 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
     }
     setState(() {
       _running = true;
+      _crossCheckText = null;
       _progress = 'Baaki dabbe padhe ja rahe hain...';
     });
 
@@ -1011,6 +1024,20 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
       _missingCoaches = still;
       _vacancies = vacancies;
     });
+  }
+
+  void _runCrossCheck() {
+    final CrossCheckResult result = crossCheck(
+      answers: _runner?.answers ?? const <ChartAnswer>[],
+      route: _lastStops.map((StopTime s) => s.code).toList(),
+      fromCode: _lastFrom,
+      toCode: _lastTo,
+      coaches: _coaches,
+      shown: _vacancies,
+      missingCoaches: _missingCoaches,
+      plan: _currentGroup,
+    );
+    setState(() => _crossCheckText = result.text);
   }
 
   List<CoachVacancies> _collectVacancies({
@@ -1627,20 +1654,39 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
               ],
               if (_vacancies.isNotEmpty) ...<Widget>[
                 const SizedBox(height: 12),
+                FilledButton.tonalIcon(
+                  onPressed: _running ? null : _runCrossCheck,
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: const Text('Cross-check karo'),
+                ),
+                if (_crossCheckText != null)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: SelectableText(_crossCheckText!),
+                    ),
+                  ),
+                const SizedBox(height: 12),
                 Row(
                   children: <Widget>[
                     Text('Passengers', style: theme.textTheme.bodyMedium),
                     const Spacer(),
                     IconButton(
                       onPressed: _passengerCount > 1
-                          ? () => setState(() => _passengerCount--)
+                          ? () => setState(() {
+                              _passengerCount--;
+                              _crossCheckText = null;
+                            })
                           : null,
                       icon: const Icon(Icons.remove_circle_outline),
                     ),
                     Text('$_passengerCount'),
                     IconButton(
                       onPressed: _passengerCount < 6
-                          ? () => setState(() => _passengerCount++)
+                          ? () => setState(() {
+                              _passengerCount++;
+                              _crossCheckText = null;
+                            })
                           : null,
                       icon: const Icon(Icons.add_circle_outline),
                     ),
@@ -1648,7 +1694,10 @@ class _SeatPlanScreenState extends ConsumerState<SeatPlanScreen> {
                 ),
                 SwitchListTile(
                   value: _sitTogether,
-                  onChanged: (bool v) => setState(() => _sitTogether = v),
+                  onChanged: (bool v) => setState(() {
+                    _sitTogether = v;
+                    _crossCheckText = null;
+                  }),
                   title: const Text('Saath baithna hai'),
                   dense: true,
                 ),
