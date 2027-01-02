@@ -24,6 +24,9 @@ All notable changes to this project are recorded here. Format follows Keep a Cha
 ## [Unreleased]
 
 ### Added
+- PDF button on the full-screen timeline: builds a scrollable dark-theme PDF of
+  every station with all its free berths and opens the share sheet (save to
+  Files or Drive, or send on WhatsApp)
 - Vacant Berths core logic (Phase 1): gap calculation from a berth's bookings,
   seat-hopping plans with the fewest changes, an IRCTC path allowlist and a rate
   limiter. 24 tests. The module has **no UI yet** and stays hidden until the

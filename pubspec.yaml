@@ -26,6 +26,8 @@ dependencies:
   flutter_local_notifications: ^17.2.3
   timezone: ^0.9.4
   webview_flutter: ^4.7.0
+  pdf: ^3.11.1
+  share_plus: ^10.1.4
 
   # Added in Phase 4 (route map):
   #   flutter_map, latlong2
