@@ -103,7 +103,13 @@ jobs:
 
       - name: Name the artifacts
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            # Started by hand from the Actions tab: use the pubspec version.
+            version="$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')"
+          fi
+          echo "RELEASE_TAG=v${version}" >> "$GITHUB_ENV"
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk "dist/railpath-${version}.apk"
           cp build/app/outputs/bundle/release/app-release.aab "dist/railpath-${version}.aab"
@@ -112,6 +118,7 @@ jobs:
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
           files: dist/*
           generate_release_notes: true
           body: |
