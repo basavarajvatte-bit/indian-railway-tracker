@@ -70,7 +70,7 @@ class TimelinePdf {
             children: <pw.Widget>[
               pw.Text(
                 '$trainNumber  .  $route',
-                style: pw.TextStyle(
+                style: const pw.TextStyle(
                   color: _text,
                   fontSize: 15,
                   fontWeight: pw.FontWeight.bold,
@@ -143,7 +143,7 @@ class TimelinePdf {
                   pw.Expanded(
                     child: pw.Text(
                       label(row.stop.code),
-                      style: pw.TextStyle(
+                      style: const pw.TextStyle(
                         color: _text,
                         fontSize: 12,
                         fontWeight: pw.FontWeight.bold,
