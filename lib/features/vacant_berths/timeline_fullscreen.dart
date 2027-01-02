@@ -1,8 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/stations/station_labels.dart';
 import 'route_drawer.dart';
 import 'route_timeline.dart';
+import 'timeline_pdf.dart';
 
 /// The same timeline, on a page of its own, so it can be read without the rest
 /// of the screen. It draws the rows it is given; nothing is rebuilt or fetched.
@@ -58,6 +63,43 @@ class _TimelineFullscreenState extends State<TimelineFullscreen> {
     );
   }
 
+  bool _makingPdf = false;
+
+  /// Builds the PDF of this timeline and opens the phone's share sheet, where
+  /// the person can save it to Files or Drive, or send it on WhatsApp.
+  Future<void> _sharePdf() async {
+    if (_makingPdf || widget.rows.isEmpty) {
+      return;
+    }
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    setState(() => _makingPdf = true);
+    try {
+      final List<int> bytes = await TimelinePdf.build(
+        rows: widget.rows,
+        trainNumber: widget.trainNumber,
+        label: StationLabels.label,
+        from: _from,
+        to: _to,
+      );
+      final Directory dir = await getTemporaryDirectory();
+      final String name = 'railpath_${widget.trainNumber}_berth_khali.pdf';
+      final File file = File('${dir.path}/$name');
+      await file.writeAsBytes(bytes, flush: true);
+      await Share.shareXFiles(
+        <XFile>[XFile(file.path, mimeType: 'application/pdf')],
+        subject: 'Train ${widget.trainNumber} - berth khali',
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('PDF nahi ban payi, dobara try karo')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _makingPdf = false);
+      }
+    }
+  }
+
   void _pick(String code) {
     setState(() {
       if (_from == null || (_to != null && code != _from)) {
@@ -81,6 +123,21 @@ class _TimelineFullscreenState extends State<TimelineFullscreen> {
       appBar: AppBar(
         title: Text('${widget.trainNumber} · $route'),
         actions: <Widget>[
+          if (_makingPdf)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 14),
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            )
+          else
+            IconButton(
+              tooltip: 'PDF banao aur bhejo',
+              icon: const Icon(Icons.picture_as_pdf),
+              onPressed: widget.rows.isEmpty ? null : _sharePdf,
+            ),
           IconButton(
             tooltip: 'Route list',
             icon: const Icon(Icons.format_list_numbered),
